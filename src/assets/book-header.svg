@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>Buku Uang</title>
+  <path d="M8 8h39c5 0 9 4 9 9v39H17c-5 0-9-4-9-9V8Z" fill="#DD614C" stroke="#191919" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M17 17v29c0-4 3-7 7-7h32" fill="#F7F3EB" stroke="#191919" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M25 21h19M25 28h15" fill="none" stroke="#191919" stroke-width="3" stroke-linecap="square"/>
+</svg>
