@@ -7,6 +7,8 @@ import { Progress, ProgressLabel, ProgressValue } from "../components/ui/progres
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "../components/ui/sidebar";
 import { Textarea } from "../components/ui/textarea";
 import { AppSidebar } from "../components/appsidebar";
+import { Calendar } from "../components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "../components/ui/popover";
 
 function Preview() {
   return <SidebarProvider >
@@ -38,9 +40,21 @@ function Preview() {
           <ProgressValue />
         </Progress>
         <CardDemo />
+        <MyCalendar />
       </main>
     </SidebarInset>
   </SidebarProvider>
+}
+
+const MyCalendar = () => {
+  return <Popover>
+    <PopoverTrigger render={<Button variant="outline">Open Calendar</Button>} />
+    <PopoverContent className="rounded-none border-2 border-solid border-ink shadow-[3px_3px_0px_var(--ink)]">
+      <Calendar
+        mode="single"
+        onSelect={(date) => { }} />
+    </PopoverContent>
+  </Popover>
 }
 
 const CardDemo = () => {
