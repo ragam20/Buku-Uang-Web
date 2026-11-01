@@ -1,0 +1,102 @@
+import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios"
+import { env } from "../../config/env";
+import { ApiErrorResponse, type ErrorInfo } from "../../types/api-response";
+import type { ISOStringFormat } from "date-fns";
+import { paths } from "../../config/path";
+
+const axiosBaseConfig = {
+  baseURL: env.BASE_API_URL,
+  timeout: 10000,
+  headers: {
+    "Content-Type": "application/json",
+  },
+  withCredentials: true,
+};
+
+
+export const publicApi = axios.create(axiosBaseConfig);
+export const privateApi = axios.create(axiosBaseConfig);
+
+function toErrorResponse(err: AxiosError): ApiErrorResponse {
+  const response = err.response?.data;
+
+  const success = response.success ?? false;
+  const timestamp = response.timestamp ?? "";
+
+  const errInfo = (response.error) as ErrorInfo | null;
+
+  return new ApiErrorResponse(success, errInfo, timestamp)
+}
+
+
+publicApi.interceptors.response.use(
+  (response) => response,
+  (err: AxiosError) => {
+    if (!err.response) {
+      const errInfo: ErrorInfo = {
+        message: "network error",
+        code: "NETWORK_ERROR"
+      };
+      return Promise.reject(
+        new ApiErrorResponse(false, errInfo, new Date().toISOString() as ISOStringFormat)
+      )
+    }
+
+    return Promise.reject(toErrorResponse(err))
+  },
+)
+
+let refreshPromise: Promise<void> | null = null;
+const MAX_RETRIES = 2;
+
+privateApi.interceptors.response.use(
+  (response) => response,
+  async (err: AxiosError) => {
+
+    const status = err.response?.status;
+    type RetryRequest = InternalAxiosRequestConfig & {
+      _retry?: number;
+    };
+    const originalRequest = err.config as RetryRequest | undefined;
+
+    if (status === 401 && originalRequest && (originalRequest._retry ?? 0) < MAX_RETRIES) {
+      originalRequest._retry = (originalRequest._retry ?? 0) + 1;
+
+      try {
+        if (!refreshPromise) {
+          refreshPromise = publicApi
+            .post("/auth/refresh-token")
+            .then(() => undefined)
+            .finally(() => {
+              refreshPromise = null;
+            });
+        }
+
+        await refreshPromise;
+
+        return privateApi(originalRequest);
+      } catch (errorRefresh) {
+        if (axios.isAxiosError(errorRefresh) && errorRefresh.response?.status === 401) {
+          window.location.href = paths.auth.login.path;
+        }
+
+        return Promise.reject(errorRefresh)
+      }
+    }
+
+    if (!err.response) {
+      const errInfo: ErrorInfo = {
+        message: "network error",
+        code: "NETWORK_ERROR"
+      };
+      return Promise.reject(
+        new ApiErrorResponse(false, errInfo, new Date().toISOString() as ISOStringFormat)
+      )
+    }
+
+    return Promise.reject(toErrorResponse(err))
+  },
+)
+
+
+
