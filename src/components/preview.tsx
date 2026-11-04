@@ -1,20 +1,20 @@
 import { useState } from "react";
-import { Button } from "../components/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../components/ui/card";
-import { Input } from "../components/ui/input";
-import { Label } from "../components/ui/label";
-import { Progress, ProgressLabel, ProgressValue } from "../components/ui/progress";
-import { SidebarInset, SidebarProvider, SidebarTrigger } from "../components/ui/sidebar";
-import { Textarea } from "../components/ui/textarea";
-import { AppSidebar } from "../components/appsidebar";
-import { Calendar } from "../components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "../components/ui/popover";
-import { PaginationControls } from "../components/pagination-controls";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
-import { Field, FieldDescription, FieldLabel } from "../components/ui/field";
-import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "../components/ui/input-group";
+import { Button } from "./ui/button";
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "./ui/card";
+import { Input } from "./ui/input";
+import { Label } from "./ui/label";
+import { Progress, ProgressLabel, ProgressValue } from "./ui/progress";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "./ui/sidebar";
+import { Textarea } from "./ui/textarea";
+import { AppSidebar } from "./appsidebar";
+import { Calendar } from "./ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
+import { PaginationControls } from "./pagination-controls";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
+import { Field, FieldDescription, FieldLabel } from "./ui/field";
+import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "./ui/input-group";
 import { EyeOffIcon, InfoIcon } from "lucide-react";
-import { CalendarInput } from "../components/calendar-input";
+import { CalendarInput } from "./calendar-input";
 
 function Preview() {
   const [dateValue, setDateValue] = useState<Date>()
