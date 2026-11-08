@@ -1,0 +1,60 @@
+import { createBrowserRouter, RouterProvider } from "react-router"
+import { paths } from "../config/path"
+import LandingPage from "./pages/landing"
+import { DashboardLayout } from "../components/layout/dashboard-layout"
+import { ProtectedLayout } from "../lib/protected-layout"
+import { AppRoot } from "./root"
+import TransactionPage from "./pages/dashboard/transactions/page"
+import BudgetPage from "./pages/dashboard/budget/page"
+import AnalyticsPage from "./pages/dashboard/analytic/page"
+import AccountPage from "./pages/dashboard/account/page"
+import CategoryPage from "./pages/dashboard/category/page"
+import SettingPage from "./pages/dashboard/setting/page"
+
+const createRouter = createBrowserRouter([
+  {
+    path: paths.landing.path,
+    Component: LandingPage,
+  },
+  {
+    path: paths.app.root.path,
+    element: (
+      <ProtectedLayout>
+        <AppRoot />
+      </ProtectedLayout>
+    ),
+
+    children: [
+      {
+        index: true,
+        Component: TransactionPage,
+      },
+      {
+        path: paths.app.budget.path,
+        Component: BudgetPage,
+      },
+      {
+        path: paths.app.analytics.path,
+        Component: AnalyticsPage,
+      },
+      {
+        path: paths.app.account.path,
+        Component: AccountPage,
+      },
+      {
+        path: paths.app.category.path,
+        Component: CategoryPage,
+      },
+      {
+        path: paths.app.setting.path,
+        Component: SettingPage
+      }
+    ]
+  }
+])
+
+export const AppRouter = () => {
+  return <>
+    <RouterProvider router={createRouter} />
+  </>
+}

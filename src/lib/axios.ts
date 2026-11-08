@@ -1,8 +1,8 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios"
-import { env } from "../../config/env";
-import { ApiErrorResponse, type ErrorInfo } from "../../types/api-response";
+import { env } from "../config/env";
+import { ApiErrorResponse, type ErrorInfo } from "../types/api-response";
 import type { ISOStringFormat } from "date-fns";
-import { paths } from "../../config/path";
+import { paths } from "../config/path";
 
 const axiosBaseConfig = {
   baseURL: env.BASE_API_URL,
