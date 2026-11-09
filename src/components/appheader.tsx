@@ -10,7 +10,7 @@ export const AppHeader = ({ className }: AppHeaderProps) => {
     <div className="flex items-center justify-between">
       <div className="flex items-center">
         <img src={bklogo} alt="app-logo" className="size-8" />
-        <h1 className="font-bold text-md sm:text-xl">Buku Uang</h1>
+        <h1 className="font-extrabold text-md sm:text-2xl md:text-3xl">Buku Uang</h1>
       </div>
       <div className="flex gap-1">
         <Button variant={"link"} className="text-black text-md sm:text-xl">Login</Button>
