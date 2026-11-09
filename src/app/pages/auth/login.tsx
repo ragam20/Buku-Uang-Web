@@ -12,7 +12,7 @@ export default function LoginPage() {
       <LoginForm />
     </main>
 
-    <AppFooter />
+    <AppFooter className="mt-10" />
 
   </div>
 }
