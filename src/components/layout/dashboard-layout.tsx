@@ -1,9 +1,7 @@
-import { Children, type ReactNode } from "react"
-
 interface DashboardLayoutProps {
   children: React.ReactNode
 }
 
-export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
+export const DashboardLayout = (_props: DashboardLayoutProps) => {
   return <></>
 }

@@ -17,13 +17,13 @@ const axiosBaseConfig = {
 export const publicApi = axios.create(axiosBaseConfig);
 export const privateApi = axios.create(axiosBaseConfig);
 
-function toErrorResponse(err: AxiosError): ApiErrorResponse {
+function toErrorResponse(err: AxiosError<ApiErrorResponse>): ApiErrorResponse {
   const response = err.response?.data;
 
-  const success = response.success ?? false;
-  const timestamp = response.timestamp ?? "";
+  const success = response?.status ?? false;
+  const timestamp = (response?.timestamp ?? new Date().toISOString()) as ISOStringFormat;
 
-  const errInfo = (response.error) as ErrorInfo | null;
+  const errInfo = response?.error as ErrorInfo | null;
 
   return new ApiErrorResponse(success, errInfo, timestamp)
 }
@@ -31,7 +31,7 @@ function toErrorResponse(err: AxiosError): ApiErrorResponse {
 
 publicApi.interceptors.response.use(
   (response) => response,
-  (err: AxiosError) => {
+  (err: AxiosError<ApiErrorResponse>) => {
     if (!err.response) {
       const errInfo: ErrorInfo = {
         message: "network error",
@@ -51,7 +51,7 @@ const MAX_RETRIES = 2;
 
 privateApi.interceptors.response.use(
   (response) => response,
-  async (err: AxiosError) => {
+  async (err: AxiosError<ApiErrorResponse>) => {
 
     const status = err.response?.status;
     type RetryRequest = InternalAxiosRequestConfig & {
