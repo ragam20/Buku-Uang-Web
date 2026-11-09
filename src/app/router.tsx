@@ -9,11 +9,16 @@ import AnalyticsPage from "./pages/dashboard/analytic/page"
 import AccountPage from "./pages/dashboard/account/page"
 import CategoryPage from "./pages/dashboard/category/page"
 import SettingPage from "./pages/dashboard/setting/page"
+import LoginPage from "./pages/auth/login"
 
 const createRouter = createBrowserRouter([
   {
     path: paths.landing.path,
     Component: LandingPage,
+  },
+  {
+    path: paths.auth.login.path,
+    Component: LoginPage,
   },
   {
     path: paths.app.root.path,
