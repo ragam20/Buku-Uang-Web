@@ -12,7 +12,12 @@ export const AppHeader = ({ className, isLanding = true }: AppHeaderProps) => {
   const navigate = useNavigate()
   return <header className={cn("p-4 md:px-10 lg:px-20", className)} >
     <div className="flex items-center justify-between">
-      <div className="flex items-center">
+      <div className="flex items-center" onClick={() => {
+        if (isLanding) {
+          return
+        }
+        navigate(paths.landing.path)
+      }}>
         <img src={bklogo} alt="app-logo" className="size-8" />
         <h1 className="font-extrabold text-md sm:text-2xl md:text-3xl">Buku Uang</h1>
       </div>
