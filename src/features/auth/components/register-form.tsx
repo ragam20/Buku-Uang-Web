@@ -5,7 +5,6 @@ import { Form, FormField, PasswordFormField } from "@/components/form"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import googleIcon from "@/assets/google.svg"
 
 const registerSchema = z.object({
   username: z.string().min(4, "Username is required"),
@@ -48,10 +47,6 @@ export function RegisterForm() {
       </CardContent>
       <CardFooter className="flex-col gap-3">
         <Button type="submit" form="register-form" className="w-full">Create Account</Button>
-        <Button type="button" variant="outline" className="w-full">
-          <img src={googleIcon} alt="" className="size-5" />
-          Login with Google
-        </Button>
         <p className="text-sm">Already have an account? <a className="border-b font-bold" href="/auth/login">Login</a></p>
       </CardFooter>
     </Card>
