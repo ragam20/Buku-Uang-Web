@@ -150,7 +150,7 @@ const MyCalendar = () => {
     <PopoverContent className="rounded-none border-2 border-solid border-ink shadow-[3px_3px_0px_var(--ink)]">
       <Calendar
         mode="single"
-        onSelect={(date) => { }} />
+        onSelect={() => { }} />
     </PopoverContent>
   </Popover>
 }
