@@ -1,7 +1,6 @@
 import { createBrowserRouter, RouterProvider } from "react-router"
 import { paths } from "../config/path"
 import LandingPage from "./pages/landing"
-import { DashboardLayout } from "../components/layout/dashboard-layout"
 import { ProtectedLayout } from "../lib/protected-layout"
 import { AppRoot } from "./root"
 import TransactionPage from "./pages/dashboard/transactions/page"
