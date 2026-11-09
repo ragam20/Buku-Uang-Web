@@ -20,10 +20,10 @@ export const LoginForm = () => {
     <CardHeader>
       <div className="flex items-center">
         <img src={bklogo} alt="app-logo" className="size-8" />
-        <h1 className="font-extrabold text-md sm:text-2xl md:text-3xl">Buku Uang</h1>
+        <h1 className="font-extrabold text-lg sm:text-2xl md:text-3xl">Buku Uang</h1>
       </div>
-      <h1 className="font-extrabold text-2xl">Welcome Back</h1>
-      <p>Take control of your finances, track every expense, and make smarter decisions with your money.</p>
+      <h1 className="font-extrabold text-lg md:text-2xl">Welcome Back</h1>
+      <p className="text-sm sm:text-md">Take control of your finances, track every expense, and make smarter decisions with your money.</p>
     </CardHeader>
 
     <CardContent>
@@ -31,21 +31,19 @@ export const LoginForm = () => {
         {({ register, errors }) => (
           <>
             <FormField label="Email" error={errors.email}>
-              <Input placeholder="example@mail.com" type="email" {...register("email")} />
+              <Input placeholder="example@mail.com" type="email" className="md:text-lg" {...register("email")} />
             </FormField>
 
             <PasswordFormField label="Password" error={errors.password} showPassword={showPassword} setShowPassword={setShowPassword}>
-              <Input id="login-password" type={showPassword ? "text" : "password"} {...register("password")} />
+              <Input className="md:text-lg" id="login-password" type={showPassword ? "text" : "password"} {...register("password")} />
             </PasswordFormField>
           </>
         )}
       </Form>
-
-
     </CardContent>
 
     <CardFooter>
-      <p>Don't have account? <span className="cursor-pointer border-b font-bold">Sign up</span></p>
+      <p className="text-sm md:text-lg">Don't have account? <span className="cursor-pointer border-b font-bold">Sign up</span></p>
     </CardFooter>
 
   </Card>

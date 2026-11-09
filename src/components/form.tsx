@@ -89,9 +89,9 @@ export function FormField({ label, error, children }: FormFieldProps) {
   const fieldId = isValidElement<{ id?: string }>(children) ? children.props.id : undefined
   return (
     <div className="my-4">
-      <Label htmlFor={fieldId} className="my-2 block">{label}</Label>
+      <Label htmlFor={fieldId} className="my-2 block md:text-xl">{label}</Label>
       {withFieldError(children, error)}
-      {error?.message && <p className="mt-1 text-xs text-red-600">{error.message}</p>}
+      {error?.message && <p className="mt-1 text-xs md:text-sm text-red-600">{error.message}</p>}
     </div>
   )
 }
@@ -112,7 +112,7 @@ export function PasswordFormField({
   return (
     <div className="my-4">
       <div className="flex w-full items-center justify-between">
-        <Label htmlFor={fieldId} className="my-2 block">{label}</Label>
+        <Label htmlFor={fieldId} className="my-2 block md:text-xl">{label}</Label>
         <Button
           type="button"
           variant="ghost"
@@ -126,7 +126,7 @@ export function PasswordFormField({
         </Button>
       </div>
       {withFieldError(children, error)}
-      {error?.message && <p className="mt-1 text-xs text-red-600">{error.message}</p>}
+      {error?.message && <p className="mt-1 text-xs md:text-sm text-red-600">{error.message}</p>}
     </div>
   )
 }
