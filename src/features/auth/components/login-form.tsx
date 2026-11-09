@@ -45,7 +45,7 @@ export const LoginForm = () => {
     </CardContent>
 
     <CardFooter className="flex-col gap-3">
-      <Button type="submit" form="register-form" className="w-full">Create Account</Button>
+      <Button type="submit" form="register-form" className="w-full">Login</Button>
       <Button type="button" variant="outline" className="w-full">
         <img src={googleIcon} alt="" className="size-5" />
         Login with Google
