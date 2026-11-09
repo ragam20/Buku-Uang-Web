@@ -7,7 +7,7 @@ export default function Register() {
   return (
     <div className="flex min-h-dvh min-w-0 flex-col overflow-x-clip">
       <Head title="Create Account" />
-      <AppHeader />
+      <AppHeader isLanding={false} />
       <main className="mx-auto mt-10 w-full min-w-0 max-w-md flex-1 px-4">
         <RegisterForm />
       </main>

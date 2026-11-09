@@ -6,7 +6,7 @@ import { LoginForm } from "@/features/auth/components/login-form";
 export default function LoginPage() {
   return <div className="flex flex-col min-w-4xs min-h-dvh overflow-x-clip">
     <Head title="Login" />
-    <AppHeader />
+    <AppHeader isLanding={false} />
 
     <main className="mx-auto mt-10 w-full min-w-0 max-w-md flex-1 px-4">
       <LoginForm />
