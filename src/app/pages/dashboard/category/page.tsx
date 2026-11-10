@@ -1,4 +1,7 @@
+import { Head } from "@/components/seo/head";
 
 export default function CategoryPage() {
-  return <></>
+  return <div>
+    <Head title="Category" />
+    Category Page</div>
 }
