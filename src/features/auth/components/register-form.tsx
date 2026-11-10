@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 
 const registerSchema = z.object({
   username: z.string().min(4, "Username is required"),
+  email: z.email().optional().or(z.literal("")),
   password: z.string().min(6, "Password is required"),
   confirmPassword: z.string().min(6, "Please confirm your password"),
 }).refine((values) => values.password === values.confirmPassword, {
@@ -34,6 +35,9 @@ export function RegisterForm() {
             <>
               <FormField label="Username" error={errors.username}>
                 <Input id="register-username" autoComplete="username" placeholder="Username" {...register("username")} />
+              </FormField>
+              <FormField label="Email" error={errors.email}>
+                <Input id="register-username" autoComplete="email" placeholder="example@gmail.com (optional)" {...register("email")} />
               </FormField>
               <PasswordFormField label="Password" error={errors.password} showPassword={showPassword} setShowPassword={setShowPassword}>
                 <Input id="register-password" autoComplete="new-password" type={showPassword ? "text" : "password"} {...register("password")} />

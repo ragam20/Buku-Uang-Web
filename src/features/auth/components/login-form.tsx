@@ -8,7 +8,7 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 
 const loginFormSchema = z.object({
-  email: z.email("invalid email"),
+  identifier: z.string().nonempty("field is required"),
   password: z.string(),
 })
 type LoginFormValues = z.infer<typeof loginFormSchema>;
@@ -32,12 +32,12 @@ export const LoginForm = () => {
       <Form id="login-form" schema={loginFormSchema} onSubmit={onSubmit}>
         {({ register, errors }) => (
           <>
-            <FormField label="Email" error={errors.email}>
-              <Input placeholder="example@mail.com" type="email" className="md:text-lg" {...register("email")} />
+            <FormField label="Email or Username" error={errors.identifier}>
+              <Input placeholder="example@mail.com or username" type="text" className="md:text-lg" {...register("identifier")} />
             </FormField>
 
             <PasswordFormField label="Password" error={errors.password} showPassword={showPassword} setShowPassword={setShowPassword}>
-              <Input className="md:text-lg" id="login-password" type={showPassword ? "text" : "password"} {...register("password")} />
+              <Input className="md:text-lg" id="login-password" placeholder="password" type={showPassword ? "text" : "password"} {...register("password")} />
             </PasswordFormField>
           </>
         )}

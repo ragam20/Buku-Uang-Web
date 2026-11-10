@@ -1,4 +1,9 @@
+import { Head } from "@/components/seo/head";
 
 export default function AnalyticsPage() {
-  return <></>
+  return <div>
+    <Head title="Analytics" />
+
+    Analytics Page
+  </div>
 }
