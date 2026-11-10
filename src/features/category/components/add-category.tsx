@@ -1,4 +1,5 @@
 import { SpacerY } from "@/components/space"
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
@@ -45,6 +46,12 @@ export const AddCategory = () => {
             </SelectContent>
           </Select>
         </div>
+      </div>
+
+      <SpacerY />
+
+      <div className="w-full flex items-center justify-end">
+        <Button>Add</Button>
       </div>
     </div>
   </div>
