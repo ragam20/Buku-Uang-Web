@@ -1,10 +1,15 @@
 import { useState } from "react";
 import { EllipsisVertical } from "lucide-react"
-import { Menu } from "@base-ui/react/menu";
 import { Line } from "@/components/line";
 import { PaginationControls } from "@/components/pagination-controls";
 import { SpacerY } from "@/components/space";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
 import type { Category } from "@/types/entity";
 
@@ -84,31 +89,21 @@ export const Item = ({ category, onDelete, onEdit }: CategoryItemProps) => {
       <Label className="text-md font-bold">{category.name}</Label>
       <p>{category.type}</p>
     </div>
-    <Menu.Root>
-      <Menu.Trigger
+    <DropdownMenu>
+      <DropdownMenuTrigger
         aria-label={`Actions for ${category.name}`}
         render={<Button variant="ghost" className="px-1 py-1" />}
       >
         <EllipsisVertical className="size-4" />
-      </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Positioner className="z-50 outline-none" sideOffset={4} align="end">
-          <Menu.Popup className="min-w-32 border-2 border-[var(--ink)] bg-white py-1 text-ink shadow-[3px_3px_0px_var(--ink)] outline-none">
-            <Menu.Item
-              className="cursor-pointer px-3 py-2 font-medium outline-none data-highlighted:bg-primary"
-              onClick={() => onEdit?.(category)}
-            >
-              Edit
-            </Menu.Item>
-            <Menu.Item
-              className="cursor-pointer px-3 py-2 font-medium text-red-600 outline-none data-highlighted:bg-red-50"
-              onClick={() => onDelete?.(category)}
-            >
-              Remove
-            </Menu.Item>
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" side="bottom" sideOffset={4}>
+        <DropdownMenuItem onClick={() => onEdit?.(category)}>
+          Edit
+        </DropdownMenuItem>
+        <DropdownMenuItem variant="destructive" onClick={() => onDelete?.(category)}>
+          Remove
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   </div>
 };
