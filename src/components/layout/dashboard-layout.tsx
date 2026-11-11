@@ -1,13 +1,18 @@
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "../ui/sidebar";
 import { AppSidebar, type SidebarItem } from "../appsidebar";
 import { paths } from "@/config/path";
+import transactionIcon from "@/assets/transaction.svg";
+import accountIcon from "@/assets/account.svg";
+import budgetIcon from "@/assets/budget.svg";
+import analyticsIcon from "@/assets/analytics.svg";
+import categoryIcon from "@/assets/category.svg";
 
 const menus: SidebarItem[] = [
-  { title: "Transaction", path: paths.app.root.path, end: true },
-  { title: "Account", path: paths.app.account.path, end: false },
-  { title: "Budget", path: paths.app.budget.path, end: false },
-  { title: "Analitycs", path: paths.app.analytics.path, end: false },
-  { title: "Category", path: paths.app.category.path, end: false },
+  { title: "Transaction", path: paths.app.root.path, icon: transactionIcon, end: true },
+  { title: "Account", path: paths.app.account.path, icon: accountIcon, end: false },
+  { title: "Budget", path: paths.app.budget.path, icon: budgetIcon, end: false },
+  { title: "Analitycs", path: paths.app.analytics.path, icon: analyticsIcon, end: false },
+  { title: "Category", path: paths.app.category.path, icon: categoryIcon, end: false },
 ]
 
 interface DashboardLayoutProps {
