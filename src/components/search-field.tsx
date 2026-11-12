@@ -17,33 +17,44 @@ const SearchButton = ({ className, ...props }: React.ComponentProps<typeof Butto
 
 interface SearchFieldProps {
   className?: string;
+  value?: string;
+  showSearchButton?: boolean;
   onChange?: (query: string) => void;
   onSearch?: (query: string) => void;
 }
-export const SearchField = ({ className, onChange, onSearch }: SearchFieldProps) => {
+export const SearchField = ({
+  className,
+  value,
+  showSearchButton = true,
+  onChange,
+  onSearch,
+}: SearchFieldProps) => {
   const [q, setQ] = useState("")
+  const query = value ?? q
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const query = e.target.value;
-    setQ(query);
-    onChange?.(query);
+    const nextQuery = e.target.value;
+    setQ(nextQuery);
+    onChange?.(nextQuery);
   };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    onSearch?.(q);
+    onSearch?.(query);
   };
 
   return <form onSubmit={handleSubmit}>
     <InputGroup className={cn("rounded-none border-2 bg-white text-lg", className)}>
       <InputGroupInput
-        value={q}
+        value={query}
         onChange={handleChange}
         placeholder="Search..."
       />
-      <InputGroupAddon align="inline-end" className="py-0">
-        <SearchButton className="mr-3" type="submit">Search</SearchButton>
-      </InputGroupAddon>
+      {showSearchButton && (
+        <InputGroupAddon align="inline-end" className="py-0">
+          <SearchButton className="mr-3" type="submit">Search</SearchButton>
+        </InputGroupAddon>
+      )}
     </InputGroup>
   </form>
 } 
