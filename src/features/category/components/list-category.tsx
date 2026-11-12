@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
 import type { Category } from "@/types/entity";
+import { SearchField } from "@/components/search-field";
 
 const categories: Category[] = [
   { id: 1, name: "Salary", type: "income" },
@@ -46,6 +47,7 @@ export const ListCategory = () => {
   );
 
   return <div>
+    <SpacerY />
     <div className="py-2 px-4 border-2 bg-white">
       <div className="">
         <h1 className="font-bold text-2xl">List</h1>
