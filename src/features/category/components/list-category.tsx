@@ -46,6 +46,7 @@ export const ListCategory = () => {
   );
 
   return <div>
+    <SpacerY />
     <div className="py-2 px-4 border-2 bg-white">
       <div className="">
         <h1 className="font-bold text-2xl">List</h1>
