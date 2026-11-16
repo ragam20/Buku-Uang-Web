@@ -5,6 +5,7 @@ import { ProtectedLayout } from "../lib/protected-layout"
 import { AppRoot } from "./root"
 import TransactionPage from "./pages/dashboard/transactions/page"
 import BudgetPage from "./pages/dashboard/budget/page"
+import BudgetDetailPage from "./pages/dashboard/budget/detail"
 import AnalyticsPage from "./pages/dashboard/analytic/page"
 import AccountPage from "./pages/dashboard/account/page"
 import CategoryPage from "./pages/dashboard/category/page"
@@ -41,6 +42,10 @@ const createRouter = createBrowserRouter([
       {
         path: paths.app.budget.path,
         Component: BudgetPage,
+      },
+      {
+        path: paths.app.budgetDetail.path,
+        Component: BudgetDetailPage,
       },
       {
         path: paths.app.analytics.path,
