@@ -12,4 +12,12 @@ export type Category = BaseEntity & {
 export type Account = BaseEntity & {
   name: string;
   balance: number;
+  currency: Currency
+}
+
+export type Currency = BaseEntity & {
+  name: string;
+  symbol: string;
+  decimalPlaces: number;
+  code: string;
 }

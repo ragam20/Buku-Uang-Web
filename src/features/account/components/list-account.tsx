@@ -9,16 +9,13 @@ import { EditAccount } from "./edit-account"
 import { EllipsisVertical } from "lucide-react"
 import { useState } from "react"
 
-const accounts: Account[] = [
-  { id: 1, name: "BCA", balance: 4000000 },
-  { id: 2, name: "BRI", balance: 4200000 },
-  { id: 3, name: "Dana", balance: 3040000 },
-  { id: 4, name: "Gopay", balance: 1200000 },
-]
+const pageSize = 5;
 
-const pageSize = 1;
+type ListAccountProps = {
+  accounts: Account[];
+};
 
-export const ListAccount = () => {
+export const ListAccount = ({ accounts }: ListAccountProps) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [editingAccount, setEditingAccount] = useState<Account | null>(null);
   const totalPages = Math.ceil(accounts.length / pageSize);
@@ -36,7 +33,7 @@ export const ListAccount = () => {
         {accounts.length > 0 ?
           <>
             {paginatedAccounts.map((account) => (
-              <div>
+              <div key={account.id}>
                 <Line />
                 <Item account={account} onEdit={setEditingAccount} />
               </div>
@@ -72,10 +69,15 @@ interface ItemProps {
   onEdit?: (account: Account) => void;
 }
 const Item = ({ account, onDelete, onEdit }: ItemProps) => {
+  const formattedBalance = new Intl.NumberFormat("id-ID", {
+    minimumFractionDigits: account.currency.decimalPlaces,
+    maximumFractionDigits: account.currency.decimalPlaces,
+  }).format(account.balance);
+
   return <div className="my-2 flex items-center justify-between">
     <div>
       <Label className="text-md font-bold">{account.name}</Label>
-      <p>Rp{account.balance}</p>
+      <p>{account.currency.symbol}{formattedBalance}</p>
     </div>
 
     <DropdownMenu>
