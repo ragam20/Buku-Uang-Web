@@ -3,8 +3,10 @@ type BaseEntity = {
 }
 
 export type Category = BaseEntity & {
+  parentId: string | null;
   name: string;
-  type: string;
+  type?: string;
+  children?: Category[];
 }
 
 export type Account = BaseEntity & {
