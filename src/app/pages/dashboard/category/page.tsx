@@ -1,6 +1,5 @@
 import { Head } from "@/components/seo/head";
 import { SpacerY } from "@/components/space";
-import { AddCategory } from "@/features/category/components/add-category";
 import { ListCategory } from "@/features/category/components/list-category";
 
 export default function CategoryPage() {
@@ -9,10 +8,6 @@ export default function CategoryPage() {
     <main className="mt-2">
       <h1 className="font-bold font-display text-3xl">Category</h1>
       <p>Add your expense or income category</p>
-
-      <SpacerY space={4} />
-
-      <AddCategory />
 
       <SpacerY space={4} />
 
