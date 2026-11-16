@@ -25,6 +25,10 @@ export const paths = {
       path: "/dashboard/budget",
       getHref: () => paths.app.budget.path,
     },
+    budgetDetail: {
+      path: "/dashboard/budget/:budgetId",
+      getHref: (budgetId: string) => `/dashboard/budget/${budgetId}`,
+    },
     category: {
       path: "/dashboard/category",
       getHref: () => paths.app.category.path,

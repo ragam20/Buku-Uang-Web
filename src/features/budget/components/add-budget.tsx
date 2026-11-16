@@ -1,0 +1,150 @@
+import { useState, type FormEvent } from "react";
+import { CalendarInput } from "@/components/calendar-input";
+import { SpacerY } from "@/components/space";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { categories, currencies } from "@/types/dummy";
+import type { Category } from "@/types/entity";
+
+function getExpenseCategories(categories: Category[]): Category[] {
+  return categories.flatMap((category) => [
+    ...(category.type === "expense" ? [category] : []),
+    ...getExpenseCategories(category.children ?? []),
+  ]);
+}
+
+export const AddBudget = () => {
+  const [open, setOpen] = useState(false);
+  const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [amount, setAmount] = useState("");
+  const [startDate, setStartDate] = useState<Date>();
+  const [endDate, setEndDate] = useState<Date>();
+
+  const expenseCategories = getExpenseCategories(categories);
+  const baseCurrency = currencies[0];
+  const numericAmount = Number(amount);
+  const invalidDateRange = Boolean(startDate && endDate && startDate > endDate);
+  const canSubmit = Boolean(
+    categoryId && amount.trim() && Number.isFinite(numericAmount) && numericAmount > 0 &&
+    startDate && endDate && !invalidDateRange
+  );
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    setOpen(nextOpen);
+    if (!nextOpen) {
+      setCategoryId(null);
+      setAmount("");
+      setStartDate(undefined);
+      setEndDate(undefined);
+    }
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!canSubmit) return;
+    handleOpenChange(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogTrigger render={<Button className="w-full sm:w-fit" />}>Add Budget</DialogTrigger>
+      <DialogContent className="max-w-md rounded-none border-2 border-ink bg-white p-6 text-ink shadow-[6px_6px_0px_var(--ink)] ring-0 sm:max-w-md">
+        <form onSubmit={handleSubmit}>
+          <div className="pt-2">
+            <DialogTitle className="font-bold text-xl">Add new budget</DialogTitle>
+
+            <div className="mt-4">
+              <div className="flex flex-col gap-2">
+                <label htmlFor="budget-category" className="font-bold">Category</label>
+                <Select
+                  items={expenseCategories.map((category) => ({
+                    label: category.name,
+                    value: String(category.id),
+                  }))}
+                  value={categoryId}
+                  onValueChange={setCategoryId}
+                >
+                  <SelectTrigger id="budget-category" className="py-4 w-full">
+                    <SelectValue className="font-medium" placeholder="Choose an expense category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      {expenseCategories.map((category) => (
+                        <SelectItem className="font-medium" key={category.id} value={String(category.id)}>
+                          {category.name}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <SpacerY />
+
+              <div className="flex flex-col gap-2">
+                <label htmlFor="budget-amount" className="font-bold">Amount</label>
+                <div className="flex items-center gap-2">
+                  <span className="font-bold" aria-label={`Currency ${baseCurrency.code}`}>
+                    {baseCurrency.code}
+                  </span>
+                  <Input
+                    id="budget-amount"
+                    type="number"
+                    min="0"
+                    step="any"
+                    placeholder="0"
+                    className="p-1 w-full border-[1.5px] font-medium"
+                    value={amount}
+                    onChange={(event) => setAmount(event.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
+              <SpacerY />
+
+              <div className="flex flex-col gap-2">
+                <label htmlFor="budget-start-date" className="font-bold">Start date</label>
+                <CalendarInput
+                  value={startDate}
+                  onChange={setStartDate}
+                  placeholder="Choose start date"
+                  className="w-full"
+                />
+              </div>
+
+              <SpacerY />
+
+              <div className="flex flex-col gap-2">
+                <label htmlFor="budget-end-date" className="font-bold">End date</label>
+                <CalendarInput
+                  value={endDate}
+                  onChange={setEndDate}
+                  placeholder="Choose end date"
+                  className="w-full"
+                />
+              </div>
+
+              {invalidDateRange && (
+                <p className="mt-2 text-sm text-destructive" role="alert">
+                  End date must be on or after the start date.
+                </p>
+              )}
+            </div>
+
+            <SpacerY />
+
+            <div className="flex w-full items-center justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={!canSubmit}>Add</Button>
+            </div>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
