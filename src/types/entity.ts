@@ -3,11 +3,12 @@ type BaseEntity = {
 }
 
 export type User = BaseEntity & {
-  username: string;
+  username: string | null;
   firstName: string;
   imgUrl: string | null;
   lastName?: string | null;
   email?: string | null;
+  isEmailVerified: boolean;
   onBoarding: boolean;
 }
 

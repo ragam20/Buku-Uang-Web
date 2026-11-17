@@ -20,7 +20,11 @@ export const currencies: Currency[] = [rupiah, usDollar];
 
 export type DummyProfile = {
   firstName: string;
-  lastName?: string;
+  lastName?: string | null;
+  username?: string | null;
+  email?: string | null;
+  imgUrl?: string | null;
+  isEmailVerified?: boolean;
   currency: Currency;
 };
 

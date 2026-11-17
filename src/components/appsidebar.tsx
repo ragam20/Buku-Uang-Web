@@ -3,7 +3,7 @@ import { Sidebar, SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuButton,
 import { AppTitle } from "./apptitle";
 import { NavLink, useNavigate } from "react-router";
 import { useSyncExternalStore } from "react";
-import { UserAvatar } from "./UserAvatar";
+import { UserAvatar } from "./user-avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,6 +13,7 @@ import {
 import { LogOut, UserRound } from "lucide-react";
 import { clearDummyProfile, loadDummyProfile, subscribeToDummyProfile } from "@/types/dummy";
 import { paths } from "@/config/path";
+import { truncateText } from "@/lib/utils";
 
 export type SidebarItem = {
   title: string;
@@ -43,11 +44,11 @@ export const AppSidebar = ({ sidebarMenu }: AppSidebarProps) => {
               >
                 <UserAvatar user={profile} size="default" />
                 <span className="font-semibold group-data-[collapsible=icon]:hidden">
-                  {profile.firstName}
+                  {truncateText(profile.firstName)}
                 </span>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" side="bottom" className="w-40">
-                <DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate(paths.app.profile.path)}>
                   <UserRound />
                   Profile
                 </DropdownMenuItem>
