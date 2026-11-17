@@ -36,6 +36,11 @@ export function saveDummyProfile(profile: DummyProfile): void {
   profileListeners.forEach((listener) => listener());
 }
 
+export function clearDummyProfile(): void {
+  dummyProfile = null;
+  profileListeners.forEach((listener) => listener());
+}
+
 export function subscribeToDummyProfile(listener: () => void): () => void {
   profileListeners.add(listener);
   return () => profileListeners.delete(listener);

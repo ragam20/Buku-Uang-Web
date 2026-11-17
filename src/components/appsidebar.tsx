@@ -1,7 +1,18 @@
 import { cn } from "cn";
 import { Sidebar, SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "../components/ui/sidebar";
 import { AppTitle } from "./apptitle";
-import { NavLink } from "react-router";
+import { NavLink, useNavigate } from "react-router";
+import { useSyncExternalStore } from "react";
+import { UserAvatar } from "./UserAvatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
+import { LogOut, UserRound } from "lucide-react";
+import { clearDummyProfile, loadDummyProfile, subscribeToDummyProfile } from "@/types/dummy";
+import { paths } from "@/config/path";
 
 export type SidebarItem = {
   title: string;
@@ -14,12 +25,47 @@ type AppSidebarProps = {
   sidebarMenu: SidebarItem[]
 };
 export const AppSidebar = ({ sidebarMenu }: AppSidebarProps) => {
+  const navigate = useNavigate();
+  const profile = useSyncExternalStore(subscribeToDummyProfile, loadDummyProfile, () => null);
   const activeButtonStyle = "focus-visible:ring-0 cursor-pointer inline-flex h-10 gap-2 rounded-none border-2 border-solid text-primary! shadow-[3px_3px_0px_var(--ink)]";
   const baseButtonStyle = "focus-visible:outline-2 focus-visible:ring-[var(--ink)] focus-visible:outline-offset-2 focus-visible:ring-2 rounded-none cursor-pointer h-10 hover:border hover:border-solid hover:rounded-none group-data-[collapsible=icon]:p-0.5!";
   return (
     <Sidebar collapsible="icon" className="p-4 group-data-[collapsible=icon]:p-2">
-      <SidebarHeader className="group-data-[collapsible=icon]:p-0">
+      <SidebarHeader className="items-stretch group-data-[collapsible=icon]:p-0">
         <AppTitle titleClassName="text-2xl group-data-[collapsible=icon]:hidden" icClassName="size-8 shrink-0 object-contain" />
+        <div className="h-0.5 my-2 w-full bg-border" />
+        {profile && (
+          <>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                aria-label={`Open user menu for ${profile.firstName}`}
+                className="flex line-clamp-1 tracking-wider self-start items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <UserAvatar user={profile} size="default" />
+                <span className="font-semibold group-data-[collapsible=icon]:hidden">
+                  {profile.firstName}
+                </span>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" side="bottom" className="w-40">
+                <DropdownMenuItem>
+                  <UserRound />
+                  Profile
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => {
+                    clearDummyProfile();
+                    navigate(paths.auth.login.path, { replace: true });
+                  }}
+                >
+                  <LogOut />
+                  Logout
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <div className="h-0.5 mt-2 w-full bg-border" />
+          </>
+        )}
       </SidebarHeader>
 
       <SidebarContent>
