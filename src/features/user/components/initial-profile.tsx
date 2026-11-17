@@ -1,0 +1,57 @@
+import { Form, FormField } from "@/components/form"
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input";
+import { currencies, saveDummyProfile } from "@/types/dummy";
+import { CurrencyPreferenceField } from "@/features/user/components/currency-preference-field";
+import { useNavigate } from "react-router";
+import * as z from "zod"
+
+const initialFormSchema = z.object({
+  firstName: z.string().nonempty("field is required").min(4, "name length at least 4 charachters"),
+  lastName: z.string().optional(),
+  currencyCode: z.string().min(1, "Please choose a currency"),
+})
+type InitalProfileFormValues = z.infer<typeof initialFormSchema>;
+
+export const InitialProfile = () => {
+  const navigate = useNavigate();
+
+  const onSubmit = (values: InitalProfileFormValues) => {
+    const currency = currencies.find((item) => item.code === values.currencyCode);
+    if (!currency) return;
+
+    saveDummyProfile({
+      firstName: values.firstName,
+      lastName: values.lastName,
+      currency,
+    });
+    navigate("/dashboard");
+  };
+
+  return <Card>
+    <CardHeader className="">
+      <CardTitle className="font-bold text-xl md:text-2xl">Let's get Started!</CardTitle>
+      <p className="text-md md:text-lg">Tell us a little about yourself to personalize your financial experience</p>
+    </CardHeader>
+    <CardContent>
+      <Form id="initial-profile-form" schema={initialFormSchema} onSubmit={onSubmit}>
+        {({ register, errors }) => (
+          <>
+            <FormField label="First Name" error={errors.firstName}>
+              <Input placeholder="example: Jhon" type="text" {...register("firstName")} />
+            </FormField>
+            <FormField label="Last Name (optional)" error={errors.lastName}>
+              <Input placeholder="Doe" type="text" {...register("lastName")} />
+            </FormField>
+            <CurrencyPreferenceField />
+          </>
+        )}
+      </Form>
+    </CardContent>
+
+    <CardFooter>
+      <Button type="submit" form="initial-profile-form">Continue</Button>
+    </CardFooter>
+  </Card>
+}
