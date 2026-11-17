@@ -1,4 +1,4 @@
-import { useController, useFormContext } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -10,8 +10,9 @@ type ProfileFormValues = {
 };
 
 export function CurrencyPreferenceField() {
-  const { control } = useFormContext<ProfileFormValues>();
-  const { field, fieldState } = useController({ name: "currencyCode", control });
+  const { control, getFieldState, setValue } = useFormContext<ProfileFormValues>();
+  const currencyCode = useWatch({ name: "currencyCode", control });
+  const currencyError = getFieldState("currencyCode").error;
 
   return (
     <div className="my-4">
@@ -19,13 +20,11 @@ export function CurrencyPreferenceField() {
         <Label htmlFor="profile-currency" className="my-2 block md:text-xl">Preferred Currency</Label>
         <WarningPopover className="size-3" contentClassName="font-bold" message="Choose your currency carefully. This selection will be permanent." />
       </div>
-      <Select value={field.value || null} onValueChange={(value) => field.onChange(value ?? "")}>
+      <Select value={currencyCode || null} onValueChange={(value) => setValue("currencyCode", value ?? "", { shouldDirty: true, shouldTouch: true, shouldValidate: true })}>
         <SelectTrigger
           id="profile-currency"
           className="w-full"
-          aria-invalid={fieldState.error ? "true" : "false"}
-          onBlur={field.onBlur}
-          ref={field.ref}
+          aria-invalid={currencyError ? "true" : "false"}
         >
           <SelectValue placeholder="Choose currency" />
         </SelectTrigger>
@@ -39,7 +38,7 @@ export function CurrencyPreferenceField() {
           </SelectGroup>
         </SelectContent>
       </Select>
-      {fieldState.error?.message && <p className="mt-1 text-xs text-red-600 md:text-sm">{fieldState.error.message}</p>}
+      {currencyError?.message && <p className="mt-1 text-xs text-red-600 md:text-sm">{currencyError.message}</p>}
     </div>
   );
 }

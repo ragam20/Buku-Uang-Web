@@ -21,3 +21,21 @@ export type Currency = BaseEntity & {
   decimalPlaces: number;
   code: string;
 }
+
+type TransactionBase = BaseEntity & {
+  amount: number;
+  currencyCode: "IDR";
+  date: string;
+  description?: string;
+}
+
+export type Transaction = TransactionBase & (
+  | { type: "income" | "expense"; accountId: string; categoryId: string }
+  | { type: "transfer"; sourceAccountId: string; destinationAccountId: string }
+)
+
+export type NewTransaction = Transaction extends infer T
+  ? T extends BaseEntity
+    ? Omit<T, "id">
+    : never
+  : never;

@@ -11,12 +11,10 @@ const loginFormSchema = z.object({
   identifier: z.string().nonempty("field is required"),
   password: z.string(),
 })
-type LoginFormValues = z.infer<typeof loginFormSchema>;
-
 export const LoginForm = () => {
   const [showPassword, setShowPassword] = useState(false);
 
-  const onSubmit = (_data: LoginFormValues) => { };
+  const onSubmit = () => { };
 
   return <Card className="w-full min-w-0">
     <CardHeader>
