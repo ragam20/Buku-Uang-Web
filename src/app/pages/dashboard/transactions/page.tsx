@@ -72,7 +72,7 @@ export default function TransactionPage() {
       <DailySummary transactions={transactions} date={activeDate} />
 
       <SpacerY space={4} />
-      <ListTransaction transactions={transactions} accounts={accounts} date={activeDate} />
+      <ListTransaction key={activeDate} transactions={transactions} accounts={accounts} date={activeDate} />
     </main>
   </div>;
 }

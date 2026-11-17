@@ -1,4 +1,4 @@
-import type { Account, Category, Currency, Transaction } from "./entity";
+import type { Account, Category, Currency, NewTransaction, Transaction } from "./entity";
 
 const rupiah: Currency = {
   id: "1",
@@ -158,7 +158,7 @@ export function loadDummyTransactions(): Transaction[] {
   }
 }
 
-export function createDummyTransaction(transaction: Omit<Transaction, "id">): Transaction {
+export function createDummyTransaction(transaction: NewTransaction): Transaction {
   return { ...transaction, id: window.crypto.randomUUID() };
 }
 

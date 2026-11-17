@@ -16,12 +16,10 @@ const registerSchema = z.object({
   path: ["confirmPassword"],
 })
 
-type RegisterFormValues = z.infer<typeof registerSchema>
-
 export function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const onSubmit = (_data: RegisterFormValues) => { }
+  const onSubmit = () => { }
 
   return (
     <Card className="w-full min-w-0">

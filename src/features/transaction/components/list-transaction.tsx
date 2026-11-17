@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { PaginationControls } from "@/components/pagination-controls";
 import { SpacerY } from "@/components/space";
 import type { Account, Category, Transaction } from "@/types/entity";
@@ -32,10 +32,6 @@ export function ListTransaction({ transactions, accounts, date }: ListTransactio
   const dailyTransactions = transactions.filter((transaction) => transaction.date === date);
   const totalPages = Math.ceil(dailyTransactions.length / pageSize);
   const paginatedTransactions = dailyTransactions.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [date]);
 
   return (
     <section className="border-2 border-ink bg-white px-4 py-2" aria-labelledby="transaction-list-heading">
