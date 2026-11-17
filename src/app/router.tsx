@@ -12,7 +12,6 @@ import CategoryPage from "./pages/dashboard/category/page"
 import SettingPage from "./pages/dashboard/setting/page"
 import LoginPage from "./pages/auth/login"
 import RegisterPage from "./pages/auth/register"
-import InitialProfilePage from "./pages/dashboard/user/initial-profile"
 
 const createRouter = createBrowserRouter([
   {
