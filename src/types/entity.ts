@@ -2,6 +2,15 @@ type BaseEntity = {
   id: number | string;
 }
 
+export type User = BaseEntity & {
+  username: string;
+  firstName: string;
+  imgUrl: string | null;
+  lastName?: string | null;
+  email?: string | null;
+  onBoarding: boolean;
+}
+
 export type Category = BaseEntity & {
   parentId: string | null;
   name: string;
