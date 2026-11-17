@@ -6,17 +6,16 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { currencies } from "@/types/dummy";
 import type { Account } from "@/types/entity";
-
-type AddAccountProps = {
-  onAdd: (account: Omit<Account, "id">) => void;
-};
+import { createDummyAccount, loadDummyAccounts, saveDummyAccounts } from "@/types/dummy";
+import { ListAccount } from "./list-account";
 
 const currencyOptions = currencies.map((currency) => ({
   label: `${currency.name} (${currency.code})`,
   value: currency.code,
 }));
 
-export const AddAccount = ({ onAdd }: AddAccountProps) => {
+export const AddAccount = () => {
+  const [accounts, setAccounts] = useState<Account[]>(loadDummyAccounts);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [balance, setBalance] = useState("");
@@ -40,15 +39,18 @@ export const AddAccount = ({ onAdd }: AddAccountProps) => {
 
     if (!name.trim() || !balance.trim() || !currency || !Number.isFinite(numericBalance)) return;
 
-    onAdd({
+    const nextAccounts = [createDummyAccount({
       name: name.trim(),
       balance: numericBalance,
       currency,
-    });
+    }), ...accounts];
+    setAccounts(nextAccounts);
+    saveDummyAccounts(nextAccounts);
     handleOpenChange(false);
   };
 
-  return <Dialog open={open} onOpenChange={handleOpenChange}>
+  return <>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
     <DialogTrigger render={<Button className="w-full sm:w-fit" />}>Create Account</DialogTrigger>
 
     <DialogContent className="max-w-md rounded-none border-2 border-ink bg-white p-6 text-ink shadow-[6px_6px_0px_var(--ink)] ring-0 sm:max-w-md">
@@ -117,5 +119,8 @@ export const AddAccount = ({ onAdd }: AddAccountProps) => {
         </div>
       </form>
     </DialogContent>
-  </Dialog>
+    </Dialog>
+    <SpacerY space={4} />
+    <ListAccount accounts={accounts} />
+  </>
 }
