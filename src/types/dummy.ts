@@ -18,6 +18,29 @@ const usDollar: Currency = {
 
 export const currencies: Currency[] = [rupiah, usDollar];
 
+export type DummyProfile = {
+  firstName: string;
+  lastName?: string;
+  currency: Currency;
+};
+
+let dummyProfile: DummyProfile | null = null;
+const profileListeners = new Set<() => void>();
+
+export function loadDummyProfile(): DummyProfile | null {
+  return dummyProfile;
+}
+
+export function saveDummyProfile(profile: DummyProfile): void {
+  dummyProfile = profile;
+  profileListeners.forEach((listener) => listener());
+}
+
+export function subscribeToDummyProfile(listener: () => void): () => void {
+  profileListeners.add(listener);
+  return () => profileListeners.delete(listener);
+}
+
 export const initialAccounts: Account[] = [
   { id: 1, name: "BCA", balance: 4000000, currency: rupiah },
   { id: 2, name: "BRI", balance: 4200000, currency: rupiah },

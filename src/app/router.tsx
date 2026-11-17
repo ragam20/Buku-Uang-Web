@@ -62,7 +62,7 @@ const createRouter = createBrowserRouter([
       {
         path: paths.app.setting.path,
         Component: SettingPage
-      }
+      },
     ]
   }
 ])
