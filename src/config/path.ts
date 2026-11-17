@@ -41,6 +41,10 @@ export const paths = {
       path: "/dashboard/account",
       getHref: () => paths.app.account.path,
     },
+    profile: {
+      path: "/user/profile",
+      getHref: () => paths.app.profile.path,
+    },
     setting: {
       path: "/dashboard/setting",
       getHref: () => paths.app.setting.path,

@@ -10,6 +10,7 @@ import AnalyticsPage from "./pages/dashboard/analytic/page"
 import AccountPage from "./pages/dashboard/account/page"
 import CategoryPage from "./pages/dashboard/category/page"
 import SettingPage from "./pages/dashboard/setting/page"
+import ProfilePage from "./pages/dashboard/user/profile"
 import LoginPage from "./pages/auth/login"
 import RegisterPage from "./pages/auth/register"
 
@@ -25,6 +26,15 @@ const createRouter = createBrowserRouter([
   {
     path: paths.auth.register.path,
     Component: RegisterPage,
+  },
+  {
+    path: paths.app.profile.path,
+    element: (
+      <ProtectedLayout>
+        <AppRoot />
+      </ProtectedLayout>
+    ),
+    children: [{ index: true, Component: ProfilePage }],
   },
   {
     path: paths.app.root.path,

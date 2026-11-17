@@ -24,6 +24,7 @@ export const InitialProfile = () => {
     saveDummyProfile({
       firstName: values.firstName,
       lastName: values.lastName,
+      username: "sylla88",
       currency,
     });
     navigate("/dashboard");
