@@ -1,4 +1,4 @@
-import type { Account, Category, Currency } from "./entity";
+import type { Account, Category, Currency, Transaction } from "./entity";
 
 const rupiah: Currency = {
   id: "1",
@@ -100,6 +100,71 @@ export function createDummyAccount(account: Omit<Account, "id">): Account {
 export function saveDummyAccounts(accounts: Account[]): void {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(accountsStorageKey, JSON.stringify(accounts));
+}
+
+const transactionsStorageKey = "buku-uang:transactions";
+
+function getInitialTransactions(): Transaction[] {
+  const today = new Date();
+  const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  const expenses: Transaction[] = [
+    { id: "sample-1", type: "expense", accountId: "1", categoryId: "11", amount: 85000, currencyCode: "IDR", date, description: "Groceries" },
+    { id: "sample-2", type: "expense", accountId: "2", categoryId: "12", amount: 25000, currencyCode: "IDR", date, description: "Bus fare" },
+    { id: "sample-3", type: "expense", accountId: "3", categoryId: "25", amount: 64000, currencyCode: "IDR", date, description: "Lunch" },
+    { id: "sample-4", type: "expense", accountId: "1", categoryId: "14", amount: 175000, currencyCode: "IDR", date, description: "Electricity bill" },
+    { id: "sample-5", type: "expense", accountId: "4", categoryId: "32", amount: 120000, currencyCode: "IDR", date, description: "Household items" },
+    { id: "sample-6", type: "expense", accountId: "2", categoryId: "27", amount: 50000, currencyCode: "IDR", date, description: "Fuel" },
+    { id: "sample-7", type: "expense", accountId: "1", categoryId: "13", amount: 250000, currencyCode: "IDR", date, description: "Home supplies" },
+    { id: "sample-8", type: "expense", accountId: "3", categoryId: "26", amount: 32000, currencyCode: "IDR", date, description: "Coffee" },
+    { id: "sample-9", type: "expense", accountId: "4", categoryId: "31", amount: 90000, currencyCode: "IDR", date, description: "Movie tickets" },
+  ];
+  const transfers: Transaction[] = [
+    { id: "sample-10", type: "transfer", sourceAccountId: "1", destinationAccountId: "2", amount: 300000, currencyCode: "IDR", date, description: "Move to savings" },
+    { id: "sample-11", type: "transfer", sourceAccountId: "2", destinationAccountId: "3", amount: 100000, currencyCode: "IDR", date, description: "Wallet top-up" },
+  ];
+  return [...transfers, ...expenses];
+}
+
+export function loadDummyTransactions(): Transaction[] {
+  if (typeof window === "undefined") return [];
+
+  try {
+    const storedTransactions = window.localStorage.getItem(transactionsStorageKey);
+    if (storedTransactions === null) return getInitialTransactions();
+
+    const parsedTransactions: unknown = JSON.parse(storedTransactions);
+    if (!Array.isArray(parsedTransactions)) return [];
+
+    return parsedTransactions.filter((value): value is Transaction => {
+      if (typeof value !== "object" || value === null) return false;
+      const candidate = value as Record<string, unknown>;
+      const hasBaseFields =
+        (typeof candidate.id === "string" || typeof candidate.id === "number") &&
+        typeof candidate.amount === "number" && Number.isFinite(candidate.amount) &&
+        candidate.currencyCode === "IDR" && typeof candidate.date === "string";
+      if (!hasBaseFields) return false;
+
+      if (candidate.type === "transfer") {
+        return typeof candidate.sourceAccountId === "string" &&
+          typeof candidate.destinationAccountId === "string" &&
+          candidate.sourceAccountId !== candidate.destinationAccountId;
+      }
+
+      return (candidate.type === "income" || candidate.type === "expense") &&
+        typeof candidate.accountId === "string" && typeof candidate.categoryId === "string";
+    });
+  } catch {
+    return [];
+  }
+}
+
+export function createDummyTransaction(transaction: Omit<Transaction, "id">): Transaction {
+  return { ...transaction, id: window.crypto.randomUUID() };
+}
+
+export function saveDummyTransactions(transactions: Transaction[]): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(transactionsStorageKey, JSON.stringify(transactions));
 }
 
 export const categories: Category[] = [
