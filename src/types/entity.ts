@@ -45,6 +45,6 @@ export type Transaction = TransactionBase & (
 
 export type NewTransaction = Transaction extends infer T
   ? T extends BaseEntity
-    ? Omit<T, "id">
-    : never
+  ? Omit<T, "id">
+  : never
   : never;
