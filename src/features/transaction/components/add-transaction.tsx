@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Typography } from "@/components/ui/typography";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { createDummyTransaction, loadDummyAccounts, categories } from "@/types/dummy";
 import type { Account, Category, Transaction } from "@/types/entity";
@@ -80,8 +81,8 @@ export function AddTransaction({ activeDate, onAdd }: AddTransactionProps) {
       <DialogTrigger render={<Button className="w-full sm:w-fit" />}><Plus size={18} /> Add Transaction</DialogTrigger>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain max-w-md rounded-none border-2 border-ink bg-white p-6 text-ink shadow-[6px_6px_0px_var(--ink)] ring-0 sm:max-w-md">
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
-          <DialogTitle className="font-bold text-xl">Add new transaction</DialogTitle>
-          <label className="flex flex-col gap-2 font-bold">Transaction type
+          <DialogTitle><Typography as="span" variant="title-md">Add new transaction</Typography></DialogTitle>
+          <Typography as="label" variant="label-md" className="flex flex-col gap-2">Transaction type
             <Select value={transactionType} onValueChange={(value) => { if (value === "income" || value === "expense" || value === "transfer") { setTransactionType(value); setCategoryId(null); } }}>
               <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -90,28 +91,28 @@ export function AddTransaction({ activeDate, onAdd }: AddTransactionProps) {
                 <SelectItem value="transfer">Transfer</SelectItem>
               </SelectContent>
             </Select>
-          </label>
+          </Typography>
           {transactionType === "transfer" ? <>
             <AccountSelect label="Source account" placeholder="Choose source account" accounts={accounts} value={sourceAccountId} onChange={setSourceAccountId} />
             <AccountSelect label="Destination account" placeholder="Choose destination account" accounts={accounts.filter((account) => String(account.id) !== sourceAccountId)} value={destinationAccountId} onChange={setDestinationAccountId} />
           </> : <>
             <AccountSelect label="Account" placeholder="Choose an account" accounts={accounts} value={accountId} onChange={setAccountId} />
-            <label className="flex flex-col gap-2 font-bold">Category
+            <Typography as="label" variant="label-md" className="flex flex-col gap-2">Category
               <Select value={categoryId} onValueChange={setCategoryId}>
                 <SelectTrigger className="w-full"><SelectValue placeholder="Choose a category" /></SelectTrigger>
                 <SelectContent>{availableCategories.map((category) => <SelectItem key={category.id} value={String(category.id)}>{category.name}</SelectItem>)}</SelectContent>
               </Select>
-            </label>
+            </Typography>
           </>}
-          <label htmlFor="transaction-amount" className="flex flex-col gap-2 font-bold">Amount (IDR)
+          <Typography as="label" variant="label-md" htmlFor="transaction-amount" className="flex flex-col gap-2">Amount (IDR)
             <Input id="transaction-amount" type="number" min="1" step="1" required value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" />
-          </label>
-          <label htmlFor="transaction-date" className="flex flex-col gap-2 font-bold">Date
+          </Typography>
+          <Typography as="label" variant="label-md" htmlFor="transaction-date" className="flex flex-col gap-2">Date
             <Input id="transaction-date" type="date" max={localDateString(new Date())} required value={date} onChange={(event) => setDate(event.target.value)} />
-          </label>
-          <label htmlFor="transaction-description" className="flex flex-col gap-2 font-bold">Description <span className="font-normal">(optional)</span>
+          </Typography>
+          <Typography as="label" variant="label-md" htmlFor="transaction-description" className="flex flex-col gap-2">Description <Typography as="span" variant="body-sm">(optional)</Typography>
             <Textarea id="transaction-description" rows={3} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="For example: Weekly groceries" />
-          </label>
+          </Typography>
           <div className="flex justify-end gap-3 pt-2">
             <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>Cancel</Button>
             <Button type="submit" disabled={!accounts.length || (transactionType === "transfer"
@@ -137,7 +138,7 @@ function AccountSelect({
   value: string | null;
   onChange: (value: string | null) => void;
 }) {
-  return <label className="flex flex-col gap-2 font-bold">{label}
+  return <Typography as="label" variant="label-md" className="flex flex-col gap-2">{label}
     <Select
       items={accounts.map((account) => ({ label: account.name, value: String(account.id) }))}
       value={value}
@@ -146,5 +147,5 @@ function AccountSelect({
       <SelectTrigger className="w-full"><SelectValue placeholder={placeholder} /></SelectTrigger>
       <SelectContent>{accounts.map((account) => <SelectItem key={account.id} value={String(account.id)}>{account.name}</SelectItem>)}</SelectContent>
     </Select>
-  </label>;
+  </Typography>;
 }

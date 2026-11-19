@@ -1,3 +1,4 @@
+import { Typography } from "@/components/ui/typography";
 import type { Transaction } from "@/types/entity";
 
 type DailySummaryProps = {
@@ -24,19 +25,19 @@ export function DailySummary({ transactions, date }: DailySummaryProps) {
 
   return (
     <section aria-labelledby="transaction-summary-heading" className="border-2 border-ink bg-white px-4 py-2">
-      <h2 id="transaction-summary-heading" className="font-bold text-2xl">Daily summary</h2>
+      <Typography as="h2" variant="heading-sm" id="transaction-summary-heading">Daily summary</Typography>
       <dl className="mt-3 grid divide-y-2 divide-ink sm:grid-cols-3 sm:divide-x-2 sm:divide-y-0">
         <div className="py-3 sm:py-1 sm:pr-4">
-          <dt className="text-sm text-ink/65">Income</dt>
-          <dd className="font-bold tabular-nums text-success">{formatRupiah(incomeTotal)}</dd>
+          <Typography as="dt" variant="label-lg" className="text-ink/65 md:text-xl">Income</Typography>
+          <Typography as="dd" variant="numeric-md" className="wrap-break-word text-success">{formatRupiah(incomeTotal)}</Typography>
         </div>
         <div className="py-3 sm:px-4 sm:py-1">
-          <dt className="text-sm text-ink/65">Expenses</dt>
-          <dd className="font-bold tabular-nums text-destructive">{formatRupiah(expenseTotal)}</dd>
+          <Typography as="dt" variant="label-md" className="text-ink/65 md:text-xl">Expenses</Typography>
+          <Typography as="dd" variant="numeric-md" className="wrap-break-word text-destructive">{formatRupiah(expenseTotal)}</Typography>
         </div>
         <div className="py-3 sm:pl-4 sm:py-1">
-          <dt className="text-sm text-ink/65">Net total</dt>
-          <dd className="font-bold tabular-nums">{formatRupiah(incomeTotal - expenseTotal)}</dd>
+          <Typography as="dt" variant="label-md" className="text-ink/65 md:text-xl">Net total</Typography>
+          <Typography as="dd" variant="numeric-md" className="wrap-break-word">{formatRupiah(incomeTotal - expenseTotal)}</Typography>
         </div>
       </dl>
     </section>
