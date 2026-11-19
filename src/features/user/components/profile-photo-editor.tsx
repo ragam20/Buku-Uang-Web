@@ -111,7 +111,7 @@ export function ProfilePhotoEditor({ user, onSavePhoto }: ProfilePhotoEditorProp
           <UserAvatar user={user} className="size-full" />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-full bg-black/45 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none [@media(hover:none)]:opacity-100"
+            className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-full bg-black/45 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none pointer-coarse:hidden [@media(hover:none)]:hidden"
           >
             <Camera className="size-7" />
           </span>
