@@ -14,6 +14,7 @@ import { LogOut, UserRound } from "lucide-react";
 import { clearDummyProfile, loadDummyProfile, subscribeToDummyProfile } from "@/types/dummy";
 import { paths } from "@/config/path";
 import { truncateText } from "@/lib/utils";
+import { Typography } from "./ui/typography";
 
 export type SidebarItem = {
   title: string;
@@ -33,19 +34,19 @@ export const AppSidebar = ({ sidebarMenu }: AppSidebarProps) => {
   return (
     <Sidebar collapsible="icon" className="p-4 group-data-[collapsible=icon]:p-2">
       <SidebarHeader className="items-stretch group-data-[collapsible=icon]:p-0">
-        <AppTitle titleClassName="text-2xl group-data-[collapsible=icon]:hidden" icClassName="size-8 shrink-0 object-contain" />
+        <AppTitle titleClassName="group-data-[collapsible=icon]:hidden" icClassName="size-8 shrink-0 object-contain" />
         <div className="h-0.5 my-2 w-full bg-border" />
         {profile && (
           <>
             <DropdownMenu>
               <DropdownMenuTrigger
                 aria-label={`Open user menu for ${profile.firstName}`}
-                className="flex line-clamp-1 tracking-wider self-start items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex line-clamp-1 self-start items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <UserAvatar user={profile} size="default" />
-                <span className="font-semibold group-data-[collapsible=icon]:hidden">
+                <Typography as="span" variant="label-lg" className="group-data-[collapsible=icon]:hidden">
                   {truncateText(profile.firstName)}
-                </span>
+                </Typography>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" side="bottom" className="w-40">
                 <DropdownMenuItem onClick={() => navigate(paths.app.profile.path)}>
@@ -73,7 +74,7 @@ export const AppSidebar = ({ sidebarMenu }: AppSidebarProps) => {
 
         <SidebarMenu className="flex flex-col gap-2 px-2 mt-4 group-data-[collapsible=icon]:px-0">
           {sidebarMenu.map((item) => (
-            <SidebarMenuItem key={item.title} className="font-bold w-full text-center cursor-pointer">
+            <SidebarMenuItem key={item.title} className="w-full text-center cursor-pointer">
               <NavLink
                 to={item.path ?? ""}
                 end={item.end}
@@ -81,7 +82,7 @@ export const AppSidebar = ({ sidebarMenu }: AppSidebarProps) => {
                 {({ isActive }) => (
                   <SidebarMenuButton tooltip={item.title} className={isActive ? cn(baseButtonStyle, activeButtonStyle) : baseButtonStyle}>
                     <img src={item.icon} alt="" className="size-7 shrink-0 object-contain" />
-                    <span className="text-xl group-data-[collapsible=icon]:sr-only">{item.title}</span>
+                    <Typography as="span" variant="title-md" className="group-data-[collapsible=icon]:sr-only">{item.title}</Typography>
                   </SidebarMenuButton>
                 )}
               </NavLink>

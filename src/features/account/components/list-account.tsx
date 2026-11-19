@@ -1,9 +1,9 @@
+import { Typography } from "@/components/ui/typography";
 import { Line } from "@/components/line"
 import { PaginationControls } from "@/components/pagination-controls"
 import { SpacerY } from "@/components/space"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Label } from "@/components/ui/label"
 import type { Account } from "@/types/entity"
 import { EditAccount } from "./edit-account"
 import { EllipsisVertical } from "lucide-react"
@@ -26,7 +26,7 @@ export const ListAccount = ({ accounts }: ListAccountProps) => {
   return <div>
     <div className="py-2 px-4 border-2 bg-white">
       <div>
-        <h1 className="font-bold text-2xl">List</h1>
+        <Typography as="h2" variant="heading-sm">List</Typography>
 
         <SpacerY />
 
@@ -40,7 +40,7 @@ export const ListAccount = ({ accounts }: ListAccountProps) => {
             ))
             }
           </> :
-          <h1 className="text-center text-xl">Empty List</h1>
+          <Typography as="p" variant="label-lg" className="text-center">Empty List</Typography>
         }
       </div>
     </div>
@@ -76,8 +76,8 @@ const Item = ({ account, onDelete, onEdit }: ItemProps) => {
 
   return <div className="my-2 flex items-center justify-between">
     <div>
-      <Label className="text-md font-bold">{account.name}</Label>
-      <p>{account.currency.symbol}{formattedBalance}</p>
+      <Typography as="p" variant="label-lg">{account.name}</Typography>
+      <Typography as="p" variant="label-lg" className="tabular-nums">{account.currency.symbol}{formattedBalance}</Typography>
     </div>
 
     <DropdownMenu>

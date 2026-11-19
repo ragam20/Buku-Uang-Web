@@ -1,3 +1,4 @@
+import { Typography } from "@/components/ui/typography";
 import { Form, FormField } from "@/components/form"
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
@@ -31,9 +32,9 @@ export const InitialProfile = () => {
   };
 
   return <Card>
-    <CardHeader className="">
-      <CardTitle className="font-bold text-xl md:text-2xl">Let's get Started!</CardTitle>
-      <p className="text-md md:text-lg">Tell us a little about yourself to personalize your financial experience</p>
+    <CardHeader>
+      <CardTitle><Typography as="h1" variant="heading-lg">Let's get Started!</Typography></CardTitle>
+      <Typography as="p" variant="body-lg">Tell us a little about yourself to personalize your financial experience</Typography>
     </CardHeader>
     <CardContent>
       <Form id="initial-profile-form" schema={initialFormSchema} onSubmit={onSubmit}>

@@ -1,3 +1,4 @@
+import { Typography } from "@/components/ui/typography";
 import { SpacerY } from "@/components/space"
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -12,11 +13,11 @@ export const CreateFolder = ({ open, onOpenChange }: CreateFolderProps) => {
   return <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent className="max-w-md rounded-none border-2 border-ink bg-white p-6 text-ink shadow-[6px_6px_0px_var(--ink)] ring-0 sm:max-w-md">
       <div className="pt-2">
-        <DialogTitle className="font-bold text-xl">Create folder</DialogTitle>
+        <DialogTitle><Typography as="span" variant="title-md">Create folder</Typography></DialogTitle>
 
         <div className="mt-4 flex flex-col gap-2">
-          <label htmlFor="folder-name" className="font-bold">Name</label>
-          <Input id="folder-name" placeholder="example: Essentials" className="p-1 w-full border-[1.5px] font-medium" />
+          <Typography as="label" variant="label-md" htmlFor="folder-name">Name</Typography>
+          <Input id="folder-name" placeholder="example: Essentials" className="p-1 w-full border-[1.5px]" />
         </div>
 
         <SpacerY />

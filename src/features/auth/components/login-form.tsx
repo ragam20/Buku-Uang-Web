@@ -6,6 +6,7 @@ import * as z from "zod"
 import { Input } from "@/components/ui/input"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
+import { Typography } from "@/components/ui/typography"
 
 const loginFormSchema = z.object({
   identifier: z.string().nonempty("field is required"),
@@ -20,10 +21,10 @@ export const LoginForm = () => {
     <CardHeader>
       <div className="flex items-center">
         <img src={bklogo} alt="app-logo" className="size-8" />
-        <h1 className="font-extrabold text-lg sm:text-2xl md:text-3xl">Buku Uang</h1>
+        <Typography as="span" variant="title-md">Buku Uang</Typography>
       </div>
-      <h1 className="font-extrabold text-lg md:text-2xl">Welcome Back</h1>
-      <p className="text-sm sm:text-md">Take control of your finances, track every expense, and make smarter decisions with your money.</p>
+      <Typography as="h1" variant="heading-lg">Welcome Back</Typography>
+      <Typography variant="body-md">Take control of your finances, track every expense, and make smarter decisions with your money.</Typography>
     </CardHeader>
 
     <CardContent>
@@ -31,11 +32,11 @@ export const LoginForm = () => {
         {({ register, errors }) => (
           <>
             <FormField label="Email or Username" error={errors.identifier}>
-              <Input placeholder="example@mail.com or username" type="text" className="md:text-lg" {...register("identifier")} />
+              <Input placeholder="example@mail.com or username" type="text" {...register("identifier")} />
             </FormField>
 
             <PasswordFormField label="Password" error={errors.password} showPassword={showPassword} setShowPassword={setShowPassword}>
-              <Input className="md:text-lg" id="login-password" placeholder="password" type={showPassword ? "text" : "password"} {...register("password")} />
+              <Input id="login-password" placeholder="password" type={showPassword ? "text" : "password"} {...register("password")} />
             </PasswordFormField>
           </>
         )}
@@ -49,7 +50,7 @@ export const LoginForm = () => {
         Login with Google
       </Button>
 
-      <p className="text-sm md:text-lg">Don't have account? <span className="cursor-pointer border-b font-bold">Sign up</span></p>
+      <Typography variant="body-sm">Don't have account? <Typography as="span" variant="label-md" className="cursor-pointer border-b">Sign up</Typography></Typography>
     </CardFooter>
 
   </Card>

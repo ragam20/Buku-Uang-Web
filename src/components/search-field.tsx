@@ -44,7 +44,7 @@ export const SearchField = ({
   };
 
   return <form onSubmit={handleSubmit}>
-    <InputGroup className={cn("rounded-none border-2 bg-white text-lg", className)}>
+    <InputGroup className={cn("rounded-none border-2 bg-white", className)}>
       <InputGroupInput
         value={query}
         onChange={handleChange}

@@ -1,3 +1,4 @@
+import { Typography } from "@/components/ui/typography";
 import { useState, type FormEvent } from "react";
 import { SpacerY } from "@/components/space"
 import { Button } from "@/components/ui/button"
@@ -56,15 +57,14 @@ export const AddAccount = () => {
     <DialogContent className="max-w-md rounded-none border-2 border-ink bg-white p-6 text-ink shadow-[6px_6px_0px_var(--ink)] ring-0 sm:max-w-md">
       <form onSubmit={handleSubmit}>
         <div className="pt-2">
-          <DialogTitle className="font-bold text-xl">Add new account</DialogTitle>
+          <DialogTitle><Typography as="span" variant="title-md">Add new account</Typography></DialogTitle>
 
           <div className="mt-4">
             <div className="flex flex-col gap-2">
-              <label htmlFor="account-name" className="font-bold">Name</label>
+              <Typography as="label" variant="label-md" htmlFor="account-name">Name</Typography>
               <Input
                 id="account-name"
-                placeholder="example: Credit Card"
-                className="p-1 w-full border-[1.5px] font-medium"
+                placeholder="example: Credit Card" className="p-1 w-full border-[1.5px]"
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 required
@@ -74,12 +74,11 @@ export const AddAccount = () => {
             <SpacerY />
 
             <div className="flex flex-col gap-2">
-              <label htmlFor="account-balance" className="font-bold">Balance</label>
+              <Typography as="label" variant="label-md" htmlFor="account-balance">Balance</Typography>
               <Input
                 id="account-balance"
                 type="number"
-                step="any"
-                className="p-1 w-full border-[1.5px] font-medium"
+                step="any" className="p-1 w-full border-[1.5px]"
                 value={balance}
                 onChange={(event) => setBalance(event.target.value)}
                 required
@@ -89,19 +88,19 @@ export const AddAccount = () => {
             <SpacerY />
 
             <div className="flex flex-col gap-2">
-              <label htmlFor="account-currency" className="font-bold">Currency</label>
+              <Typography as="label" variant="label-md" htmlFor="account-currency">Currency</Typography>
               <Select
                 items={currencyOptions}
                 value={currencyCode}
                 onValueChange={setCurrencyCode}
               >
                 <SelectTrigger id="account-currency" className="py-4 w-full">
-                  <SelectValue className="font-medium" placeholder="Choose currency" />
+                  <SelectValue placeholder="Choose currency" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
                     {currencyOptions.map((currency) => (
-                      <SelectItem className="font-medium" key={currency.value} value={currency.value}>
+                      <SelectItem key={currency.value} value={currency.value}>
                         {currency.label}
                       </SelectItem>
                     ))}

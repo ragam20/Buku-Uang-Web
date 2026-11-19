@@ -28,15 +28,15 @@ export function DailySummary({ transactions, date }: DailySummaryProps) {
       <Typography as="h2" variant="heading-sm" id="transaction-summary-heading">Daily summary</Typography>
       <dl className="mt-3 grid divide-y-2 divide-ink sm:grid-cols-3 sm:divide-x-2 sm:divide-y-0">
         <div className="py-3 sm:py-1 sm:pr-4">
-          <Typography as="dt" variant="label-lg" className="text-ink/65 md:text-xl">Income</Typography>
+          <Typography as="dt" variant="label-md" className="text-ink/65">Income</Typography>
           <Typography as="dd" variant="numeric-md" className="wrap-break-word text-success">{formatRupiah(incomeTotal)}</Typography>
         </div>
         <div className="py-3 sm:px-4 sm:py-1">
-          <Typography as="dt" variant="label-md" className="text-ink/65 md:text-xl">Expenses</Typography>
+          <Typography as="dt" variant="label-md" className="text-ink/65">Expenses</Typography>
           <Typography as="dd" variant="numeric-md" className="wrap-break-word text-destructive">{formatRupiah(expenseTotal)}</Typography>
         </div>
         <div className="py-3 sm:pl-4 sm:py-1">
-          <Typography as="dt" variant="label-md" className="text-ink/65 md:text-xl">Net total</Typography>
+          <Typography as="dt" variant="label-md" className="text-ink/65">Net total</Typography>
           <Typography as="dd" variant="numeric-md" className="wrap-break-word">{formatRupiah(incomeTotal - expenseTotal)}</Typography>
         </div>
       </dl>
