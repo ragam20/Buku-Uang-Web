@@ -1,6 +1,6 @@
+import { Typography } from "@/components/ui/typography";
 import { useFormContext, useWatch } from "react-hook-form";
 
-import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { currencies } from "@/types/dummy";
 import { WarningPopover } from "@/components/warning-popover";
@@ -17,8 +17,8 @@ export function CurrencyPreferenceField() {
   return (
     <div className="my-4">
       <div className="flex items-center justify-between gap-2">
-        <Label htmlFor="profile-currency" className="my-2 block md:text-xl">Preferred Currency</Label>
-        <WarningPopover className="size-3" contentClassName="font-bold" message="Choose your currency carefully. This selection will be permanent." />
+        <Typography as="label" variant="label-lg" htmlFor="profile-currency" className="my-2 block">Preferred Currency</Typography>
+        <WarningPopover className="size-3" message="Choose your currency carefully. This selection will be permanent." />
       </div>
       <Select value={currencyCode || null} onValueChange={(value) => setValue("currencyCode", value ?? "", { shouldDirty: true, shouldTouch: true, shouldValidate: true })}>
         <SelectTrigger
@@ -38,7 +38,7 @@ export function CurrencyPreferenceField() {
           </SelectGroup>
         </SelectContent>
       </Select>
-      {currencyError?.message && <p className="mt-1 text-xs text-red-600 md:text-sm">{currencyError.message}</p>}
+      {currencyError?.message && <Typography as="p" variant="body-sm" className="mt-1 text-red-600">{currencyError.message}</Typography>}
     </div>
   );
 }

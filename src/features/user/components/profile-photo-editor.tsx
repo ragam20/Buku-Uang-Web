@@ -1,3 +1,4 @@
+import { Typography } from "@/components/ui/typography";
 import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
 import { Camera } from "lucide-react";
 import { UserAvatar } from "@/components/user-avatar";
@@ -119,14 +120,14 @@ export function ProfilePhotoEditor({ user, onSavePhoto }: ProfilePhotoEditorProp
           showCloseButton={!isSaving}
           className="max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-none border-2 border-ink bg-card p-6 text-card-foreground shadow-[6px_6px_0px_var(--ink)] ring-0 sm:max-w-md"
         >
-          <DialogTitle className="pr-6 text-2xl font-bold">Change profile photo</DialogTitle>
-          <DialogDescription className="text-base text-foreground">Choose a photo and preview how it will appear on your profile.</DialogDescription>
+          <DialogTitle className="pr-6"><Typography as="span" variant="title-md">Change profile photo</Typography></DialogTitle>
+          <DialogDescription className="text-foreground"><Typography as="span" variant="body-sm">Choose a photo and preview how it will appear on your profile.</Typography></DialogDescription>
           <div className="flex justify-center py-2" aria-label="Photo preview">
             <UserAvatar user={{ ...user, imgUrl: selection === undefined ? user.imgUrl : selection?.url ?? null }} className="size-28" />
           </div>
           <div className="min-w-0 space-y-2">
-            <label htmlFor={inputId} className="block text-lg font-semibold">Choose photo</label>
-            <input
+            <Typography as="label" variant="label-lg" htmlFor={inputId} className="block">Choose photo</Typography>
+            <Typography as="input" variant="body-md"
               ref={inputRef}
               id={inputId}
               type="file"
@@ -134,16 +135,16 @@ export function ProfilePhotoEditor({ user, onSavePhoto }: ProfilePhotoEditorProp
               disabled={isSaving}
               aria-invalid={Boolean(error)}
               aria-describedby={`${helpId}${error ? ` ${errorId}` : ""}`}
-              className="block w-full min-w-0 border-2 p-2 text-base file:mr-3 file:cursor-pointer file:border-0 file:bg-secondary/20 file:px-3 file:py-2 file:font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring disabled:opacity-60"
+              className="block w-full min-w-0 border-2 p-2 file:mr-3 file:cursor-pointer file:border-0 file:bg-secondary/20 file:px-3 file:py-2 file:font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring disabled:opacity-60"
               onChange={(event) => {
                 selectPhoto(event.currentTarget.files?.[0]);
                 event.currentTarget.value = "";
               }}
             />
-            <p id={helpId} className="text-base">JPEG, PNG, or WebP. Maximum 5 MiB.</p>
-            {selection && !imageReady && !error && <p role="status">Checking photo…</p>}
-            {selection === null && <p role="status">Your photo will be replaced with your initial.</p>}
-            {error && <p id={errorId} role="alert" className="text-base text-destructive">{error}</p>}
+            <Typography as="p" variant="body-sm" id={helpId}>JPEG, PNG, or WebP. Maximum 5 MiB.</Typography>
+            {selection && !imageReady && !error && <Typography as="p" variant="body-sm" role="status">Checking photo…</Typography>}
+            {selection === null && <Typography as="p" variant="body-sm" role="status">Your photo will be replaced with your initial.</Typography>}
+            {error && <Typography as="p" variant="body-sm" id={errorId} role="alert" className="text-destructive">{error}</Typography>}
           </div>
           {user.imgUrl && (
             <Button

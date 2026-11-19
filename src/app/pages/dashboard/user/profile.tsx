@@ -1,3 +1,4 @@
+import { Typography } from "@/components/ui/typography";
 import { useSyncExternalStore } from "react";
 import { Head } from "@/components/seo/head";
 import { ShowUser } from "@/features/user/components/show-user";
@@ -13,7 +14,7 @@ export default function ProfilePage() {
     <div>
       <Head title="Profile" />
       <section className="mx-auto w-full max-w-3xl space-y-6 py-6 sm:py-10">
-        <h1 className="font-display text-3xl font-bold sm:text-4xl">Profile</h1>
+        <Typography as="h1" variant="heading-lg">Profile</Typography>
         <ShowUser
           profile={profile}
           onSave={(names) => saveDummyProfile({ ...profile, ...names })}
