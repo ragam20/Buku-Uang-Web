@@ -1,3 +1,4 @@
+import { Typography } from "@/components/ui/typography";
 import { useState } from "react";
 import { EllipsisVertical, FolderPlus } from "lucide-react"
 import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
@@ -16,7 +17,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Label } from "@/components/ui/label";
 import { categories } from "@/types/dummy";
 import { AddCategory } from "./add-category";
 import { CreateFolder } from "./create-folder";
@@ -61,7 +61,7 @@ export const ListCategory = () => {
     <div className="py-2 px-4 border-2 bg-white">
       <div>
         <div className="flex items-center justify-between gap-3">
-          <h1 className="font-bold text-2xl">List</h1>
+          <Typography as="h2" variant="heading-sm">List</Typography>
           <div className="flex flex-wrap justify-end gap-2">
             <Button type="button" onClick={() => openAddCategory()}>
               Add category
@@ -97,7 +97,7 @@ export const ListCategory = () => {
                         ? <IoIosArrowUp aria-hidden="true" className="size-5" />
                         : <IoIosArrowDown aria-hidden="true" className="size-5" />}
                     </button>}
-                    <Label className="truncate text-md font-bold">{category.name}</Label>
+                    <Typography as="p" variant="label-lg" className="truncate">{category.name}</Typography>
                   </div>
                   <CategoryActions
                     category={category}
@@ -113,8 +113,8 @@ export const ListCategory = () => {
                     {index > 0 && <Line />}
                     <div className="flex items-center justify-between gap-2 py-2">
                       <div className="min-w-0 pl-2">
-                        <Label className="block truncate font-medium">{child.name}</Label>
-                        {child.type && <p className="text-sm capitalize text-ink/70">{child.type}</p>}
+                        <Typography as="p" variant="label-lg" className="block truncate">{child.name}</Typography>
+                        {child.type && <Typography as="p" variant="body-sm" className="capitalize text-ink/70">{child.type}</Typography>}
                       </div>
                       <CategoryActions
                         category={child}
@@ -127,7 +127,7 @@ export const ListCategory = () => {
               </div>;
             })}
           </>
-          : <h2 className="text-center text-xl">Empty List</h2>
+          : <Typography as="p" variant="label-lg" className="text-center">Empty List</Typography>
         }
       </div>
     </div>
@@ -158,11 +158,11 @@ export const ListCategory = () => {
     <Dialog open={Boolean(deletingCategory)} onOpenChange={(open) => !open && setDeletingCategory(null)}>
       <DialogContent className="max-w-md rounded-none border-2 border-ink bg-white p-6 text-ink shadow-[6px_6px_0px_var(--ink)] ring-0 sm:max-w-md">
         <div className="pt-2">
-          <DialogTitle className="font-bold text-xl">Delete {deletingCategory?.type ? "category" : "folder"}?</DialogTitle>
-          <p className="mt-4">
-            Delete <span className="font-bold">{deletingCategory?.name}</span>
+          <DialogTitle><Typography as="span" variant="title-md">Delete {deletingCategory?.type ? "category" : "folder"}?</Typography></DialogTitle>
+          <Typography as="p" variant="body-md" className="mt-4">
+            Delete <Typography as="strong" variant="label-lg">{deletingCategory?.name}</Typography>
             {!deletingCategory?.type && " and its child categories"}?
-          </p>
+          </Typography>
           <SpacerY />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => setDeletingCategory(null)}>Cancel</Button>

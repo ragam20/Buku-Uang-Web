@@ -1,3 +1,4 @@
+import { Typography } from "@/components/ui/typography";
 import { SpacerY } from "@/components/space"
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -22,25 +23,25 @@ export const EditCategory = ({ category, onClose }: EditCategoryProps) => {
   return <Dialog open onOpenChange={(open) => !open && onClose()}>
     <DialogContent className="max-w-md rounded-none border-2 border-ink bg-white p-6 text-ink shadow-[6px_6px_0px_var(--ink)] ring-0 sm:max-w-md">
       <div className="pt-2">
-        <DialogTitle className="font-bold text-xl">Edit {category.type ? "category" : "folder"}</DialogTitle>
+        <DialogTitle><Typography as="span" variant="title-md">Edit {category.type ? "category" : "folder"}</Typography></DialogTitle>
 
         <div className="mt-4 flex flex-col gap-2">
-          <label htmlFor={nameInputId} className="font-bold">Name</label>
-          <Input id={nameInputId} defaultValue={category.name} className="p-1 w-full border-[1.5px] font-medium" />
+          <Typography as="label" variant="label-md" htmlFor={nameInputId}>Name</Typography>
+          <Input id={nameInputId} defaultValue={category.name} className="p-1 w-full border-[1.5px]" />
         </div>
 
         {category.type && <>
           <SpacerY />
           <div className="flex flex-col gap-2">
-            <label htmlFor={typeInputId} className="font-bold">Type</label>
+            <Typography as="label" variant="label-md" htmlFor={typeInputId}>Type</Typography>
             <Select items={types} defaultValue={category.type}>
               <SelectTrigger id={typeInputId} className="py-4 w-full">
-                <SelectValue className="font-medium" placeholder="Choose a type" />
+                <SelectValue placeholder="Choose a type" />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
                   {types.map((type) => (
-                    <SelectItem className="font-medium" key={type.value} value={type.value}>{type.label}</SelectItem>
+                    <SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>
                   ))}
                 </SelectGroup>
               </SelectContent>
