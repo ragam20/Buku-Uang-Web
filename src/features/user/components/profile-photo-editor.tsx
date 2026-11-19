@@ -1,0 +1,175 @@
+import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
+import { Camera } from "lucide-react";
+import { UserAvatar } from "@/components/user-avatar";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+
+type ProfilePhotoEditorProps = {
+  user: ComponentProps<typeof UserAvatar>["user"];
+  onSavePhoto: (file: File | null) => Promise<void>;
+};
+
+type SelectedPhoto = { file: File; url: string };
+
+export function ProfilePhotoEditor({ user, onSavePhoto }: ProfilePhotoEditorProps) {
+  const [open, setOpen] = useState(false);
+  // undefined keeps the current photo; null stages its removal.
+  const [selection, setSelection] = useState<SelectedPhoto | null>();
+  const [imageReady, setImageReady] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [announcement, setAnnouncement] = useState("");
+  const savingRef = useRef(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const inputId = useId();
+  const helpId = useId();
+  const errorId = useId();
+
+  useEffect(() => {
+    if (!selection) return;
+
+    const image = new Image();
+    image.onload = () => setImageReady(true);
+    image.onerror = () => {
+      setImageReady(false);
+      setError("This image could not be opened. Choose another photo.");
+    };
+    image.src = selection.url;
+
+    return () => {
+      image.onload = null;
+      image.onerror = null;
+      URL.revokeObjectURL(selection.url);
+    };
+  }, [selection]);
+
+  const resetDraft = () => {
+    setSelection(undefined);
+    setImageReady(false);
+    setError("");
+    if (inputRef.current) inputRef.current.value = "";
+  };
+
+  const selectPhoto = (file: File | undefined) => {
+    if (!file) return;
+    setSelection(undefined);
+    setImageReady(false);
+    setError("");
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("Choose a JPEG, PNG, or WebP photo.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Choose a photo that is 5 MiB or smaller.");
+      return;
+    }
+
+    setSelection({ file, url: URL.createObjectURL(file) });
+  };
+
+  const hasChange = selection === null ? Boolean(user.imgUrl) : Boolean(selection && imageReady);
+  const savePhoto = async () => {
+    if (savingRef.current || !hasChange) return;
+    savingRef.current = true;
+    setIsSaving(true);
+    setError("");
+
+    try {
+      await onSavePhoto(selection ? selection.file : null);
+      setAnnouncement(selection === null ? "Profile photo removed." : "Profile photo updated.");
+      setOpen(false);
+      resetDraft();
+    } catch {
+      setError("Your photo could not be saved. Try again.");
+    } finally {
+      savingRef.current = false;
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <>
+      <Dialog
+        open={open}
+        onOpenChange={(nextOpen, details) => {
+          if (savingRef.current) {
+            details.cancel();
+            return;
+          }
+          resetDraft();
+          setAnnouncement("");
+          setOpen(nextOpen);
+        }}
+      >
+        <DialogTrigger
+          type="button"
+          aria-label="Change profile photo"
+          className="group relative block size-20 shrink-0 cursor-pointer overflow-hidden rounded-full border-0 bg-transparent p-0 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring sm:size-24"
+        >
+          <UserAvatar user={user} className="size-full" />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-full bg-black/45 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none [@media(hover:none)]:opacity-100"
+          >
+            <Camera className="size-7" />
+          </span>
+        </DialogTrigger>
+        <DialogContent
+          showCloseButton={!isSaving}
+          className="max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-none border-2 border-ink bg-card p-6 text-card-foreground shadow-[6px_6px_0px_var(--ink)] ring-0 sm:max-w-md"
+        >
+          <DialogTitle className="pr-6 text-2xl font-bold">Change profile photo</DialogTitle>
+          <DialogDescription className="text-base text-foreground">Choose a photo and preview how it will appear on your profile.</DialogDescription>
+          <div className="flex justify-center py-2" aria-label="Photo preview">
+            <UserAvatar user={{ ...user, imgUrl: selection === undefined ? user.imgUrl : selection?.url ?? null }} className="size-28" />
+          </div>
+          <div className="min-w-0 space-y-2">
+            <label htmlFor={inputId} className="block text-lg font-semibold">Choose photo</label>
+            <input
+              ref={inputRef}
+              id={inputId}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              disabled={isSaving}
+              aria-invalid={Boolean(error)}
+              aria-describedby={`${helpId}${error ? ` ${errorId}` : ""}`}
+              className="block w-full min-w-0 border-2 p-2 text-base file:mr-3 file:cursor-pointer file:border-0 file:bg-secondary/20 file:px-3 file:py-2 file:font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring disabled:opacity-60"
+              onChange={(event) => {
+                selectPhoto(event.currentTarget.files?.[0]);
+                event.currentTarget.value = "";
+              }}
+            />
+            <p id={helpId} className="text-base">JPEG, PNG, or WebP. Maximum 5 MiB.</p>
+            {selection && !imageReady && !error && <p role="status">Checking photo…</p>}
+            {selection === null && <p role="status">Your photo will be replaced with your initial.</p>}
+            {error && <p id={errorId} role="alert" className="text-base text-destructive">{error}</p>}
+          </div>
+          {user.imgUrl && (
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={isSaving || selection === null}
+              onClick={() => {
+                setSelection(null);
+                setImageReady(false);
+                setError("");
+              }}
+              className="justify-self-start text-destructive"
+            >
+              Remove photo
+            </Button>
+          )}
+          <div className="flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:justify-end">
+            <DialogClose render={<Button type="button" variant="outline" disabled={isSaving} />}>Cancel</DialogClose>
+            <Button type="button" disabled={isSaving || !hasChange} onClick={savePhoto}>
+              {isSaving ? "Saving…" : "Save changes"}
+            </Button>
+          </div>
+          <p role="status" className="sr-only">{isSaving ? "Saving profile photo." : ""}</p>
+        </DialogContent>
+      </Dialog>
+      <p role="status" className="sr-only">{announcement}</p>
+    </>
+  );
+}
