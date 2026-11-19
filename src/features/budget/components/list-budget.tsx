@@ -1,3 +1,4 @@
+import { Typography } from "@/components/ui/typography";
 import { useState } from "react";
 import { Link } from "react-router";
 import { format, parseISO } from "date-fns";
@@ -83,7 +84,7 @@ export function ListBudget() {
   return (
     <section className="border-2 bg-white px-4 py-2" aria-labelledby="budget-list-heading">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 id="budget-list-heading" className="font-bold text-2xl">Budget list</h2>
+        <Typography as="h2" variant="heading-sm" id="budget-list-heading">Budget list</Typography>
         <div className="flex min-w-0 items-center gap-2 sm:justify-end">
           <div className="min-w-0 flex-1 sm:flex-initial">
             <SortBy
@@ -106,7 +107,7 @@ export function ListBudget() {
 
       <div className="mt-4">
         {paginatedBudgets.length === 0 && (
-          <p className="py-6 text-center text-ink/70">No budgets match this search.</p>
+          <Typography as="p" variant="body-md" className="py-6 text-center text-ink/70">No budgets match this search.</Typography>
         )}
         {paginatedBudgets.map((budget) => {
           const percentage = getPercentage(budget);
@@ -117,18 +118,18 @@ export function ListBudget() {
               <div className="my-3 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <h3 className="font-bold text-lg">{budget.category}</h3>
-                    <p className="text-sm font-medium text-ink/70">
+                    <Typography as="h3" variant="title-sm">{budget.category}</Typography>
+                    <Typography as="p" variant="body-sm" className="text-ink/70">
                       {format(parseISO(budget.startDate), "d MMM yyyy")} – {format(parseISO(budget.endDate), "d MMM yyyy")}
-                    </p>
+                    </Typography>
                   </div>
-                  <p className="mt-1 font-medium">
+                  <Typography as="p" variant="label-lg" className="mt-1">
                     {formatMoney(budget.spent)} <span className="text-ink/60">of {formatMoney(budget.amount)}</span>
-                  </p>
+                  </Typography>
                   <Progress value={Math.min(percentage, 100)} className="mt-3 gap-0">
                     <ProgressLabel className="sr-only">{budget.category} spending</ProgressLabel>
                   </Progress>
-                  <div className="mt-1 text-right text-sm font-bold tabular-nums">{percentage.toFixed(0)}%</div>
+                  <Typography as="p" variant="label-md" className="mt-1 text-right tabular-nums">{percentage.toFixed(0)}%</Typography>
                 </div>
                 <Button variant="outline" render={<Link to={paths.app.budgetDetail.getHref(budget.id)} />}>
                   View detail

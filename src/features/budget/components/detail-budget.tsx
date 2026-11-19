@@ -1,3 +1,4 @@
+import { Typography } from "@/components/ui/typography";
 import { Link, useParams } from "react-router";
 import { format, parseISO } from "date-fns";
 import {
@@ -39,8 +40,8 @@ export function DetailBudget() {
           </BreadcrumbList>
         </Breadcrumb>
         <section className="mt-4 max-w-2xl border-2 border-ink bg-white px-4 py-5 shadow-[6px_6px_0px_var(--ink)]">
-          <h1 className="font-bold font-display text-3xl">Budget not found</h1>
-          <p className="mt-2">This budget could not be found.</p>
+          <Typography as="h1" variant="heading-lg">Budget not found</Typography>
+          <Typography as="p" variant="body-md" className="mt-2">This budget could not be found.</Typography>
         </section>
       </main>
     );
@@ -60,31 +61,31 @@ export function DetailBudget() {
           <BreadcrumbItem><BreadcrumbPage>{budget.category}</BreadcrumbPage></BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
-      <h1 className="mt-3 font-bold font-display text-3xl">{budget.category}</h1>
-      <p className="mt-1 text-ink/70">
+      <Typography as="h1" variant="heading-lg" className="mt-3">{budget.category}</Typography>
+      <Typography as="p" variant="body-md" className="mt-1 text-ink/70">
         {format(parseISO(budget.startDate), "d MMM yyyy")} – {format(parseISO(budget.endDate), "d MMM yyyy")}
-      </p>
+      </Typography>
 
       <section className="mt-4 max-w-2xl border-2 border-ink bg-white p-5 shadow-[6px_6px_0px_var(--ink)]">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="font-bold">Spending</h2>
-          <p className="font-bold tabular-nums">{percentage.toFixed(0)}%</p>
+          <Typography as="h2" variant="heading-sm">Spending</Typography>
+          <Typography as="p" variant="label-lg" className="tabular-nums">{percentage.toFixed(0)}%</Typography>
         </div>
         <Progress value={Math.min(percentage, 100)} className="mt-3 gap-0">
           <ProgressLabel className="sr-only">{budget.category} spending</ProgressLabel>
         </Progress>
-        <p className="mt-3 font-medium">
+        <Typography as="p" variant="label-lg" className="mt-3">
           {formatMoney(budget.spent)} <span className="text-ink/60">of {formatMoney(budget.amount)}</span>
-        </p>
+        </Typography>
 
         <dl className="mt-6 grid gap-4 border-t-2 border-ink pt-4 sm:grid-cols-2">
           <div>
-            <dt className="text-sm text-ink/65">Budget limit</dt>
-            <dd className="font-bold">{formatMoney(budget.amount)}</dd>
+            <Typography as="dt" variant="label-md" className="text-ink/65">Budget limit</Typography>
+            <Typography as="dd" variant="numeric-md" className="wrap-break-word">{formatMoney(budget.amount)}</Typography>
           </div>
           <div>
-            <dt className="text-sm text-ink/65">Remaining</dt>
-            <dd className="font-bold">{formatMoney(budget.amount - budget.spent)}</dd>
+            <Typography as="dt" variant="label-md" className="text-ink/65">Remaining</Typography>
+            <Typography as="dd" variant="numeric-md" className="wrap-break-word">{formatMoney(budget.amount - budget.spent)}</Typography>
           </div>
         </dl>
       </section>

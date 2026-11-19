@@ -1,3 +1,4 @@
+import { Typography } from "@/components/ui/typography";
 import { useState, type FormEvent } from "react";
 import { CalendarInput } from "@/components/calendar-input";
 import { SpacerY } from "@/components/space";
@@ -53,11 +54,11 @@ export const AddBudget = () => {
       <DialogContent className="max-w-md rounded-none border-2 border-ink bg-white p-6 text-ink shadow-[6px_6px_0px_var(--ink)] ring-0 sm:max-w-md">
         <form onSubmit={handleSubmit}>
           <div className="pt-2">
-            <DialogTitle className="font-bold text-xl">Add new budget</DialogTitle>
+            <DialogTitle><Typography as="span" variant="title-md">Add new budget</Typography></DialogTitle>
 
             <div className="mt-4">
               <div className="flex flex-col gap-2">
-                <label htmlFor="budget-category" className="font-bold">Category</label>
+                <Typography as="label" variant="label-md" htmlFor="budget-category">Category</Typography>
                 <Select
                   items={expenseCategories.map((category) => ({
                     label: category.name,
@@ -67,12 +68,12 @@ export const AddBudget = () => {
                   onValueChange={setCategoryId}
                 >
                   <SelectTrigger id="budget-category" className="py-4 w-full">
-                    <SelectValue className="font-medium" placeholder="Choose an expense category" />
+                    <SelectValue placeholder="Choose an expense category" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
                       {expenseCategories.map((category) => (
-                        <SelectItem className="font-medium" key={category.id} value={String(category.id)}>
+                        <SelectItem key={category.id} value={String(category.id)}>
                           {category.name}
                         </SelectItem>
                       ))}
@@ -84,18 +85,18 @@ export const AddBudget = () => {
               <SpacerY />
 
               <div className="flex flex-col gap-2">
-                <label htmlFor="budget-amount" className="font-bold">Amount</label>
+                <Typography as="label" variant="label-md" htmlFor="budget-amount">Amount</Typography>
                 <div className="flex items-center gap-2">
-                  <span className="font-bold" aria-label={`Currency ${baseCurrency.code}`}>
+                  <Typography as="span" variant="label-md" aria-label={`Currency ${baseCurrency.code}`}>
                     {baseCurrency.code}
-                  </span>
+                  </Typography>
                   <Input
                     id="budget-amount"
                     type="number"
                     min="0"
                     step="any"
                     placeholder="0"
-                    className="p-1 w-full border-[1.5px] font-medium"
+                    className="p-1 w-full border-[1.5px]"
                     value={amount}
                     onChange={(event) => setAmount(event.target.value)}
                     required
@@ -106,7 +107,7 @@ export const AddBudget = () => {
               <SpacerY />
 
               <div className="flex flex-col gap-2">
-                <label htmlFor="budget-start-date" className="font-bold">Start date</label>
+                <Typography as="label" variant="label-md" htmlFor="budget-start-date">Start date</Typography>
                 <CalendarInput
                   value={startDate}
                   onChange={setStartDate}
@@ -118,7 +119,7 @@ export const AddBudget = () => {
               <SpacerY />
 
               <div className="flex flex-col gap-2">
-                <label htmlFor="budget-end-date" className="font-bold">End date</label>
+                <Typography as="label" variant="label-md" htmlFor="budget-end-date">End date</Typography>
                 <CalendarInput
                   value={endDate}
                   onChange={setEndDate}
@@ -128,9 +129,9 @@ export const AddBudget = () => {
               </div>
 
               {invalidDateRange && (
-                <p className="mt-2 text-sm text-destructive" role="alert">
+                <Typography as="p" variant="body-sm" className="mt-2 text-destructive" role="alert">
                   End date must be on or after the start date.
-                </p>
+                </Typography>
               )}
             </div>
 
