@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { PaginationControls } from "@/components/pagination-controls";
 import { SpacerY } from "@/components/space";
+import { Typography } from "@/components/ui/typography";
 import type { Account, Category, Transaction } from "@/types/entity";
 import { categories } from "@/types/dummy";
 
@@ -36,7 +37,7 @@ export function ListTransaction({ transactions, accounts, date }: ListTransactio
   return (
     <section className="border-2 border-ink bg-white px-4 py-2" aria-labelledby="transaction-list-heading">
       <div className="mb-3 flex items-center justify-between">
-        <h2 id="transaction-list-heading" className="font-bold text-2xl">Transaction list</h2>
+        <Typography as="h2" variant="heading-sm" id="transaction-list-heading">Transaction list</Typography>
       </div>
       {dailyTransactions.length ? <ul className="divide-y-2 divide-ink border-y-2 border-ink">
         {paginatedTransactions.map((transaction) => {
@@ -47,17 +48,17 @@ export function ListTransaction({ transactions, accounts, date }: ListTransactio
           const category = !isTransfer ? getCategoriesForType(categories, transaction.type).find((item) => String(item.id) === transaction.categoryId) : undefined;
           return <li key={transaction.id} className="flex items-center justify-between gap-4 py-4">
             <div className="min-w-0">
-              <p className="truncate font-bold">{transaction.description || category?.name || "Transaction"}</p>
-              <p className="text-sm text-muted-foreground">{isTransfer ? `${sourceAccount?.name ?? "Account"} → ${destinationAccount?.name ?? "Account"}` : `${category?.name ?? "Category"} · ${account?.name ?? "Account"}`}</p>
+              <Typography as="label" variant="label-lg" className="truncate text-xl">{transaction.description || category?.name || "Transaction"}</Typography>
+              <Typography variant="body-sm" className="text-muted-foreground">{isTransfer ? `${sourceAccount?.name ?? "Account"} → ${destinationAccount?.name ?? "Account"}` : `${category?.name ?? "Category"} · ${account?.name ?? "Account"}`}</Typography>
             </div>
-            <p className={`shrink-0 font-bold ${transaction.type === "income" ? "text-success" : transaction.type === "expense" ? "text-destructive" : "text-ink"}`}>
+            <Typography as="p" variant="label-lg" className={`shrink-0 tabular-nums ${transaction.type === "income" ? "text-success" : transaction.type === "expense" ? "text-destructive" : "text-ink"}`}>
               {transaction.type === "income" ? "+" : transaction.type === "expense" ? "−" : "↔"}{formatRupiah(transaction.amount)}
-            </p>
+            </Typography>
           </li>;
         })}
       </ul> : <div className="border-y-2 border-ink py-10 text-center">
-        <p className="font-bold">No transactions yet</p>
-        <p className="mt-1 text-sm text-muted-foreground">Add a transaction for this date to see it here.</p>
+        <Typography as="p" variant="label-lg">No transactions yet</Typography>
+        <Typography variant="body-sm" className="mt-1 text-muted-foreground">Add a transaction for this date to see it here.</Typography>
       </div>}
       {totalPages > 1 && <SpacerY space={4} />}
       <PaginationControls currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />

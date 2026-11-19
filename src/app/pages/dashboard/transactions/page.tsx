@@ -4,6 +4,7 @@ import { Head } from "@/components/seo/head";
 import { SpacerY } from "@/components/space";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Typography } from "@/components/ui/typography";
 import { AddTransaction } from "@/features/transaction/components/add-transaction";
 import { DailySummary } from "@/features/transaction/components/daily-summary";
 import { ListTransaction } from "@/features/transaction/components/list-transaction";
@@ -48,8 +49,8 @@ export default function TransactionPage() {
     <Head title="Transaction" />
     <main className="mt-2">
       <div>
-        <h1 className="font-bold font-display text-3xl">Transaction</h1>
-        <p>Track money coming in and going out.</p>
+        <Typography as="h1" variant="heading-lg">Transaction</Typography>
+        <Typography variant="body-md">Track money coming in and going out.</Typography>
       </div>
       <div className="mt-4">
         <AddTransaction activeDate={activeDate} onAdd={handleAddTransaction} />
@@ -59,12 +60,12 @@ export default function TransactionPage() {
 
       <section aria-label="Active date" className="flex items-center justify-between border-2 border-ink bg-white px-4 py-2">
         <Button variant="outline" size="icon-sm" aria-label="Previous day" onClick={() => shiftDate(-1)}><ChevronLeft /></Button>
-        <label className="flex items-center gap-3 font-bold">
+        <Typography as="label" variant="label-lg" className="flex items-center gap-3">
           <span className="hidden sm:inline">Active date</span>
           <span className="sm:hidden">Date</span>
-          <Input aria-label="Choose active date" type="date" max={localDateString(new Date())} value={activeDate} onChange={(event) => setActiveDate(event.target.value)} className="w-auto font-medium" />
-          <span className="hidden md:inline">{formatActiveDate(activeDate)}</span>
-        </label>
+          <Input aria-label="Choose active date" type="date" max={localDateString(new Date())} value={activeDate} onChange={(event) => setActiveDate(event.target.value)} className="w-auto text-md" />
+          <Typography as="span" variant="body-lg" className="hidden md:inline">{formatActiveDate(activeDate)}</Typography>
+        </Typography>
         <Button variant="outline" size="icon-sm" aria-label="Next day" disabled={activeDate >= localDateString(new Date())} onClick={() => shiftDate(1)}><ChevronRight /></Button>
       </section>
 
