@@ -1,6 +1,7 @@
 import type { User } from "@/types/entity";
 import { cn } from "cn";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { Typography } from "./ui/typography";
 
 const fallbackColors = [
   "#b54735",
@@ -33,13 +34,12 @@ export function UserAvatar({ user, size = "default", className }: UserAvatarProp
     <Avatar size={size} className={cn("@container/user-avatar", className)}>
       {user.imgUrl && <AvatarImage src={user.imgUrl} alt={name || "User"} />}
       <AvatarFallback
-        className="font-semibold text-white"
+        className="text-white"
         style={{
           backgroundColor: getFallbackColor(user.id, user.firstName),
-          fontSize: "clamp(0.75rem, 35cqi, 3rem)",
         }}
       >
-        {initial}
+        <Typography as="span" variant="label-lg" style={{ fontSize: "clamp(0.75rem, 35cqi, 3rem)" }}>{initial}</Typography>
       </AvatarFallback>
     </Avatar>
   );

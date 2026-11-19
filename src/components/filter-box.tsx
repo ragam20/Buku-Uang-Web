@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react"
 import { CiFilter } from "react-icons/ci"
 import { SearchField } from "./search-field"
 import { Button } from "./ui/button"
+import { Typography } from "./ui/typography"
 import {
   Dialog,
   DialogContent,
@@ -39,7 +40,7 @@ export const FilterBox = ({ children, onApply, onReset, triggerClassName = "w-fu
       </DialogTrigger>
       <DialogContent className="max-w-md rounded-none border-2 border-ink bg-white p-6 text-ink shadow-[6px_6px_0px_var(--ink)] ring-0 sm:max-w-md">
         <div className="pt-2">
-          <DialogTitle className="font-bold text-xl">Filters</DialogTitle>
+          <DialogTitle><Typography as="span" variant="title-md">Filters</Typography></DialogTitle>
           <div className="mt-4 flex flex-col gap-4">
             <SearchField
               value={query}

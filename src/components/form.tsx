@@ -17,7 +17,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import type { ZodType, z } from "zod"
 
 import { cn } from "@/lib/utils"
-import { Label } from "@/components/ui/label"
+import { Typography } from "@/components/ui/typography"
 import { Button } from "@/components/ui/button"
 import { Eye, EyeOff } from "lucide-react"
 
@@ -89,9 +89,9 @@ export function FormField({ label, error, children }: FormFieldProps) {
   const fieldId = isValidElement<{ id?: string }>(children) ? children.props.id : undefined
   return (
     <div className="my-4">
-      <Label htmlFor={fieldId} className="my-2 block md:text-xl">{label}</Label>
+      <Typography as="label" variant="label-lg" htmlFor={fieldId} className="my-2 block">{label}</Typography>
       {withFieldError(children, error)}
-      {error?.message && <p className="mt-1 text-xs md:text-sm text-red-600">{error.message}</p>}
+      {error?.message && <Typography variant="body-sm" className="mt-1 text-red-600">{error.message}</Typography>}
     </div>
   )
 }
@@ -112,7 +112,7 @@ export function PasswordFormField({
   return (
     <div className="my-4">
       <div className="flex w-full items-center justify-between">
-        <Label htmlFor={fieldId} className="my-2 block md:text-xl">{label}</Label>
+        <Typography as="label" variant="label-lg" htmlFor={fieldId} className="my-2 block">{label}</Typography>
         <Button
           type="button"
           variant="ghost"
@@ -126,7 +126,7 @@ export function PasswordFormField({
         </Button>
       </div>
       {withFieldError(children, error)}
-      {error?.message && <p className="mt-1 text-xs md:text-sm text-red-600">{error.message}</p>}
+      {error?.message && <Typography variant="body-sm" className="mt-1 text-red-600">{error.message}</Typography>}
     </div>
   )
 }
