@@ -63,8 +63,8 @@ export default function TransactionPage() {
         <Typography as="label" variant="label-lg" className="flex items-center gap-3">
           <span className="hidden sm:inline">Active date</span>
           <span className="sm:hidden">Date</span>
-          <Input aria-label="Choose active date" type="date" max={localDateString(new Date())} value={activeDate} onChange={(event) => setActiveDate(event.target.value)} className="w-auto text-md" />
-          <Typography as="span" variant="body-lg" className="hidden md:inline">{formatActiveDate(activeDate)}</Typography>
+          <Input aria-label="Choose active date" type="date" max={localDateString(new Date())} value={activeDate} onChange={(event) => setActiveDate(event.target.value)} className="w-auto" />
+          <Typography as="span" variant="body-sm" className="hidden md:inline">{formatActiveDate(activeDate)}</Typography>
         </Typography>
         <Button variant="outline" size="icon-sm" aria-label="Next day" disabled={activeDate >= localDateString(new Date())} onClick={() => shiftDate(1)}><ChevronRight /></Button>
       </section>

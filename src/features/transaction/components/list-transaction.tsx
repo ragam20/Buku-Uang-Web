@@ -48,7 +48,7 @@ export function ListTransaction({ transactions, accounts, date }: ListTransactio
           const category = !isTransfer ? getCategoriesForType(categories, transaction.type).find((item) => String(item.id) === transaction.categoryId) : undefined;
           return <li key={transaction.id} className="flex items-center justify-between gap-4 py-4">
             <div className="min-w-0">
-              <Typography as="label" variant="label-lg" className="truncate text-xl">{transaction.description || category?.name || "Transaction"}</Typography>
+              <Typography as="p" variant="title-md" className="truncate">{transaction.description || category?.name || "Transaction"}</Typography>
               <Typography variant="body-sm" className="text-muted-foreground">{isTransfer ? `${sourceAccount?.name ?? "Account"} → ${destinationAccount?.name ?? "Account"}` : `${category?.name ?? "Category"} · ${account?.name ?? "Account"}`}</Typography>
             </div>
             <Typography as="p" variant="label-lg" className={`shrink-0 tabular-nums ${transaction.type === "income" ? "text-success" : transaction.type === "expense" ? "text-destructive" : "text-ink"}`}>
