@@ -3,13 +3,13 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Head } from "@/components/seo/head";
 import { SpacerY } from "@/components/space";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Typography } from "@/components/ui/typography";
 import { AddTransaction } from "@/features/transaction/components/add-transaction";
 import { DailySummary } from "@/features/transaction/components/daily-summary";
 import { ListTransaction } from "@/features/transaction/components/list-transaction";
+import { TransactionDateInput } from "@/features/transaction/components/transaction-date-input";
 import { loadDummyAccounts, loadDummyTransactions, saveDummyTransactions } from "@/types/dummy";
-import type { Transaction } from "@/types/entity";
+import type { NewTransaction, Transaction } from "@/types/entity";
 
 function localDateString(date: Date): string {
   const year = date.getFullYear();
@@ -32,11 +32,23 @@ export default function TransactionPage() {
   const [transactions, setTransactions] = useState<Transaction[]>(loadDummyTransactions);
   const [activeDate, setActiveDate] = useState(() => localDateString(new Date()));
 
-  const handleAddTransaction = (transaction: Transaction) => {
-    const nextTransactions = [transaction, ...transactions];
-    setTransactions(nextTransactions);
+  const commitTransactions = (nextTransactions: Transaction[], date: string) => {
     saveDummyTransactions(nextTransactions);
-    setActiveDate(transaction.date);
+    setTransactions(nextTransactions);
+    setActiveDate(date);
+  };
+
+  const handleAddTransaction = (transaction: Transaction) => {
+    commitTransactions([transaction, ...transactions], transaction.date);
+  };
+
+  const handleEditTransaction = (id: Transaction["id"], values: NewTransaction) => {
+    const nextTransactions = transactions.map((transaction) => transaction.id === id ? { ...values, id } : transaction);
+    commitTransactions(nextTransactions, values.date);
+  };
+
+  const handleDeleteTransaction = (id: Transaction["id"]) => {
+    commitTransactions(transactions.filter((transaction) => transaction.id !== id), activeDate);
   };
 
   const shiftDate = (amount: number) => {
@@ -53,7 +65,7 @@ export default function TransactionPage() {
         <Typography variant="body-md">Track money coming in and going out.</Typography>
       </div>
       <div className="mt-4">
-        <AddTransaction activeDate={activeDate} onAdd={handleAddTransaction} />
+        <AddTransaction accounts={accounts} activeDate={activeDate} onAdd={handleAddTransaction} />
       </div>
 
       <SpacerY space={4} />
@@ -63,7 +75,7 @@ export default function TransactionPage() {
         <Typography as="label" variant="label-lg" className="flex items-center gap-3">
           <span className="hidden sm:inline">Active date</span>
           <span className="sm:hidden">Date</span>
-          <Input aria-label="Choose active date" type="date" max={localDateString(new Date())} value={activeDate} onChange={(event) => setActiveDate(event.target.value)} className="w-auto" />
+          <TransactionDateInput label="Choose active date" value={activeDate} onChange={(date) => { if (date) setActiveDate(date); }} className="w-auto" />
           <Typography as="span" variant="body-sm" className="hidden md:inline">{formatActiveDate(activeDate)}</Typography>
         </Typography>
         <Button variant="outline" size="icon-sm" aria-label="Next day" disabled={activeDate >= localDateString(new Date())} onClick={() => shiftDate(1)}><ChevronRight /></Button>
@@ -73,7 +85,7 @@ export default function TransactionPage() {
       <DailySummary transactions={transactions} date={activeDate} />
 
       <SpacerY space={4} />
-      <ListTransaction key={activeDate} transactions={transactions} accounts={accounts} date={activeDate} />
+      <ListTransaction key={activeDate} transactions={transactions} accounts={accounts} date={activeDate} onEdit={handleEditTransaction} onDelete={handleDeleteTransaction} />
     </main>
   </div>;
 }
