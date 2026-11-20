@@ -5,7 +5,7 @@ import { cn } from "cn";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
-type TransactionDateInputProps = {
+type DateInputProps = {
   id?: string;
   label: string;
   value: string;
@@ -13,7 +13,7 @@ type TransactionDateInputProps = {
   className?: string;
 };
 
-export function TransactionDateInput({ id, label, value, onChange, className }: TransactionDateInputProps) {
+export function DateInput({ id, label, value, onChange, className }: DateInputProps) {
   const [open, setOpen] = useState(false);
   const today = new Date();
   const selected = value ? new Date(`${value}T00:00:00`) : undefined;

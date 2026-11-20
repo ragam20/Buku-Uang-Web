@@ -6,7 +6,6 @@ import { AppRoot } from "./root"
 import TransactionPage from "./pages/dashboard/transactions/page"
 import BudgetPage from "./pages/dashboard/budget/page"
 import BudgetDetailPage from "./pages/dashboard/budget/detail"
-import AnalyticsPage from "./pages/dashboard/analytic/page"
 import AccountPage from "./pages/dashboard/account/page"
 import CategoryPage from "./pages/dashboard/category/page"
 import SettingPage from "./pages/dashboard/setting/page"
@@ -59,7 +58,7 @@ const createRouter = createBrowserRouter([
       },
       {
         path: paths.app.analytics.path,
-        Component: AnalyticsPage,
+        lazy: async () => ({ Component: (await import("./pages/dashboard/analytic/page")).default }),
       },
       {
         path: paths.app.account.path,

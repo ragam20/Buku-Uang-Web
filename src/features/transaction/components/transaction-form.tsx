@@ -7,7 +7,7 @@ import { Typography } from "@/components/ui/typography";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { categories } from "@/types/dummy";
 import type { Account, Category, NewTransaction, Transaction } from "@/types/entity";
-import { TransactionDateInput } from "./transaction-date-input";
+import { DateInput } from "@/components/date-input";
 
 type TransactionFormProps = {
   accounts: Account[];
@@ -126,7 +126,7 @@ function TransactionForm({ accounts, activeDate, transaction, onSave, onCancel, 
         <Input id={formId + "-amount"} type="number" min="1" step="1" required value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" />
       </Typography>
       <Typography as="label" variant="label-md" htmlFor={formId + "-date"} className="flex flex-col gap-2">Date
-        <TransactionDateInput id={formId + "-date"} label="Choose transaction date" value={date} onChange={setDate} />
+        <DateInput id={formId + "-date"} label="Choose transaction date" value={date} onChange={setDate} />
       </Typography>
       <Typography as="label" variant="label-md" htmlFor={formId + "-description"} className="flex flex-col gap-2">Description <Typography as="span" variant="body-sm">(optional)</Typography>
         <Textarea id={formId + "-description"} rows={3} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="For example: Weekly groceries" />
