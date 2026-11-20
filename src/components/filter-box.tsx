@@ -38,7 +38,7 @@ export const FilterBox = ({ children, onApply, onReset, triggerClassName = "w-fu
         <CiFilter aria-hidden="true" className="size-5 sm:hidden" />
         <span className="sr-only sm:not-sr-only">Filter</span>
       </DialogTrigger>
-      <DialogContent className="max-w-md rounded-none border-2 border-ink bg-white p-6 text-ink shadow-[6px_6px_0px_var(--ink)] ring-0 sm:max-w-md">
+      <DialogContent>
         <div className="pt-2">
           <DialogTitle><Typography as="span" variant="title-md">Filters</Typography></DialogTitle>
           <div className="mt-4 flex flex-col gap-4">

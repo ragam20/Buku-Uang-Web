@@ -16,7 +16,6 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod"
 import type { ZodType, z } from "zod"
 
-import { cn } from "@/lib/utils"
 import { Typography } from "@/components/ui/typography"
 import { Button } from "@/components/ui/button"
 import { Eye, EyeOff } from "lucide-react"
@@ -67,7 +66,6 @@ export function Form<Schema extends ZodType<FieldValues, FieldValues>>({
 }
 
 type FormFieldChild = ReactElement<{
-  className?: string
   "aria-invalid"?: "true" | "false"
 }>
 
@@ -81,7 +79,6 @@ function withFieldError(children: ReactNode, error?: FieldError) {
   if (!isValidElement<FormFieldChild["props"]>(children)) return children
   return cloneElement(children, {
     "aria-invalid": error ? "true" : "false",
-    className: cn(children.props.className, error && "border-red-500 focus-visible:ring-red-200"),
   })
 }
 
@@ -91,7 +88,7 @@ export function FormField({ label, error, children }: FormFieldProps) {
     <div className="my-4">
       <Typography as="label" variant="label-lg" htmlFor={fieldId} className="my-2 block">{label}</Typography>
       {withFieldError(children, error)}
-      {error?.message && <Typography variant="body-sm" className="mt-1 text-red-600">{error.message}</Typography>}
+      {error?.message && <Typography variant="body-sm" className="mt-1 text-destructive">{error.message}</Typography>}
     </div>
   )
 }
@@ -126,7 +123,7 @@ export function PasswordFormField({
         </Button>
       </div>
       {withFieldError(children, error)}
-      {error?.message && <Typography variant="body-sm" className="mt-1 text-red-600">{error.message}</Typography>}
+      {error?.message && <Typography variant="body-sm" className="mt-1 text-destructive">{error.message}</Typography>}
     </div>
   )
 }

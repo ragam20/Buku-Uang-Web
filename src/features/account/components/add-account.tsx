@@ -54,7 +54,7 @@ export const AddAccount = () => {
     <Dialog open={open} onOpenChange={handleOpenChange}>
     <DialogTrigger render={<Button className="w-full sm:w-fit" />}>Create Account</DialogTrigger>
 
-    <DialogContent className="max-w-md rounded-none border-2 border-ink bg-white p-6 text-ink shadow-[6px_6px_0px_var(--ink)] ring-0 sm:max-w-md">
+    <DialogContent>
       <form onSubmit={handleSubmit}>
         <div className="pt-2">
           <DialogTitle><Typography as="span" variant="title-md">Add new account</Typography></DialogTitle>
@@ -64,7 +64,7 @@ export const AddAccount = () => {
               <Typography as="label" variant="label-md" htmlFor="account-name">Name</Typography>
               <Input
                 id="account-name"
-                placeholder="example: Credit Card" className="p-1 w-full border-[1.5px]"
+                placeholder="example: Credit Card"
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 required
@@ -78,7 +78,7 @@ export const AddAccount = () => {
               <Input
                 id="account-balance"
                 type="number"
-                step="any" className="p-1 w-full border-[1.5px]"
+                step="any"
                 value={balance}
                 onChange={(event) => setBalance(event.target.value)}
                 required
@@ -94,7 +94,7 @@ export const AddAccount = () => {
                 value={currencyCode}
                 onValueChange={setCurrencyCode}
               >
-                <SelectTrigger id="account-currency" className="py-4 w-full">
+                <SelectTrigger id="account-currency" className="w-full">
                   <SelectValue placeholder="Choose currency" />
                 </SelectTrigger>
                 <SelectContent>

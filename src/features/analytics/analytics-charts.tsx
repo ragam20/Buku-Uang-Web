@@ -35,9 +35,15 @@ export function AnalyticsCharts({ report, range }: { report: AnalyticsReport; ra
               {report.interval} · {periodLabel}
             </Typography>
           </div>
-          <dl className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-            <div><dt className="flex items-center gap-2"><span className="size-3 bg-success" />Income</dt><dd className="font-semibold tabular-nums">{rupiah.format(report.income)}</dd></div>
-            <div><dt className="flex items-center gap-2"><span className="size-3 bg-destructive" />Expense</dt><dd className="font-semibold tabular-nums">{rupiah.format(report.expense)}</dd></div>
+          <dl className="flex min-w-0 flex-wrap gap-x-6 gap-y-2 text-sm">
+            <div className="min-w-0">
+              <dt className="flex items-center gap-2"><span className="size-3 bg-success" />Income</dt>
+              <Typography as="dd" variant="numeric-md" className="wrap-break-word">{rupiah.format(report.income)}</Typography>
+            </div>
+            <div className="min-w-0">
+              <dt className="flex items-center gap-2"><span className="size-3 bg-destructive" />Expense</dt>
+              <Typography as="dd" variant="numeric-md" className="wrap-break-word">{rupiah.format(report.expense)}</Typography>
+            </div>
           </dl>
         </div>
         {report.income || report.expense ? (

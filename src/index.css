@@ -5,6 +5,8 @@
 @import "@fontsource/syne/800.css";
 @import "@fontsource/darker-grotesque/400.css";
 @import "@fontsource/darker-grotesque/500.css";
+@import "@fontsource/darker-grotesque/600.css";
+@import "@fontsource/darker-grotesque/700.css";
 @import "@fontsource/space-mono/700.css";
 
 @custom-variant dark (&:is(.dark *));

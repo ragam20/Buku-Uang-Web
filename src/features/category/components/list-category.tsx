@@ -156,7 +156,7 @@ export const ListCategory = () => {
     />}
 
     <Dialog open={Boolean(deletingCategory)} onOpenChange={(open) => !open && setDeletingCategory(null)}>
-      <DialogContent className="max-w-md rounded-none border-2 border-ink bg-white p-6 text-ink shadow-[6px_6px_0px_var(--ink)] ring-0 sm:max-w-md">
+      <DialogContent>
         <div className="pt-2">
           <DialogTitle><Typography as="span" variant="title-md">Delete {deletingCategory?.type ? "category" : "folder"}?</Typography></DialogTitle>
           <Typography as="p" variant="body-md" className="mt-4">

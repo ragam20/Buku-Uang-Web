@@ -16,21 +16,21 @@ export const EditAccount = ({ account, onClose }: EditAccountProps) => {
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md rounded-none border-2 border-ink bg-white p-6 text-ink shadow-[6px_6px_0px_var(--ink)] ring-0 sm:max-w-md">
+      <DialogContent>
         <div className="pt-2">
           <DialogTitle><Typography as="span" variant="title-md">Edit account</Typography></DialogTitle>
 
           <div className="mt-4">
             <div className="flex flex-col gap-2">
               <Typography as="label" variant="label-md" htmlFor={nameInputId}>Name</Typography>
-              <Input id={nameInputId} defaultValue={account.name} className="p-1 w-full border-[1.5px]" />
+              <Input id={nameInputId} defaultValue={account.name} />
             </div>
 
             <SpacerY />
 
             <div className="flex flex-col gap-2">
               <Typography as="label" variant="label-md" htmlFor={balanceInputId}>Balance</Typography>
-              <Input id={balanceInputId} type="number" defaultValue={account.balance} className="p-1 w-full border-[1.5px]" />
+              <Input id={balanceInputId} type="number" defaultValue={account.balance} />
             </div>
           </div>
 

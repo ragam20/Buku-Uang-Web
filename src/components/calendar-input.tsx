@@ -59,7 +59,7 @@ function CalendarInput({
           readOnly
           value={displayValue}
           placeholder={placeholder ?? (variant === "date" ? "DD/MM/YYYY" : variant === "month" ? "Month YYYY" : "Year")}
-          className="pr-10"
+          className="pr-12"
           aria-label={variant === "date" ? "Selected date" : variant === "month" ? "Selected month" : "Selected year"}
         />
         <PopoverTrigger
@@ -67,7 +67,7 @@ function CalendarInput({
             <button
               type="button"
               aria-label="Open calendar"
-              className="absolute top-1/2 right-1 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+              className="absolute inset-y-0 right-0 flex w-[46px] cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
             >
               <CalendarIcon aria-hidden="true" className="size-4" />
             </button>
@@ -75,7 +75,7 @@ function CalendarInput({
         />
       </div>
       <PopoverContent
-        className="w-auto rounded-none border-2 border-solid border-ink p-2 shadow-[3px_3px_0px_var(--ink)]"
+        className="max-h-(--available-height) max-w-(--available-width) w-auto overflow-auto overscroll-contain p-2"
         align="start"
       >
         {variant === "date" ? (
