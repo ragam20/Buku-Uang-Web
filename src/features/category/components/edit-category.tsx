@@ -21,13 +21,13 @@ export const EditCategory = ({ category, onClose }: EditCategoryProps) => {
   const typeInputId = `edit-category-type-${category.id}`;
 
   return <Dialog open onOpenChange={(open) => !open && onClose()}>
-    <DialogContent className="max-w-md rounded-none border-2 border-ink bg-white p-6 text-ink shadow-[6px_6px_0px_var(--ink)] ring-0 sm:max-w-md">
+    <DialogContent>
       <div className="pt-2">
         <DialogTitle><Typography as="span" variant="title-md">Edit {category.type ? "category" : "folder"}</Typography></DialogTitle>
 
         <div className="mt-4 flex flex-col gap-2">
           <Typography as="label" variant="label-md" htmlFor={nameInputId}>Name</Typography>
-          <Input id={nameInputId} defaultValue={category.name} className="p-1 w-full border-[1.5px]" />
+          <Input id={nameInputId} defaultValue={category.name} />
         </div>
 
         {category.type && <>
@@ -35,7 +35,7 @@ export const EditCategory = ({ category, onClose }: EditCategoryProps) => {
           <div className="flex flex-col gap-2">
             <Typography as="label" variant="label-md" htmlFor={typeInputId}>Type</Typography>
             <Select items={types} defaultValue={category.type}>
-              <SelectTrigger id={typeInputId} className="py-4 w-full">
+              <SelectTrigger id={typeInputId} className="w-full">
                 <SelectValue placeholder="Choose a type" />
               </SelectTrigger>
               <SelectContent>

@@ -43,7 +43,7 @@ export function TransactionDialogContent({
   ...formProps
 }: TransactionFormProps & Pick<ComponentProps<typeof DialogContent>, "finalFocus">) {
   return (
-    <DialogContent finalFocus={finalFocus} className="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain max-w-md rounded-none border-2 border-ink bg-white p-6 text-ink shadow-[6px_6px_0px_var(--ink)] ring-0 sm:max-w-md">
+    <DialogContent finalFocus={finalFocus}>
       <TransactionForm {...formProps} />
     </DialogContent>
   );

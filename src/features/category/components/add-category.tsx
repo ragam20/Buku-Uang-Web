@@ -20,14 +20,14 @@ const types = [
 
 export const AddCategory = ({ open, onOpenChange, parents, initialParentId }: AddCategoryProps) => {
   return <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="max-w-md rounded-none border-2 border-ink bg-white p-6 text-ink shadow-[6px_6px_0px_var(--ink)] ring-0 sm:max-w-md">
+    <DialogContent>
       <div className="pt-2">
         <DialogTitle><Typography as="span" variant="title-md">Add new category</Typography></DialogTitle>
 
         <div className="mt-4">
           <div className="flex flex-col gap-2">
             <Typography as="label" variant="label-md" htmlFor="category-name">Name</Typography>
-            <Input id="category-name" placeholder="example: education" className="p-1 w-full border-[1.5px]" />
+            <Input id="category-name" placeholder="example: education" />
           </div>
 
           <SpacerY />
@@ -35,7 +35,7 @@ export const AddCategory = ({ open, onOpenChange, parents, initialParentId }: Ad
           <div className="flex flex-col gap-2">
             <Typography as="label" variant="label-md" htmlFor="category-parent">Parent folder</Typography>
             <Select items={parents.map((parent) => ({ label: parent.name, value: String(parent.id) }))} defaultValue={initialParentId ?? undefined}>
-              <SelectTrigger id="category-parent" className="py-4 w-full">
+              <SelectTrigger id="category-parent" className="w-full">
                 <SelectValue placeholder="Choose a parent folder" />
               </SelectTrigger>
               <SelectContent>
@@ -53,7 +53,7 @@ export const AddCategory = ({ open, onOpenChange, parents, initialParentId }: Ad
           <div className="flex flex-col gap-2">
             <Typography as="label" variant="label-md" htmlFor="category-type">Type</Typography>
             <Select items={types} defaultValue="expense">
-              <SelectTrigger id="category-type" className="py-4 w-full">
+              <SelectTrigger id="category-type" className="w-full">
                 <SelectValue placeholder="Choose a type" />
               </SelectTrigger>
               <SelectContent>

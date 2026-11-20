@@ -51,7 +51,7 @@ export const AddBudget = () => {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger render={<Button className="w-full sm:w-fit" />}>Add Budget</DialogTrigger>
-      <DialogContent className="max-w-md rounded-none border-2 border-ink bg-white p-6 text-ink shadow-[6px_6px_0px_var(--ink)] ring-0 sm:max-w-md">
+      <DialogContent>
         <form onSubmit={handleSubmit}>
           <div className="pt-2">
             <DialogTitle><Typography as="span" variant="title-md">Add new budget</Typography></DialogTitle>
@@ -67,7 +67,7 @@ export const AddBudget = () => {
                   value={categoryId}
                   onValueChange={setCategoryId}
                 >
-                  <SelectTrigger id="budget-category" className="py-4 w-full">
+                  <SelectTrigger id="budget-category" className="w-full">
                     <SelectValue placeholder="Choose an expense category" />
                   </SelectTrigger>
                   <SelectContent>
@@ -96,7 +96,6 @@ export const AddBudget = () => {
                     min="0"
                     step="any"
                     placeholder="0"
-                    className="p-1 w-full border-[1.5px]"
                     value={amount}
                     onChange={(event) => setAmount(event.target.value)}
                     required

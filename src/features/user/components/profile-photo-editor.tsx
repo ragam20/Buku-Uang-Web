@@ -116,10 +116,7 @@ export function ProfilePhotoEditor({ user, onSavePhoto }: ProfilePhotoEditorProp
             <Camera className="size-7" />
           </span>
         </DialogTrigger>
-        <DialogContent
-          showCloseButton={!isSaving}
-          className="max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-none border-2 border-ink bg-card p-6 text-card-foreground shadow-[6px_6px_0px_var(--ink)] ring-0 sm:max-w-md"
-        >
+        <DialogContent showCloseButton={!isSaving}>
           <DialogTitle className="pr-6"><Typography as="span" variant="title-md">Change profile photo</Typography></DialogTitle>
           <DialogDescription className="text-foreground"><Typography as="span" variant="body-sm">Choose a photo and preview how it will appear on your profile.</Typography></DialogDescription>
           <div className="flex justify-center py-2" aria-label="Photo preview">

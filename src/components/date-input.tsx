@@ -26,12 +26,12 @@ export function DateInput({ id, label, value, onChange, className }: DateInputPr
         type="button"
         aria-label={label}
         aria-description={displayDate}
-        className={cn("flex w-full cursor-pointer items-center justify-between gap-2 whitespace-nowrap border-[1.5px] border-ink bg-white px-2 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink", className)}
+        className={cn("flex min-h-[46px] w-full cursor-pointer items-center justify-between gap-2 whitespace-nowrap border-[1.5px] border-ink bg-white px-2 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink", className)}
       >
         <span>{displayDate ?? "Choose date"}</span>
         <CalendarIcon aria-hidden="true" className="size-4 shrink-0" />
       </PopoverTrigger>
-      <PopoverContent side="bottom" sideOffset={4} aria-label="Calendar" className="max-h-(--available-height) max-w-(--available-width) w-auto overflow-auto overscroll-contain rounded-none border-2 border-ink p-2">
+      <PopoverContent side="bottom" sideOffset={4} aria-label="Calendar" className="max-h-(--available-height) max-w-(--available-width) w-auto overflow-auto overscroll-contain p-2">
         <Calendar
           mode="single"
           required

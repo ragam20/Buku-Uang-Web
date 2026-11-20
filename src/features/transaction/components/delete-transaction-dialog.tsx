@@ -24,7 +24,7 @@ export function DeleteTransactionDialog({ title, amount, onCancel, onDelete, fin
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onCancel(); }}>
-      <DialogContent initialFocus={cancelButton} finalFocus={finalFocus} className="max-w-[min(calc(100%-2rem),28rem)] rounded-none border-2 border-ink bg-white p-6 text-ink shadow-[6px_6px_0px_var(--ink)] ring-0 sm:max-w-md">
+      <DialogContent initialFocus={cancelButton} finalFocus={finalFocus}>
         <DialogTitle><Typography as="span" variant="title-md">Delete transaction?</Typography></DialogTitle>
         <DialogDescription className="wrap-break-word">{title} · {amount}</DialogDescription>
         {deleteError && <Typography variant="body-sm" role="alert" className="text-destructive">Could not delete the transaction. Try again.</Typography>}

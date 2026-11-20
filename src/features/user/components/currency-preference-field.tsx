@@ -38,7 +38,7 @@ export function CurrencyPreferenceField() {
           </SelectGroup>
         </SelectContent>
       </Select>
-      {currencyError?.message && <Typography as="p" variant="body-sm" className="mt-1 text-red-600">{currencyError.message}</Typography>}
+      {currencyError?.message && <Typography as="p" variant="body-sm" className="mt-1 text-destructive">{currencyError.message}</Typography>}
     </div>
   );
 }

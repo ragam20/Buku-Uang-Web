@@ -24,7 +24,7 @@ export function WarningPopover({ message, className, contentClassName }: Warning
       >
         <CircleAlert aria-hidden="true" className="size-5" />
       </PopoverTrigger>
-      <PopoverContent className={cn("w-72 max-w-[calc(100vw-2rem)] rounded-none border-2 border-ink bg-white p-3 text-ink shadow-[3px_3px_0px_var(--ink)] ring-0", contentClassName)}>
+      <PopoverContent className={cn("max-w-[calc(100vw-2rem)] p-3 text-ink", contentClassName)}>
         <Typography variant="body-sm" className="wrap-break-word whitespace-normal">{message}</Typography>
       </PopoverContent>
     </Popover>

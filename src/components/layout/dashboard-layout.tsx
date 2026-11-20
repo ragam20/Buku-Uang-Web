@@ -22,7 +22,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   return <SidebarProvider>
     <AppSidebar sidebarMenu={menus} />
 
-    <SidebarInset className="max-w-full px-4 py-2">
+    <SidebarInset className="max-w-full px-4 py-2 md:px-6 lg:px-8">
       <SidebarTrigger variant={"link"} />
       <main>
         {children}
