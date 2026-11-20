@@ -5,9 +5,26 @@
 @import "@fontsource/syne/800.css";
 @import "@fontsource/darker-grotesque/400.css";
 @import "@fontsource/darker-grotesque/500.css";
+@import "@fontsource/darker-grotesque/600.css";
+@import "@fontsource/darker-grotesque/700.css";
 @import "@fontsource/space-mono/700.css";
 
 @custom-variant dark (&:is(.dark *));
+
+@media (prefers-reduced-motion: no-preference) {
+  .daybook-lines path {
+    stroke-dasharray: 1;
+    animation: draw-daybook-line 300ms ease-out 100ms both;
+  }
+
+  .daybook-lines path:nth-child(2) { animation-delay: 370ms; }
+  .daybook-lines path:nth-child(3) { animation-delay: 640ms; }
+}
+
+@keyframes draw-daybook-line {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
 
 @theme inline {
     --font-display:  "Darker Grotesque", "Arial Narrow", sans-serif;

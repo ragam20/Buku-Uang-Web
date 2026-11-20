@@ -5,10 +5,11 @@ import { ProtectedLayout } from "../lib/protected-layout"
 import { AppRoot } from "./root"
 import TransactionPage from "./pages/dashboard/transactions/page"
 import BudgetPage from "./pages/dashboard/budget/page"
-import AnalyticsPage from "./pages/dashboard/analytic/page"
+import BudgetDetailPage from "./pages/dashboard/budget/detail"
 import AccountPage from "./pages/dashboard/account/page"
 import CategoryPage from "./pages/dashboard/category/page"
 import SettingPage from "./pages/dashboard/setting/page"
+import ProfilePage from "./pages/dashboard/user/profile"
 import LoginPage from "./pages/auth/login"
 import RegisterPage from "./pages/auth/register"
 
@@ -24,6 +25,15 @@ const createRouter = createBrowserRouter([
   {
     path: paths.auth.register.path,
     Component: RegisterPage,
+  },
+  {
+    path: paths.app.profile.path,
+    element: (
+      <ProtectedLayout>
+        <AppRoot />
+      </ProtectedLayout>
+    ),
+    children: [{ index: true, Component: ProfilePage }],
   },
   {
     path: paths.app.root.path,
@@ -43,8 +53,12 @@ const createRouter = createBrowserRouter([
         Component: BudgetPage,
       },
       {
+        path: paths.app.budgetDetail.path,
+        Component: BudgetDetailPage,
+      },
+      {
         path: paths.app.analytics.path,
-        Component: AnalyticsPage,
+        lazy: async () => ({ Component: (await import("./pages/dashboard/analytic/page")).default }),
       },
       {
         path: paths.app.account.path,
@@ -57,7 +71,7 @@ const createRouter = createBrowserRouter([
       {
         path: paths.app.setting.path,
         Component: SettingPage
-      }
+      },
     ]
   }
 ])

@@ -25,6 +25,10 @@ export const paths = {
       path: "/dashboard/budget",
       getHref: () => paths.app.budget.path,
     },
+    budgetDetail: {
+      path: "/dashboard/budget/:budgetId",
+      getHref: (budgetId: string) => `/dashboard/budget/${budgetId}`,
+    },
     category: {
       path: "/dashboard/category",
       getHref: () => paths.app.category.path,
@@ -36,6 +40,10 @@ export const paths = {
     account: {
       path: "/dashboard/account",
       getHref: () => paths.app.account.path,
+    },
+    profile: {
+      path: "/user/profile",
+      getHref: () => paths.app.profile.path,
     },
     setting: {
       path: "/dashboard/setting",
