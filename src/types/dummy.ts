@@ -121,11 +121,11 @@ function getInitialTransactions(): Transaction[] {
     { id: "sample-2", type: "expense", accountId: "2", categoryId: "12", amount: 25000, currencyCode: "IDR", date, description: "Bus fare" },
     { id: "sample-3", type: "expense", accountId: "3", categoryId: "25", amount: 64000, currencyCode: "IDR", date, description: "Lunch" },
     { id: "sample-4", type: "expense", accountId: "1", categoryId: "14", amount: 175000, currencyCode: "IDR", date, description: "Electricity bill" },
-    { id: "sample-5", type: "expense", accountId: "4", categoryId: "32", amount: 120000, currencyCode: "IDR", date, description: "Household items" },
+    { id: "sample-5", type: "expense", accountId: "4", categoryId: "52", amount: 120000, currencyCode: "IDR", date, description: "Household items" },
     { id: "sample-6", type: "expense", accountId: "2", categoryId: "27", amount: 50000, currencyCode: "IDR", date, description: "Fuel" },
     { id: "sample-7", type: "expense", accountId: "1", categoryId: "13", amount: 250000, currencyCode: "IDR", date, description: "Home supplies" },
     { id: "sample-8", type: "expense", accountId: "3", categoryId: "26", amount: 32000, currencyCode: "IDR", date, description: "Coffee" },
-    { id: "sample-9", type: "expense", accountId: "4", categoryId: "31", amount: 90000, currencyCode: "IDR", date, description: "Movie tickets" },
+    { id: "sample-9", type: "expense", accountId: "4", categoryId: "51", amount: 90000, currencyCode: "IDR", date, description: "Movie tickets" },
   ];
   const transfers: Transaction[] = [
     { id: "sample-10", type: "transfer", sourceAccountId: "1", destinationAccountId: "2", amount: 300000, currencyCode: "IDR", date, description: "Move to savings" },
@@ -370,19 +370,19 @@ export const categories: Category[] = [
     name: "Education",
     children: [
       {
-        id: 21,
+        id: 61,
         parentId: "2",
         name: "Books & Learning Materials",
         type: "expense",
       },
       {
-        id: 22,
+        id: 62,
         parentId: "2",
         name: "Courses & Training",
         type: "expense",
       },
       {
-        id: 23,
+        id: 63,
         parentId: "2",
         name: "Certifications",
         type: "expense",
@@ -395,22 +395,35 @@ export const categories: Category[] = [
     name: "Lifestyle",
     children: [
       {
-        id: 31,
+        id: 51,
         parentId: "3",
         name: "Entertainment",
         type: "expense",
       },
       {
-        id: 32,
+        id: 52,
         parentId: "3",
         name: "Shopping",
         type: "expense",
       },
       {
-        id: 33,
+        id: 53,
         parentId: "3",
         name: "Travel",
         type: "expense",
+      },
+    ],
+  },
+  {
+    id: 4,
+    parentId: null,
+    name: "Income",
+    children: [
+      {
+        id: 41,
+        parentId: "4",
+        name: "Salary",
+        type: "income",
       },
     ],
   },
