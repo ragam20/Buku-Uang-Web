@@ -11,7 +11,7 @@ const menus: SidebarItem[] = [
   { title: "Transaction", path: paths.app.root.path, icon: transactionIcon, end: true },
   { title: "Account", path: paths.app.account.path, icon: accountIcon, end: false },
   { title: "Budget", path: paths.app.budget.path, icon: budgetIcon, end: false },
-  { title: "Analitycs", path: paths.app.analytics.path, icon: analyticsIcon, end: false },
+  { title: "Analytics", path: paths.app.analytics.path, icon: analyticsIcon, end: false },
   { title: "Category", path: paths.app.category.path, icon: categoryIcon, end: false },
 ]
 

@@ -7,7 +7,7 @@ import { Typography } from "@/components/ui/typography";
 import { AddTransaction } from "@/features/transaction/components/add-transaction";
 import { DailySummary } from "@/features/transaction/components/daily-summary";
 import { ListTransaction } from "@/features/transaction/components/list-transaction";
-import { TransactionDateInput } from "@/features/transaction/components/transaction-date-input";
+import { DateInput } from "@/components/date-input";
 import { loadDummyAccounts, loadDummyTransactions, saveDummyTransactions } from "@/types/dummy";
 import type { NewTransaction, Transaction } from "@/types/entity";
 
@@ -75,7 +75,7 @@ export default function TransactionPage() {
         <Typography as="label" variant="label-lg" className="flex items-center gap-3">
           <span className="hidden sm:inline">Active date</span>
           <span className="sm:hidden">Date</span>
-          <TransactionDateInput label="Choose active date" value={activeDate} onChange={(date) => { if (date) setActiveDate(date); }} className="w-auto" />
+          <DateInput label="Choose active date" value={activeDate} onChange={(date) => { if (date) setActiveDate(date); }} className="w-auto" />
           <Typography as="span" variant="body-sm" className="hidden md:inline">{formatActiveDate(activeDate)}</Typography>
         </Typography>
         <Button variant="outline" size="icon-sm" aria-label="Next day" disabled={activeDate >= localDateString(new Date())} onClick={() => shiftDate(1)}><ChevronRight /></Button>
