@@ -57,7 +57,7 @@ export const AppSidebar = ({ sidebarMenu }: AppSidebarProps) => {
                   variant="destructive"
                   onClick={() => {
                     clearDummyProfile();
-                    navigate(paths.auth.login.path, { replace: true });
+                    navigate(paths.auth.login.path, { replace: true, state: { loggedOut: true } });
                   }}
                 >
                   <LogOut />

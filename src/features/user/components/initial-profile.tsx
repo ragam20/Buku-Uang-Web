@@ -3,9 +3,8 @@ import { Form, FormField } from "@/components/form"
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input";
-import { currencies, saveDummyProfile } from "@/types/dummy";
+import { currencies, type DummyProfile } from "@/types/dummy";
 import { CurrencyPreferenceField } from "@/features/user/components/currency-preference-field";
-import { useNavigate } from "react-router";
 import * as z from "zod"
 
 const initialFormSchema = z.object({
@@ -15,20 +14,21 @@ const initialFormSchema = z.object({
 })
 type InitalProfileFormValues = z.infer<typeof initialFormSchema>;
 
-export const InitialProfile = () => {
-  const navigate = useNavigate();
+type InitialProfileProps = {
+  onComplete: (profile: DummyProfile) => void;
+};
 
+export const InitialProfile = ({ onComplete }: InitialProfileProps) => {
   const onSubmit = (values: InitalProfileFormValues) => {
     const currency = currencies.find((item) => item.code === values.currencyCode);
     if (!currency) return;
 
-    saveDummyProfile({
+    onComplete({
       firstName: values.firstName,
       lastName: values.lastName,
       username: "sylla88",
       currency,
     });
-    navigate("/dashboard");
   };
 
   return <Card>
