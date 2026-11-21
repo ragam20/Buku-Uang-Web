@@ -1,4 +1,6 @@
 import { useId, useState, type ComponentProps, type FormEvent } from "react";
+import { cn } from "cn";
+import { Trash } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -43,7 +45,7 @@ export function TransactionDialogContent({
   ...formProps
 }: TransactionFormProps & Pick<ComponentProps<typeof DialogContent>, "finalFocus">) {
   return (
-    <DialogContent finalFocus={finalFocus}>
+    <DialogContent finalFocus={finalFocus} className={formProps.onDelete ? "max-sm:px-4" : undefined}>
       <TransactionForm {...formProps} />
     </DialogContent>
   );
@@ -60,6 +62,8 @@ function TransactionForm({ accounts, activeDate, transaction, onSave, onCancel, 
   const [date, setDate] = useState(transaction?.date ?? activeDate);
   const [description, setDescription] = useState(transaction?.description ?? "");
   const [saveError, setSaveError] = useState(false);
+  const actionGap = onDelete ? "gap-2 sm:gap-3" : "gap-3";
+  const compactAction = onDelete ? "max-sm:px-2 max-sm:text-sm" : undefined;
 
   const availableCategories = transactionType === "transfer" ? [] : getCategoriesForType(categories, transactionType);
   const categoryItems = availableCategories.map((category) => ({ label: category.name, value: String(category.id) }));
@@ -132,11 +136,21 @@ function TransactionForm({ accounts, activeDate, transaction, onSave, onCancel, 
         <Textarea id={formId + "-description"} rows={3} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="For example: Weekly groceries" />
       </Typography>
       {saveError && <Typography variant="body-sm" role="alert" className="text-destructive">Could not save the transaction. Try again.</Typography>}
-      <div className="flex flex-wrap justify-end gap-3 pt-2">
-        {onDelete && <Button type="button" variant="destructive" className="mr-auto" onClick={(event) => onDelete(event.currentTarget)}>Delete</Button>}
-        <div className="ml-auto flex flex-wrap justify-end gap-3">
-          <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
-          <Button type="submit" disabled={!selection}>{transaction ? "Save changes" : "Add transaction"}</Button>
+      <div className={cn("flex flex-wrap items-center justify-end pt-2", actionGap)}>
+        {onDelete && (
+          <Button
+            type="button"
+            variant="outline"
+            className={cn("mr-auto text-destructive", compactAction)}
+            onClick={(event) => onDelete(event.currentTarget)}
+          >
+            <Trash aria-hidden="true" className="hidden size-4 sm:block" />
+            Delete
+          </Button>
+        )}
+        <div className={cn("ml-auto flex flex-wrap justify-end", actionGap)}>
+          <Button type="button" variant="outline" className={compactAction} onClick={onCancel}>Cancel</Button>
+          <Button type="submit" className={compactAction} disabled={!selection}>{transaction ? "Save changes" : "Add transaction"}</Button>
         </div>
       </div>
     </form>
