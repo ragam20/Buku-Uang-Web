@@ -13,6 +13,9 @@ export const paths = {
     register: {
       path: "/auth/register",
       getHref: () => paths.auth.register.path,
+    },
+    otp: {
+      path: "/auth/otp",
     }
   },
 

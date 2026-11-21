@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useNavigate } from "react-router"
 import * as z from "zod"
 
 import { Form, FormField, PasswordFormField } from "@/components/form"
@@ -6,10 +7,12 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Typography } from "@/components/ui/typography"
+import { paths } from "@/config/path"
+import { requestRegistrationOtp } from "@/features/auth/api/registration-otp"
 
 const registerSchema = z.object({
   username: z.string().min(4, "Username is required"),
-  email: z.email().optional().or(z.literal("")),
+  email: z.string().trim().min(1, "Email is required").pipe(z.email("Enter a valid email address")),
   password: z.string().min(6, "Password is required"),
   confirmPassword: z.string().min(6, "Please confirm your password"),
 }).refine((values) => values.password === values.confirmPassword, {
@@ -18,9 +21,26 @@ const registerSchema = z.object({
 })
 
 export function RegisterForm() {
+  const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const onSubmit = () => { }
+  const [requestingCode, setRequestingCode] = useState(false)
+  const [requestFailed, setRequestFailed] = useState(false)
+
+  const onSubmit = async ({ email }: z.output<typeof registerSchema>) => {
+    if (requestingCode) return
+    setRequestingCode(true)
+    setRequestFailed(false)
+
+    try {
+      const challenge = await requestRegistrationOtp(email)
+      navigate(paths.auth.otp.path, { state: challenge })
+    } catch {
+      setRequestFailed(true)
+    } finally {
+      setRequestingCode(false)
+    }
+  }
 
   return (
     <Card className="w-full min-w-0">
@@ -36,7 +56,7 @@ export function RegisterForm() {
                 <Input id="register-username" autoComplete="username" placeholder="Username" {...register("username")} />
               </FormField>
               <FormField label="Email" error={errors.email}>
-                <Input id="register-username" autoComplete="email" placeholder="example@gmail.com (optional)" {...register("email")} />
+                <Input id="register-email" inputMode="email" autoComplete="email" placeholder="example@gmail.com" {...register("email")} />
               </FormField>
               <PasswordFormField label="Password" error={errors.password} showPassword={showPassword} setShowPassword={setShowPassword}>
                 <Input id="register-password" autoComplete="new-password" type={showPassword ? "text" : "password"} {...register("password")} />
@@ -47,9 +67,16 @@ export function RegisterForm() {
             </>
           )}
         </Form>
+        {requestFailed && (
+          <Typography variant="body-md" role="alert" className="text-destructive">
+            Sign-up is currently unavailable. Try again later.
+          </Typography>
+        )}
       </CardContent>
       <CardFooter className="flex-col gap-3">
-        <Button type="submit" form="register-form" className="w-full">Create Account</Button>
+        <Button type="submit" form="register-form" className="w-full" disabled={requestingCode}>
+          {requestingCode ? "Requesting code…" : "Create Account"}
+        </Button>
         <Typography variant="body-sm">Already have an account? <Typography as="a" variant="label-md" className="border-b" href="/auth/login">Login</Typography></Typography>
       </CardFooter>
     </Card>
