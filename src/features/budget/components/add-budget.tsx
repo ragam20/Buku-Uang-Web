@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { categories, currencies } from "@/types/dummy";
+import { categories, currencies } from "@/lib/dummy";
 import type { Category } from "@/types/entity";
 
 function getExpenseCategories(categories: Category[]): Category[] {

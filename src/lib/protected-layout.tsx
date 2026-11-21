@@ -1,6 +1,6 @@
 import InitialProfilePage from "@/app/pages/dashboard/user/initial-profile";
 import { useSyncExternalStore, type ReactNode } from "react"
-import { loadDummyProfile, subscribeToDummyProfile } from "@/types/dummy"
+import { loadDummyProfile, subscribeToDummyProfile } from "@/lib/dummy"
 
 interface ProtectedLayoutProps {
   children: ReactNode

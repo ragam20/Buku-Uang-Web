@@ -2,21 +2,26 @@ import { useRef, useState, type ComponentProps } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Typography } from "@/components/ui/typography";
+import { deleteDummyTransaction } from "@/lib/dummy";
+import type { Transaction } from "@/types/entity";
 
 type DeleteTransactionDialogProps = {
   title: string;
   amount: string;
   onCancel: () => void;
-  onDelete: () => void;
+  transactionId: Transaction["id"];
+  transactions: Transaction[];
+  onDeleted: (transactions: Transaction[]) => void;
 } & Pick<ComponentProps<typeof DialogContent>, "finalFocus">;
 
-export function DeleteTransactionDialog({ title, amount, onCancel, onDelete, finalFocus }: DeleteTransactionDialogProps) {
+export function DeleteTransactionDialog({ title, amount, onCancel, transactionId, transactions, onDeleted, finalFocus }: DeleteTransactionDialogProps) {
   const cancelButton = useRef<HTMLButtonElement | null>(null);
   const [deleteError, setDeleteError] = useState(false);
 
   const handleDelete = () => {
     try {
-      onDelete();
+      const nextTransactions = deleteDummyTransaction(transactions, transactionId);
+      onDeleted(nextTransactions);
     } catch {
       setDeleteError(true);
     }

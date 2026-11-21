@@ -9,7 +9,7 @@ import { PaginationControls } from "@/components/pagination-controls";
 import { Progress, ProgressLabel } from "@/components/ui/progress";
 import { SortBy } from "@/components/sort-by";
 import { paths } from "@/config/path";
-import { budgetExamples, type BudgetExample } from "@/features/budget/data";
+import { budgetExamples, type BudgetExample } from "@/lib/dummy";
 
 const pageSize = 5;
 

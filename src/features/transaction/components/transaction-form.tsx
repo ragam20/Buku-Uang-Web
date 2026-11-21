@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Typography } from "@/components/ui/typography";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { categories } from "@/types/dummy";
+import { categories } from "@/lib/dummy";
 import type { Account, Category, NewTransaction, Transaction } from "@/types/entity";
 import { DateInput } from "@/components/date-input";
 

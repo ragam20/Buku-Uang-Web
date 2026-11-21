@@ -4,7 +4,7 @@ import {
 } from "recharts";
 import { format, parseISO } from "date-fns";
 import { Typography } from "@/components/ui/typography";
-import type { AnalyticsReport, DateRange } from "./data";
+import type { AnalyticsReport, DateRange } from "../report";
 
 const rupiah = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
 const compact = new Intl.NumberFormat("id-ID", { notation: "compact", maximumFractionDigits: 1 });

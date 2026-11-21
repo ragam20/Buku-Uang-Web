@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 import { LogOut, UserRound } from "lucide-react";
-import { clearDummyProfile, loadDummyProfile, subscribeToDummyProfile } from "@/types/dummy";
+import { clearDummyProfile, loadDummyProfile, subscribeToDummyProfile } from "@/lib/dummy";
 import { paths } from "@/config/path";
 import { truncateText } from "@/lib/utils";
 import { Typography } from "./ui/typography";

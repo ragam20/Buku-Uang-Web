@@ -4,15 +4,15 @@ import { Camera } from "lucide-react";
 import { UserAvatar } from "@/components/user-avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { saveSessionProfilePhoto } from "@/lib/dummy";
 
 type ProfilePhotoEditorProps = {
   user: ComponentProps<typeof UserAvatar>["user"];
-  onSavePhoto: (file: File | null) => Promise<void>;
 };
 
 type SelectedPhoto = { file: File; url: string };
 
-export function ProfilePhotoEditor({ user, onSavePhoto }: ProfilePhotoEditorProps) {
+export function ProfilePhotoEditor({ user }: ProfilePhotoEditorProps) {
   const [open, setOpen] = useState(false);
   // undefined keeps the current photo; null stages its removal.
   const [selection, setSelection] = useState<SelectedPhoto | null>();
@@ -77,7 +77,7 @@ export function ProfilePhotoEditor({ user, onSavePhoto }: ProfilePhotoEditorProp
     setError("");
 
     try {
-      await onSavePhoto(selection ? selection.file : null);
+      await saveSessionProfilePhoto(selection ? selection.file : null);
       setAnnouncement(selection === null ? "Profile photo removed." : "Profile photo updated.");
       setOpen(false);
       resetDraft();
