@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { currencies } from "@/types/dummy";
+import { currencies } from "@/lib/dummy";
 import type { Account } from "@/types/entity";
-import { createDummyAccount, loadDummyAccounts, saveDummyAccounts } from "@/types/dummy";
+import { createDummyAccount, loadDummyAccounts, saveDummyAccounts } from "@/lib/dummy";
 import { ListAccount } from "./list-account";
 
 const currencyOptions = currencies.map((currency) => ({

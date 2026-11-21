@@ -17,7 +17,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { categories } from "@/types/dummy";
+import { categories } from "@/lib/dummy";
 import { AddCategory } from "./add-category";
 import { CreateFolder } from "./create-folder";
 import { EditCategory } from "./edit-category";

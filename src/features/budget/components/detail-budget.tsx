@@ -12,7 +12,7 @@ import {
 import { Head } from "@/components/seo/head";
 import { Progress, ProgressLabel } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
-import { budgetExamples } from "@/features/budget/data";
+import { budgetExamples } from "@/lib/dummy";
 import { paths } from "@/config/path";
 
 const formatMoney = (amount: number) =>

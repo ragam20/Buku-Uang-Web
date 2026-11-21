@@ -7,10 +7,10 @@ import { Dialog } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Typography } from "@/components/ui/typography";
 import { useIsMobile } from "@/hooks/use-mobile";
-import type { Account, Category, NewTransaction, Transaction } from "@/types/entity";
-import { categories } from "@/types/dummy";
+import type { Account, Category, Transaction } from "@/types/entity";
+import { categories } from "@/lib/dummy";
 import { DeleteTransactionDialog } from "./delete-transaction-dialog";
-import { TransactionDialogContent } from "./transaction-form";
+import { EditTransaction } from "./edit-transaction";
 
 const pageSize = 5;
 
@@ -18,8 +18,7 @@ type ListTransactionProps = {
   transactions: Transaction[];
   accounts: Account[];
   date: string;
-  onEdit: (id: Transaction["id"], values: NewTransaction) => void;
-  onDelete: (id: Transaction["id"]) => void;
+  onTransactionsChange: (transactions: Transaction[], date?: string) => void;
 };
 
 type TransactionSelection = { transaction: Transaction; title: string };
@@ -40,7 +39,7 @@ function formatRupiah(amount: number): string {
   }).format(amount);
 }
 
-export function ListTransaction({ transactions, accounts, date, onEdit, onDelete }: ListTransactionProps) {
+export function ListTransaction({ transactions, accounts, date, onTransactionsChange }: ListTransactionProps) {
   const isMobile = useIsMobile();
   const [currentPage, setCurrentPage] = useState(1);
   const [editing, setEditing] = useState<TransactionSelection | null>(null);
@@ -66,10 +65,12 @@ export function ListTransaction({ transactions, accounts, date, onEdit, onDelete
     <DeleteTransactionDialog
       title={deleting.title}
       amount={formatRupiah(deleting.transaction.amount)}
+      transactionId={deleting.transaction.id}
+      transactions={transactions}
       finalFocus={() => deleteTrigger.current?.isConnected ? deleteTrigger.current : listHeading.current}
       onCancel={() => setDeleting(null)}
-      onDelete={() => {
-        onDelete(deleting.transaction.id);
+      onDeleted={(nextTransactions) => {
+        onTransactionsChange(nextTransactions);
         deleteTrigger.current = null;
         const remainingPages = Math.ceil((dailyTransactions.length - 1) / pageSize);
         setCurrentPage((page) => Math.min(page, Math.max(1, remainingPages)));
@@ -124,14 +125,15 @@ export function ListTransaction({ transactions, accounts, date, onEdit, onDelete
         if (!open) setEditing(null);
       }}>
         {editing && <>
-          <TransactionDialogContent
+          <EditTransaction
             key={editing.transaction.id}
             accounts={accounts}
             activeDate={date}
             transaction={editing.transaction}
+            transactions={transactions}
             finalFocus={editTrigger}
-            onSave={(values) => {
-              onEdit(editing.transaction.id, values);
+            onTransactionsChange={(nextTransactions, nextDate) => {
+              onTransactionsChange(nextTransactions, nextDate);
               setEditing(null);
             }}
             onCancel={() => setEditing(null)}

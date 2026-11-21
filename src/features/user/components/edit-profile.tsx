@@ -2,7 +2,7 @@ import { Typography } from "@/components/ui/typography";
 import { Form } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { DummyProfile } from "@/types/dummy";
+import { saveDummyProfile, type DummyProfile } from "@/lib/dummy";
 import * as z from "zod";
 
 const editProfileSchema = z.object({
@@ -12,11 +12,15 @@ const editProfileSchema = z.object({
 
 type EditProfileProps = {
   profile: DummyProfile;
-  onSave: (names: Pick<DummyProfile, "firstName" | "lastName">) => void;
-  onCancel: () => void;
+  onClose: () => void;
 };
 
-export const EditProfile = ({ profile, onSave, onCancel }: EditProfileProps) => {
+export const EditProfile = ({ profile, onClose }: EditProfileProps) => {
+  const handleSubmit = (values: z.infer<typeof editProfileSchema>) => {
+    saveDummyProfile({ ...profile, ...values });
+    onClose();
+  };
+
   return (
     <Form
       id="edit-profile-form"
@@ -25,7 +29,7 @@ export const EditProfile = ({ profile, onSave, onCancel }: EditProfileProps) => 
         firstName: profile.firstName,
         lastName: profile.lastName ?? "",
       }}
-      onSubmit={(values) => onSave(values)}
+      onSubmit={handleSubmit}
       className="space-y-6"
     >
       {({ register, errors }) => (
@@ -62,7 +66,7 @@ export const EditProfile = ({ profile, onSave, onCancel }: EditProfileProps) => 
             </div>
           </div>
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end sm:gap-4">
-            <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
+            <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
             <Button type="submit" form="edit-profile-form">Save changes</Button>
           </div>
         </>

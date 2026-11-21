@@ -2,7 +2,7 @@ import { Typography } from "@/components/ui/typography";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { currencies } from "@/types/dummy";
+import { currencies } from "@/lib/dummy";
 import { WarningPopover } from "@/components/warning-popover";
 
 type ProfileFormValues = {

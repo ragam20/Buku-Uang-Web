@@ -1,4 +1,4 @@
-import type { Account, Category, Currency, NewTransaction, Transaction } from "./entity";
+import type { Account, Category, Currency, NewTransaction, Transaction } from "@/types/entity";
 
 const rupiah: Currency = {
   id: "1",
@@ -27,6 +27,8 @@ export type DummyProfile = {
   isEmailVerified?: boolean;
   currency: Currency;
 };
+
+export const dummyUsername = "sylla88";
 
 let dummyProfile: DummyProfile | null = null;
 const profileListeners = new Set<() => void>();
@@ -167,13 +169,27 @@ export function loadDummyTransactions(): Transaction[] {
   }
 }
 
-export function createDummyTransaction(transaction: NewTransaction): Transaction {
-  return { ...transaction, id: window.crypto.randomUUID() };
-}
-
-export function saveDummyTransactions(transactions: Transaction[]): void {
+function saveDummyTransactions(transactions: Transaction[]): void {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(transactionsStorageKey, JSON.stringify(transactions));
+}
+
+export function addDummyTransaction(transactions: Transaction[], values: NewTransaction): Transaction[] {
+  const nextTransactions = [{ ...values, id: window.crypto.randomUUID() }, ...transactions];
+  saveDummyTransactions(nextTransactions);
+  return nextTransactions;
+}
+
+export function editDummyTransaction(transactions: Transaction[], id: Transaction["id"], values: NewTransaction): Transaction[] {
+  const nextTransactions = transactions.map((transaction) => transaction.id === id ? { ...values, id } : transaction);
+  saveDummyTransactions(nextTransactions);
+  return nextTransactions;
+}
+
+export function deleteDummyTransaction(transactions: Transaction[], id: Transaction["id"]): Transaction[] {
+  const nextTransactions = transactions.filter((transaction) => transaction.id !== id);
+  saveDummyTransactions(nextTransactions);
+  return nextTransactions;
 }
 
 export const categories: Category[] = [
@@ -429,3 +445,81 @@ export const categories: Category[] = [
   },
 ];
 
+
+export type BudgetExample = {
+  id: string;
+  category: string;
+  amount: number;
+  spent: number;
+  startDate: string;
+  endDate: string;
+};
+
+export const budgetExamples: BudgetExample[] = [
+  {
+    id: "food-november-2026",
+    category: "Food & Groceries",
+    amount: 2_000_000,
+    spent: 1_250_000,
+    startDate: "2026-11-01",
+    endDate: "2026-11-30",
+  },
+  {
+    id: "transportation-november-2026",
+    category: "Transportation",
+    amount: 900_000,
+    spent: 450_000,
+    startDate: "2026-11-01",
+    endDate: "2026-11-30",
+  },
+  {
+    id: "dining-out-november-2026",
+    category: "Dining Out",
+    amount: 500_000,
+    spent: 625_000,
+    startDate: "2026-11-01",
+    endDate: "2026-11-30",
+  },
+  {
+    id: "housing-november-2026",
+    category: "Housing",
+    amount: 5_000_000,
+    spent: 4_000_000,
+    startDate: "2026-11-01",
+    endDate: "2026-11-30",
+  },
+  {
+    id: "shopping-november-2026",
+    category: "Shopping",
+    amount: 1_000_000,
+    spent: 350_000,
+    startDate: "2026-11-01",
+    endDate: "2026-11-30",
+  },
+  {
+    id: "travel-november-2026",
+    category: "Travel",
+    amount: 3_000_000,
+    spent: 1_200_000,
+    startDate: "2026-11-01",
+    endDate: "2026-11-30",
+  },
+];
+
+// Replace this session adapter with the API request when photo uploads are available.
+export async function saveSessionProfilePhoto(file: File | null): Promise<void> {
+  const imgUrl = file === null ? null : await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") resolve(reader.result);
+      else reject(new Error("The photo could not be read."));
+    };
+    reader.onerror = () => reject(new Error("The photo could not be read."));
+    reader.onabort = () => reject(new Error("Reading the photo was interrupted."));
+    reader.readAsDataURL(file);
+  });
+
+  const profile = loadDummyProfile();
+  if (!profile) throw new Error("There is no active profile.");
+  saveDummyProfile({ ...profile, imgUrl });
+}
