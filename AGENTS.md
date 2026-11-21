@@ -80,7 +80,7 @@ Only contains app configuration such as env, paths, etc.
 
 `features`
 
-These are features directory. Where feature api and it is component live together. 
+These are features directory. Where feature api and it is component live together. API may call inside components.  
 
 For example:
 
