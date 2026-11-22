@@ -10,6 +10,7 @@ import { paths } from "@/config/path"
 import { initializeDemoProfile } from "@/features/auth/api/demo-login"
 import { verifyDemoOtp, type OtpRouteState } from "@/features/auth/api/demo-otp"
 import { OtpVerificationForm } from "@/features/auth/components/otp-verification-form"
+import type { RegistrationOtpState, SignupOnboardingState } from "@/features/auth/types"
 
 export default function OtpPage() {
   const challenge: OtpRouteState | null = useLocation().state

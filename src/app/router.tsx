@@ -13,6 +13,7 @@ import ProfilePage from "./pages/dashboard/user/profile"
 import LoginPage from "./pages/auth/login"
 import RegisterPage from "./pages/auth/register"
 import OtpPage from "./pages/auth/otp"
+import OnboardingPage from "./pages/auth/onboarding"
 
 const createRouter = createBrowserRouter([
   {
@@ -30,6 +31,10 @@ const createRouter = createBrowserRouter([
   {
     path: paths.auth.otp.path,
     Component: OtpPage,
+  },
+  {
+    path: paths.auth.onboarding.path,
+    Component: OnboardingPage,
   },
   {
     path: paths.app.profile.path,
