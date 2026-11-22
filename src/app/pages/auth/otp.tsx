@@ -7,15 +7,18 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Typography } from "@/components/ui/typography"
 import { paths } from "@/config/path"
-import { verifyRegistrationOtp, type OtpChallenge } from "@/features/auth/api/registration-otp"
+import { initializeDemoProfile } from "@/features/auth/api/demo-login"
+import { verifyDemoOtp, type OtpRouteState } from "@/features/auth/api/demo-otp"
 import { OtpVerificationForm } from "@/features/auth/components/otp-verification-form"
 
 export default function OtpPage() {
-  const challenge: OtpChallenge | null = useLocation().state
+  const challenge: OtpRouteState | null = useLocation().state
   const navigate = useNavigate()
+  const isLogin = challenge?.purpose === "login"
+  const backPath = isLogin ? paths.auth.login.path : paths.auth.register.path
 
   if (!challenge?.id || !challenge.email || !Number.isFinite(challenge.expiresAt)) {
-    return <Navigate to={paths.auth.register.path} replace />
+    return <Navigate to={backPath} replace />
   }
 
   return (
@@ -34,11 +37,14 @@ export default function OtpPage() {
             <OtpVerificationForm
               key={challenge.id}
               expiresAt={challenge.expiresAt}
-              onVerify={(code) => verifyRegistrationOtp(challenge, code)}
-              onVerified={() => navigate(paths.auth.login.path, { replace: true })}
+              onVerify={(code) => verifyDemoOtp(challenge, code)}
+              onVerified={() => {
+                if (isLogin) initializeDemoProfile(challenge.email, "email")
+                navigate(isLogin ? paths.app.root.path : paths.auth.login.path, { replace: true })
+              }}
               expiredAction={
-                <Button variant="outline" className="w-full" nativeButton={false} render={<Link to={paths.auth.register.path} replace />}>
-                  Back to sign-up
+                <Button variant="outline" className="w-full" nativeButton={false} render={<Link to={backPath} replace />}>
+                  {isLogin ? "Back to login" : "Back to sign-up"}
                 </Button>
               }
             />
