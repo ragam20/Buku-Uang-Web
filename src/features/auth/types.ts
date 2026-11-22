@@ -1,9 +1,9 @@
-import type { OtpChallenge } from "@/features/auth/api/registration-otp"
+import type { OtpChallenge } from "@/features/auth/api/demo-otp"
 
-export type RegistrationOtpState = {
-  username: string
-  challenge: OtpChallenge
-}
+export type OtpRouteState = OtpChallenge & (
+  | { purpose: "login" }
+  | { purpose: "registration"; username: string }
+)
 
 export type SignupOnboardingState = {
   username: string

@@ -8,7 +8,8 @@ import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Typography } from "@/components/ui/typography"
 import { paths } from "@/config/path"
-import { requestDemoOtp, type OtpRouteState } from "@/features/auth/api/demo-otp"
+import { requestDemoOtp } from "@/features/auth/api/demo-otp"
+import type { OtpRouteState, SignupOnboardingState } from "@/features/auth/types"
 
 const emailAddress = z.email()
 const registerSchema = z.object({
@@ -48,7 +49,7 @@ export function RegisterForm() {
 
     try {
       const challenge = await requestDemoOtp(email)
-      navigate(paths.auth.otp.path, { state: { ...challenge, purpose: "registration" } satisfies OtpRouteState })
+      navigate(paths.auth.otp.path, { state: { ...challenge, purpose: "registration", username } satisfies OtpRouteState })
     } catch {
       setRequestFailed(true)
     } finally {
@@ -63,7 +64,7 @@ export function RegisterForm() {
         <Typography variant="body-md">Start managing your money with Buku Uang.</Typography>
       </CardHeader>
       <CardContent>
-        <Form id="register-form" schema={registerSchema} onSubmit={onSubmit}>
+        <Form id="register-form" schema={registerSchema} onSubmit={onSubmit} defaultValues={{ email: "" }}>
           {({ register, errors }) => (
             <>
               <FormField label="Username" error={errors.username}>

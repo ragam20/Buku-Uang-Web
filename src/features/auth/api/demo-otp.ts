@@ -4,8 +4,6 @@ export type OtpChallenge = {
   expiresAt: number
 }
 
-export type OtpRouteState = OtpChallenge & { purpose: "login" | "registration" }
-
 export type OtpVerificationResult = "verified" | "invalid" | "expired"
 
 const demoOtpCode = import.meta.env.DEV ? "000000" : undefined

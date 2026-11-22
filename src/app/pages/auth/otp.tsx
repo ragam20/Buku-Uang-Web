@@ -8,17 +8,18 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Typography } from "@/components/ui/typography"
 import { paths } from "@/config/path"
 import { initializeDemoProfile } from "@/features/auth/api/demo-login"
-import { verifyDemoOtp, type OtpRouteState } from "@/features/auth/api/demo-otp"
+import { verifyDemoOtp } from "@/features/auth/api/demo-otp"
 import { OtpVerificationForm } from "@/features/auth/components/otp-verification-form"
-import type { RegistrationOtpState, SignupOnboardingState } from "@/features/auth/types"
+import type { OtpRouteState, SignupOnboardingState } from "@/features/auth/types"
 
 export default function OtpPage() {
   const challenge: OtpRouteState | null = useLocation().state
   const navigate = useNavigate()
   const isLogin = challenge?.purpose === "login"
+  const isRegistration = challenge?.purpose === "registration" && Boolean(challenge.username)
   const backPath = isLogin ? paths.auth.login.path : paths.auth.register.path
 
-  if (!challenge?.id || !challenge.email || !Number.isFinite(challenge.expiresAt)) {
+  if (!challenge?.id || !challenge.email || !Number.isFinite(challenge.expiresAt) || (!isLogin && !isRegistration)) {
     return <Navigate to={backPath} replace />
   }
 
@@ -40,8 +41,16 @@ export default function OtpPage() {
               expiresAt={challenge.expiresAt}
               onVerify={(code) => verifyDemoOtp(challenge, code)}
               onVerified={() => {
-                if (isLogin) initializeDemoProfile(challenge.email, "email")
-                navigate(isLogin ? paths.app.root.path : paths.auth.login.path, { replace: true })
+                if (challenge.purpose === "login") {
+                  initializeDemoProfile(challenge.email, "email")
+                  navigate(paths.app.root.path, { replace: true })
+                  return
+                }
+
+                navigate(paths.auth.onboarding.path, {
+                  replace: true,
+                  state: { username: challenge.username, verifiedEmail: challenge.email } satisfies SignupOnboardingState,
+                })
               }}
               expiredAction={
                 <Button variant="outline" className="w-full" nativeButton={false} render={<Link to={backPath} replace />}>

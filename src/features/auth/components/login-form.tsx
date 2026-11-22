@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button"
 import { Typography } from "@/components/ui/typography"
 import { paths } from "@/config/path"
 import { initializeDemoProfile } from "@/features/auth/api/demo-login"
-import { requestDemoOtp, type OtpRouteState } from "@/features/auth/api/demo-otp"
+import { requestDemoOtp } from "@/features/auth/api/demo-otp"
+import type { OtpRouteState } from "@/features/auth/types"
 import { getLoginIdentifierType } from "@/lib/utils"
 
 const loginFormSchema = z.object({
