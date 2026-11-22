@@ -7,14 +7,16 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Typography } from "@/components/ui/typography"
 import { paths } from "@/config/path"
-import { verifyRegistrationOtp, type OtpChallenge } from "@/features/auth/api/registration-otp"
+import { verifyRegistrationOtp } from "@/features/auth/api/registration-otp"
 import { OtpVerificationForm } from "@/features/auth/components/otp-verification-form"
+import type { RegistrationOtpState, SignupOnboardingState } from "@/features/auth/types"
 
 export default function OtpPage() {
-  const challenge: OtpChallenge | null = useLocation().state
+  const registration: RegistrationOtpState | null = useLocation().state
+  const challenge = registration?.challenge
   const navigate = useNavigate()
 
-  if (!challenge?.id || !challenge.email || !Number.isFinite(challenge.expiresAt)) {
+  if (!registration?.username || !challenge?.id || !challenge.email || !Number.isFinite(challenge.expiresAt)) {
     return <Navigate to={paths.auth.register.path} replace />
   }
 
@@ -35,7 +37,10 @@ export default function OtpPage() {
               key={challenge.id}
               expiresAt={challenge.expiresAt}
               onVerify={(code) => verifyRegistrationOtp(challenge, code)}
-              onVerified={() => navigate(paths.auth.login.path, { replace: true })}
+              onVerified={() => navigate(paths.auth.onboarding.path, {
+                replace: true,
+                state: { username: registration.username, verifiedEmail: challenge.email } satisfies SignupOnboardingState,
+              })}
               expiredAction={
                 <Button variant="outline" className="w-full" nativeButton={false} render={<Link to={paths.auth.register.path} replace />}>
                   Back to sign-up

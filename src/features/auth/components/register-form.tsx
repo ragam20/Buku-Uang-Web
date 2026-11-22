@@ -9,10 +9,15 @@ import { Input } from "@/components/ui/input"
 import { Typography } from "@/components/ui/typography"
 import { paths } from "@/config/path"
 import { requestRegistrationOtp } from "@/features/auth/api/registration-otp"
+import type { RegistrationOtpState, SignupOnboardingState } from "@/features/auth/types"
 
+const emailAddress = z.email()
 const registerSchema = z.object({
   username: z.string().min(4, "Username is required"),
-  email: z.string().trim().min(1, "Email is required").pipe(z.email("Enter a valid email address")),
+  email: z.string().trim().refine(
+    (email) => email === "" || emailAddress.safeParse(email).success,
+    "Enter a valid email address",
+  ),
   password: z.string().min(6, "Password is required"),
   confirmPassword: z.string().min(6, "Please confirm your password"),
 }).refine((values) => values.password === values.confirmPassword, {
@@ -27,14 +32,24 @@ export function RegisterForm() {
   const [requestingCode, setRequestingCode] = useState(false)
   const [requestFailed, setRequestFailed] = useState(false)
 
-  const onSubmit = async ({ email }: z.output<typeof registerSchema>) => {
+  const onSubmit = async ({ username, email }: z.output<typeof registerSchema>) => {
     if (requestingCode) return
-    setRequestingCode(true)
+    if (!import.meta.env.DEV) {
+      setRequestFailed(true)
+      return
+    }
+
+    if (!email) {
+      navigate(paths.auth.onboarding.path, { state: { username } satisfies SignupOnboardingState })
+      return
+    }
+
     setRequestFailed(false)
+    setRequestingCode(true)
 
     try {
       const challenge = await requestRegistrationOtp(email)
-      navigate(paths.auth.otp.path, { state: challenge })
+      navigate(paths.auth.otp.path, { state: { username, challenge } satisfies RegistrationOtpState })
     } catch {
       setRequestFailed(true)
     } finally {
@@ -55,7 +70,7 @@ export function RegisterForm() {
               <FormField label="Username" error={errors.username}>
                 <Input id="register-username" autoComplete="username" placeholder="Username" {...register("username")} />
               </FormField>
-              <FormField label="Email" error={errors.email}>
+              <FormField label="Email (optional)" error={errors.email}>
                 <Input id="register-email" inputMode="email" autoComplete="email" placeholder="example@gmail.com" {...register("email")} />
               </FormField>
               <PasswordFormField label="Password" error={errors.password} showPassword={showPassword} setShowPassword={setShowPassword}>

@@ -10,6 +10,7 @@ import { Form, FormField } from "@/components/form"
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input";
+import type { SignupOnboardingState } from "@/features/auth/types";
 import { currencies, dummyUsername, saveDummyProfile, type DummyProfile } from "@/lib/dummy";
 import { CurrencyPreferenceField } from "@/features/user/components/currency-preference-field";
 import * as z from "zod"
@@ -21,7 +22,7 @@ const initialFormSchema = z.object({
 })
 type InitalProfileFormValues = z.infer<typeof initialFormSchema>;
 
-export const InitialProfile = () => {
+export const InitialProfile = ({ signup }: { signup?: SignupOnboardingState }) => {
   const navigate = useNavigate();
   const [pendingProfile, setPendingProfile] = useState<DummyProfile | null>(null);
 
@@ -32,7 +33,8 @@ export const InitialProfile = () => {
     setPendingProfile({
       firstName: values.firstName,
       lastName: values.lastName,
-      username: dummyUsername,
+      username: signup?.username ?? dummyUsername,
+      ...(signup?.verifiedEmail ? { email: signup.verifiedEmail, isEmailVerified: true } : {}),
       currency,
     });
   };
@@ -40,7 +42,7 @@ export const InitialProfile = () => {
   if (pendingProfile) {
     return <LoadingScreen message="Opening your dashboard…" onComplete={() => {
       saveDummyProfile(pendingProfile);
-      void navigate(paths.app.root.path);
+      void navigate(paths.app.root.path, { replace: !!signup });
     }} />;
   }
 

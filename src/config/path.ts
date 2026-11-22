@@ -16,6 +16,9 @@ export const paths = {
     },
     otp: {
       path: "/auth/otp",
+    },
+    onboarding: {
+      path: "/auth/onboarding",
     }
   },
 
