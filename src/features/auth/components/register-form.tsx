@@ -8,8 +8,7 @@ import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Typography } from "@/components/ui/typography"
 import { paths } from "@/config/path"
-import { requestRegistrationOtp } from "@/features/auth/api/registration-otp"
-import type { RegistrationOtpState, SignupOnboardingState } from "@/features/auth/types"
+import { requestDemoOtp, type OtpRouteState } from "@/features/auth/api/demo-otp"
 
 const emailAddress = z.email()
 const registerSchema = z.object({
@@ -48,8 +47,8 @@ export function RegisterForm() {
     setRequestingCode(true)
 
     try {
-      const challenge = await requestRegistrationOtp(email)
-      navigate(paths.auth.otp.path, { state: { username, challenge } satisfies RegistrationOtpState })
+      const challenge = await requestDemoOtp(email)
+      navigate(paths.auth.otp.path, { state: { ...challenge, purpose: "registration" } satisfies OtpRouteState })
     } catch {
       setRequestFailed(true)
     } finally {

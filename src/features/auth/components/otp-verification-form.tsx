@@ -4,7 +4,7 @@ import { REGEXP_ONLY_DIGITS } from "input-otp"
 import { Button } from "@/components/ui/button"
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp"
 import { Typography } from "@/components/ui/typography"
-import type { OtpVerificationResult } from "@/features/auth/api/registration-otp"
+import type { OtpVerificationResult } from "@/features/auth/api/demo-otp"
 
 const codeLength = 6
 
