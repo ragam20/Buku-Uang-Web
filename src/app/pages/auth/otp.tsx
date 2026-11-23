@@ -10,17 +10,13 @@ import { paths } from "@/config/path"
 import { initializeDemoProfile } from "@/features/auth/api/demo-login"
 import { verifyDemoOtp } from "@/features/auth/api/demo-otp"
 import { OtpVerificationForm } from "@/features/auth/components/otp-verification-form"
-import type { OtpRouteState, SignupOnboardingState } from "@/features/auth/types"
+import type { OtpRouteState } from "@/features/auth/types"
 
 export default function OtpPage() {
   const challenge: OtpRouteState | null = useLocation().state
   const navigate = useNavigate()
-  const isLogin = challenge?.purpose === "login"
-  const isRegistration = challenge?.purpose === "registration" && Boolean(challenge.username)
-  const backPath = isLogin ? paths.auth.login.path : paths.auth.register.path
-
-  if (!challenge?.id || !challenge.email || !Number.isFinite(challenge.expiresAt) || (!isLogin && !isRegistration)) {
-    return <Navigate to={backPath} replace />
+  if (!challenge?.id || !challenge.email || !Number.isFinite(challenge.expiresAt) || challenge.purpose !== "login") {
+    return <Navigate to={paths.auth.login.path} replace />
   }
 
   return (
@@ -41,20 +37,12 @@ export default function OtpPage() {
               expiresAt={challenge.expiresAt}
               onVerify={(code) => verifyDemoOtp(challenge, code)}
               onVerified={() => {
-                if (challenge.purpose === "login") {
-                  initializeDemoProfile(challenge.email, "email")
-                  navigate(paths.app.root.path, { replace: true })
-                  return
-                }
-
-                navigate(paths.auth.onboarding.path, {
-                  replace: true,
-                  state: { username: challenge.username, verifiedEmail: challenge.email } satisfies SignupOnboardingState,
-                })
+                initializeDemoProfile(challenge.email, "email")
+                navigate(paths.app.root.path, { replace: true })
               }}
               expiredAction={
-                <Button variant="outline" className="w-full" nativeButton={false} render={<Link to={backPath} replace />}>
-                  {isLogin ? "Back to login" : "Back to sign-up"}
+                <Button variant="outline" className="w-full" nativeButton={false} render={<Link to={paths.auth.login.path} replace />}>
+                  Back to login
                 </Button>
               }
             />

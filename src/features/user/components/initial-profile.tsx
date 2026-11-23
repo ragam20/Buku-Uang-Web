@@ -20,6 +20,7 @@ const initialFormSchema = z.object({
   lastName: z.string().optional(),
   currencyCode: z.string().min(1, "Please choose a currency"),
 })
+const signupProfileSchema = initialFormSchema.extend({ firstName: z.string().min(1) })
 type InitalProfileFormValues = z.infer<typeof initialFormSchema>;
 
 export const InitialProfile = ({ signup }: { signup?: SignupOnboardingState }) => {
@@ -34,7 +35,6 @@ export const InitialProfile = ({ signup }: { signup?: SignupOnboardingState }) =
       firstName: values.firstName,
       lastName: values.lastName,
       username: signup?.username ?? dummyUsername,
-      ...(signup?.verifiedEmail ? { email: signup.verifiedEmail, isEmailVerified: true } : {}),
       currency,
     });
   };
@@ -57,12 +57,19 @@ export const InitialProfile = ({ signup }: { signup?: SignupOnboardingState }) =
           <Typography as="p" variant="body-lg">Tell us a little about yourself to personalize your financial experience</Typography>
         </CardHeader>
         <CardContent>
-          <Form id="initial-profile-form" schema={initialFormSchema} onSubmit={handleSubmit}>
+          <Form
+            id="initial-profile-form"
+            schema={signup ? signupProfileSchema : initialFormSchema}
+            onSubmit={handleSubmit}
+            defaultValues={signup && { firstName: signup.firstName, lastName: signup.lastName ?? "" }}
+          >
             {({ register, errors }) => (
               <>
-                <FormField label="First Name" error={errors.firstName}>
-                  <Input placeholder="example: Jhon" type="text" {...register("firstName")} />
-                </FormField>
+                {!signup && (
+                  <FormField label="First Name" error={errors.firstName}>
+                    <Input placeholder="example: Jhon" type="text" {...register("firstName")} />
+                  </FormField>
+                )}
                 <FormField label="Last Name (optional)" error={errors.lastName}>
                   <Input placeholder="Doe" type="text" {...register("lastName")} />
                 </FormField>
