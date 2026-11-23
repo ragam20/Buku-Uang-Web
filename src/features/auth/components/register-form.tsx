@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Typography } from "@/components/ui/typography"
 import { paths } from "@/config/path"
 import { register as registerAccount, registerRequestSchema, type RegisterRequest } from "@/features/auth/api/register"
-import type { SignupOnboardingState } from "@/features/auth/types"
+import { saveAuthSession } from "@/features/auth/session"
 import { ApiErrorResponse } from "@/types/api-response"
 
 export function RegisterForm() {
@@ -27,20 +27,13 @@ export function RegisterForm() {
     setRequestError(null)
 
     try {
-      const { user } = await registerAccount(request)
-      navigate(paths.auth.onboarding.path, {
-        replace: true,
-        state: {
-          username: request.username,
-          firstName: user.firstName,
-          lastName: user.lastName ?? request.lastname,
-        } satisfies SignupOnboardingState,
-      })
+      const session = await registerAccount(request)
+      saveAuthSession(session)
+      navigate(paths.auth.onboarding.path, { replace: true })
     } catch (error) {
       const info = error instanceof ApiErrorResponse ? error.error : null
       const message = info?.code === "BAD_REQUEST"
         || info?.code === "USERNAME_ALREADY_IN_USE"
-        || info?.code === "EMAIL_ALREADY_IN_USE"
         ? info.message
         : undefined
       setRequestError(message || "Sign-up is currently unavailable. Try again later.")
@@ -60,22 +53,13 @@ export function RegisterForm() {
         <Form id="register-form" schema={registerRequestSchema} onSubmit={onSubmit}>
           {({ register, errors }) => (
             <>
-              <FormField label="First name" error={errors.firstName}>
-                <Input id="register-first-name" autoComplete="given-name" {...register("firstName")} />
-              </FormField>
-              <FormField label="Last name (optional)" error={errors.lastname}>
-                <Input id="register-last-name" autoComplete="family-name" {...register("lastname")} />
-              </FormField>
               <FormField label="Username" error={errors.username}>
                 <Input id="register-username" autoComplete="username" placeholder="Username" {...register("username")} />
-              </FormField>
-              <FormField label="Email (optional)" error={errors.email}>
-                <Input id="register-email" inputMode="email" autoComplete="email" placeholder="example@gmail.com" {...register("email")} />
               </FormField>
               <PasswordFormField label="Password" error={errors.password} showPassword={showPassword} setShowPassword={setShowPassword}>
                 <Input id="register-password" autoComplete="new-password" type={showPassword ? "text" : "password"} {...register("password")} />
               </PasswordFormField>
-              <PasswordFormField label="Confirm Password" error={errors.confirmPassword} showPassword={showConfirmPassword} setShowPassword={setShowConfirmPassword}>
+              <PasswordFormField label="Confirm password" error={errors.confirmPassword} showPassword={showConfirmPassword} setShowPassword={setShowConfirmPassword}>
                 <Input id="register-confirm-password" autoComplete="new-password" type={showConfirmPassword ? "text" : "password"} {...register("confirmPassword")} />
               </PasswordFormField>
             </>

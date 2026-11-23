@@ -28,8 +28,6 @@ export type DummyProfile = {
   currency: Currency;
 };
 
-export const dummyUsername = "sylla88";
-
 let dummyProfile: DummyProfile | null = null;
 const profileListeners = new Set<() => void>();
 

@@ -1,15 +1,19 @@
-import { Navigate, useLocation } from "react-router"
+import { Navigate } from "react-router"
 
 import { paths } from "@/config/path"
-import type { SignupOnboardingState } from "@/features/auth/types"
+import { useAuthSession } from "@/features/auth/session"
 import { InitialProfile } from "@/features/user/components/initial-profile"
 
 export default function OnboardingPage() {
-  const signup: SignupOnboardingState | null = useLocation().state
+  const session = useAuthSession()
 
-  if (!signup?.username || !signup.firstName) {
-    return <Navigate to={paths.auth.register.path} replace />
+  if (!session) {
+    return <Navigate to={paths.auth.login.path} replace />
   }
 
-  return <InitialProfile signup={signup} />
+  if (session.user.onboardingCompletedAt !== null) {
+    return <Navigate to={paths.app.root.path} replace />
+  }
+
+  return <InitialProfile key={session.user.id} session={session} />
 }

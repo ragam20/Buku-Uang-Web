@@ -30,7 +30,7 @@ function toErrorResponse(err: AxiosError<ApiErrorBody>): ApiErrorResponse {
 
   const errInfo = response?.errorInfo ?? response?.error ?? null;
 
-  return new ApiErrorResponse(success, errInfo, timestamp)
+  return new ApiErrorResponse(success, errInfo, timestamp, err.response?.status)
 }
 
 
