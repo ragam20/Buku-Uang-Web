@@ -21,17 +21,20 @@ export class ApiErrorResponse extends Error {
   status: boolean;
   error?: ErrorInfo | null;
   timestamp: ISOStringFormat | string;
+  httpStatus?: number;
 
   constructor(
     status: boolean,
     error: ErrorInfo | null,
-    timestamp: ISOStringFormat
+    timestamp: ISOStringFormat,
+    httpStatus?: number
   ) {
     super(error?.message);
 
     this.error = error;
     this.status = status;
     this.timestamp = timestamp;
+    this.httpStatus = httpStatus;
 
     Object.setPrototypeOf(this, ApiErrorResponse.prototype);
   }

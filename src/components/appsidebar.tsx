@@ -11,7 +11,8 @@ import {
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 import { LogOut, UserRound } from "lucide-react";
-import { clearDummyProfile, loadDummyProfile, subscribeToDummyProfile } from "@/lib/dummy";
+import { loadDummyProfile, subscribeToDummyProfile } from "@/lib/dummy";
+import { clearAuthSession } from "@/features/auth/session";
 import { paths } from "@/config/path";
 import { truncateText } from "@/lib/utils";
 import { Typography } from "./ui/typography";
@@ -56,7 +57,7 @@ export const AppSidebar = ({ sidebarMenu }: AppSidebarProps) => {
                 <DropdownMenuItem
                   variant="destructive"
                   onClick={() => {
-                    clearDummyProfile();
+                    clearAuthSession();
                     navigate(paths.auth.login.path, { replace: true, state: { loggedOut: true } });
                   }}
                 >

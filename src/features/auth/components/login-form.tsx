@@ -4,15 +4,17 @@ import googleIcon from "@/assets/google.svg"
 import { Form, FormField, PasswordFormField } from "@/components/form"
 import * as z from "zod"
 import { Input } from "@/components/ui/input"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { useNavigate } from "react-router"
 import { Button } from "@/components/ui/button"
 import { Typography } from "@/components/ui/typography"
 import { paths } from "@/config/path"
-import { initializeDemoProfile } from "@/features/auth/api/demo-login"
 import { requestDemoOtp } from "@/features/auth/api/demo-otp"
+import { loginByUsername } from "@/features/auth/api/login"
+import { saveAuthSession } from "@/features/auth/session"
 import type { OtpRouteState } from "@/features/auth/types"
 import { getLoginIdentifierType } from "@/lib/utils"
+import { ApiErrorResponse } from "@/types/api-response"
 
 const loginFormSchema = z.object({
   identifier: z.string().trim().min(1, "Enter your email or username"),
@@ -21,32 +23,38 @@ const loginFormSchema = z.object({
 export const LoginForm = () => {
   const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
-  const [requestingCode, setRequestingCode] = useState(false)
-  const [requestFailed, setRequestFailed] = useState(false)
+  const submitting = useRef(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [requestError, setRequestError] = useState<string | null>(null)
 
-  const onSubmit = async ({ identifier }: z.output<typeof loginFormSchema>) => {
-    if (requestingCode) return
-    if (!import.meta.env.DEV) {
-      setRequestFailed(true)
-      return
-    }
+  const onSubmit = async (request: z.output<typeof loginFormSchema>) => {
+    if (submitting.current) return
+    submitting.current = true
+    setIsSubmitting(true)
+    setRequestError(null)
 
-    setRequestFailed(false)
-    const type = getLoginIdentifierType(identifier)
-    if (type === "username") {
-      initializeDemoProfile(identifier, type)
-      navigate(paths.app.root.path, { replace: true })
-      return
-    }
-
-    setRequestingCode(true)
+    const canUseDemoOtp = import.meta.env.DEV && getLoginIdentifierType(request.identifier) === "email"
     try {
-      const challenge = await requestDemoOtp(identifier)
+      const session = await loginByUsername(request).catch((error: unknown) => {
+        if (canUseDemoOtp && error instanceof ApiErrorResponse && error.httpStatus === 401) return null
+        throw error
+      })
+      if (session) {
+        saveAuthSession(session)
+        const destination = session.user.onboardingCompletedAt === null ? paths.auth.onboarding : paths.app.root
+        navigate(destination.path, { replace: true })
+        return
+      }
+
+      const challenge = await requestDemoOtp(request.identifier)
       navigate(paths.auth.otp.path, { state: { ...challenge, purpose: "login" } satisfies OtpRouteState })
-    } catch {
-      setRequestFailed(true)
+    } catch (error) {
+      setRequestError(error instanceof ApiErrorResponse && error.httpStatus === 401
+        ? "Invalid username or password."
+        : "Login is currently unavailable. Try again later.")
     } finally {
-      setRequestingCode(false)
+      submitting.current = false
+      setIsSubmitting(false)
     }
   }
 
@@ -74,16 +82,16 @@ export const LoginForm = () => {
           </>
         )}
       </Form>
-      {requestFailed && (
+      {requestError && (
         <Typography variant="body-md" role="alert" className="text-destructive">
-          Login is currently unavailable. Try again later.
+          {requestError}
         </Typography>
       )}
     </CardContent>
 
     <CardFooter className="flex-col gap-3">
-      <Button type="submit" form="login-form" className="w-full" disabled={requestingCode}>
-        {requestingCode ? "Requesting code…" : "Login"}
+      <Button type="submit" form="login-form" className="w-full" disabled={isSubmitting}>
+        {isSubmitting ? "Signing in…" : "Login"}
       </Button>
       <Button type="button" variant="outline" className="w-full">
         <img src={googleIcon} alt="" className="size-5" />
