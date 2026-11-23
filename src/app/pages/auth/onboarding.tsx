@@ -7,7 +7,7 @@ import { InitialProfile } from "@/features/user/components/initial-profile"
 export default function OnboardingPage() {
   const signup: SignupOnboardingState | null = useLocation().state
 
-  if (!import.meta.env.DEV || !signup?.username) {
+  if (!signup?.username || !signup.firstName) {
     return <Navigate to={paths.auth.register.path} replace />
   }
 

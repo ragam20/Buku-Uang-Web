@@ -17,13 +17,18 @@ const axiosBaseConfig = {
 export const publicApi = axios.create(axiosBaseConfig);
 export const privateApi = axios.create(axiosBaseConfig);
 
-function toErrorResponse(err: AxiosError<ApiErrorResponse>): ApiErrorResponse {
+type ApiErrorBody = Partial<Pick<ApiErrorResponse, "status" | "error" | "timestamp">> & {
+  success?: boolean;
+  errorInfo?: ErrorInfo;
+};
+
+function toErrorResponse(err: AxiosError<ApiErrorBody>): ApiErrorResponse {
   const response = err.response?.data;
 
-  const success = response?.status ?? false;
+  const success = response?.success ?? response?.status ?? false;
   const timestamp = (response?.timestamp ?? new Date().toISOString()) as ISOStringFormat;
 
-  const errInfo = response?.error as ErrorInfo | null;
+  const errInfo = response?.errorInfo ?? response?.error ?? null;
 
   return new ApiErrorResponse(success, errInfo, timestamp)
 }
@@ -31,7 +36,7 @@ function toErrorResponse(err: AxiosError<ApiErrorResponse>): ApiErrorResponse {
 
 publicApi.interceptors.response.use(
   (response) => response,
-  (err: AxiosError<ApiErrorResponse>) => {
+  (err: AxiosError<ApiErrorBody>) => {
     if (!err.response) {
       const errInfo: ErrorInfo = {
         message: "network error",
@@ -51,7 +56,7 @@ const MAX_RETRIES = 2;
 
 privateApi.interceptors.response.use(
   (response) => response,
-  async (err: AxiosError<ApiErrorResponse>) => {
+  async (err: AxiosError<ApiErrorBody>) => {
 
     const status = err.response?.status;
     type RetryRequest = InternalAxiosRequestConfig & {
