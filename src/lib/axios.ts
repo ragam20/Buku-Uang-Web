@@ -120,7 +120,7 @@ export function revokeAuthSession() {
   revokePromise ??= waitForRefresh()
     .then(async () => {
       try {
-        await withAuthCookieLock(() => publicApi.post("/auth/revoke"))
+        await withAuthCookieLock(() => publicApi.post("/auth/logout"))
       } catch (error) {
         if (!(error instanceof ApiErrorResponse && error.httpStatus === 401)) throw error
       }
