@@ -2,7 +2,8 @@ import { Typography } from "@/components/ui/typography";
 import { Form } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { saveDummyProfile, type DummyProfile } from "@/lib/dummy";
+import { queryClient, userQueryKey } from "@/lib/react-query";
+import type { User } from "@/types/entity";
 import * as z from "zod";
 
 const editProfileSchema = z.object({
@@ -11,13 +12,17 @@ const editProfileSchema = z.object({
 });
 
 type EditProfileProps = {
-  profile: DummyProfile;
+  profile: User;
   onClose: () => void;
 };
 
 export const EditProfile = ({ profile, onClose }: EditProfileProps) => {
   const handleSubmit = (values: z.infer<typeof editProfileSchema>) => {
-    saveDummyProfile({ ...profile, ...values });
+    queryClient.setQueryData<User | null>(userQueryKey, (user) =>
+      user?.id === profile.id
+        ? { ...user, firstName: values.firstName, lastName: values.lastName || null }
+        : user,
+    );
     onClose();
   };
 

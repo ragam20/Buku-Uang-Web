@@ -2,13 +2,15 @@ import { Typography } from "@/components/ui/typography";
 import { useEffect, useEffectEvent } from "react";
 
 type LoadingScreenProps = {
-  message: string;
-  onComplete: () => void;
+  message?: string;
+  onComplete?: () => void;
 };
 
 export function LoadingScreen({ message, onComplete }: LoadingScreenProps) {
-  const finish = useEffectEvent(onComplete);
+  const finish = useEffectEvent(() => onComplete?.());
   useEffect(() => {
+    if (!onComplete) return;
+
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const timer = window.setTimeout(() => finish(), reduceMotion ? 0 : 1200);
     return () => window.clearTimeout(timer);
@@ -25,6 +27,8 @@ export function LoadingScreen({ message, onComplete }: LoadingScreenProps) {
         <path pathLength="1" d="M83 126h52" />
       </g>
     </svg>
-    <Typography as="p" variant="title-md" role="status">{message}</Typography>
+    <Typography as="p" variant="title-md" role="status" className={message ? undefined : "sr-only"}>
+      {message || "Loading"}
+    </Typography>
   </main>
 }

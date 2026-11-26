@@ -26,7 +26,7 @@ export class ApiErrorResponse extends Error {
   constructor(
     status: boolean,
     error: ErrorInfo | null,
-    timestamp: ISOStringFormat,
+    timestamp: ISOStringFormat | string,
     httpStatus?: number
   ) {
     super(error?.message);

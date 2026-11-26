@@ -1,13 +1,13 @@
 import { Typography } from "@/components/ui/typography";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { loadDummyProfile, subscribeToDummyProfile } from "@/lib/dummy";
+import { useUser } from "@/hooks/use-user";
 import { CheckCircle2, CircleX, Pencil } from "lucide-react";
 import { EditProfile } from "./edit-profile";
 import { ProfilePhotoEditor } from "./profile-photo-editor";
 
 export const ShowUser = () => {
-  const profile = useSyncExternalStore(subscribeToDummyProfile, loadDummyProfile, () => null);
+  const { data: profile } = useUser();
   const [isEditing, setIsEditing] = useState(false);
   const editButtonRef = useRef<HTMLButtonElement>(null);
   const wasEditing = useRef(false);
@@ -71,13 +71,13 @@ export const ShowUser = () => {
             <Typography as="dd" variant="body-lg" className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
               <Typography as="span" variant="body-lg" className="min-w-0 [overflow-wrap:anywhere]">{profile.email || "Not provided"}</Typography>
               {profile.email && (
-                <Typography as="span" variant="label-lg" className={`inline-flex items-center gap-1.5 ${profile.isEmailVerified ? "text-success" : "text-foreground"}`}>
-                  {profile.isEmailVerified ? (
+                <Typography as="span" variant="label-lg" className={`inline-flex items-center gap-1.5 ${profile.emailVerifiedAt ? "text-success" : "text-foreground"}`}>
+                  {profile.emailVerifiedAt ? (
                     <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
                   ) : (
                     <CircleX className="size-4 shrink-0" aria-hidden="true" />
                   )}
-                  {profile.isEmailVerified ? "Verified" : "Not verified"}
+                  {profile.emailVerifiedAt ? "Verified" : "Not verified"}
                 </Typography>
               )}
             </Typography>
