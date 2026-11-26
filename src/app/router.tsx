@@ -1,4 +1,4 @@
-import { createBrowserRouter, RouterProvider } from "react-router"
+import { createBrowserRouter, Navigate, RouterProvider } from "react-router"
 import { paths } from "../config/path"
 import LandingPage from "./pages/landing"
 import { ProtectedLayout } from "../lib/protected-layout"
@@ -12,7 +12,6 @@ import SettingPage from "./pages/dashboard/setting/page"
 import ProfilePage from "./pages/dashboard/user/profile"
 import LoginPage from "./pages/auth/login"
 import RegisterPage from "./pages/auth/register"
-import OtpPage from "./pages/auth/otp"
 import OnboardingPage from "./pages/auth/onboarding"
 
 const createRouter = createBrowserRouter([
@@ -30,7 +29,7 @@ const createRouter = createBrowserRouter([
   },
   {
     path: paths.auth.otp.path,
-    Component: OtpPage,
+    element: <Navigate to={paths.auth.login.path} replace />,
   },
   {
     path: paths.auth.onboarding.path,

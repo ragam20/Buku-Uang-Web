@@ -5,15 +5,12 @@ import { Form, FormField, PasswordFormField } from "@/components/form"
 import * as z from "zod"
 import { Input } from "@/components/ui/input"
 import { useRef, useState } from "react"
-import { useNavigate } from "react-router"
+import { Link, useNavigate } from "react-router"
 import { Button } from "@/components/ui/button"
 import { Typography } from "@/components/ui/typography"
 import { paths } from "@/config/path"
-import { requestDemoOtp } from "@/features/auth/api/demo-otp"
-import { loginByUsername } from "@/features/auth/api/login"
-import { saveAuthSession } from "@/features/auth/session"
-import type { OtpRouteState } from "@/features/auth/types"
-import { getLoginIdentifierType } from "@/lib/utils"
+import { login } from "@/features/auth/api/login"
+import { startAuthSession } from "@/features/auth/session"
 import { ApiErrorResponse } from "@/types/api-response"
 
 const loginFormSchema = z.object({
@@ -33,25 +30,18 @@ export const LoginForm = () => {
     setIsSubmitting(true)
     setRequestError(null)
 
-    const canUseDemoOtp = import.meta.env.DEV && getLoginIdentifierType(request.identifier) === "email"
     try {
-      const session = await loginByUsername(request).catch((error: unknown) => {
-        if (canUseDemoOtp && error instanceof ApiErrorResponse && error.httpStatus === 401) return null
-        throw error
-      })
-      if (session) {
-        saveAuthSession(session)
-        const destination = session.user.onboardingCompletedAt === null ? paths.auth.onboarding : paths.app.root
-        navigate(destination.path, { replace: true })
-        return
-      }
-
-      const challenge = await requestDemoOtp(request.identifier)
-      navigate(paths.auth.otp.path, { state: { ...challenge, purpose: "login" } satisfies OtpRouteState })
+      const { accessToken } = await login(request)
+      await startAuthSession(accessToken)
+      navigate(paths.app.root.path, { replace: true })
     } catch (error) {
-      setRequestError(error instanceof ApiErrorResponse && error.httpStatus === 401
-        ? "Invalid username or password."
-        : "Login is currently unavailable. Try again later.")
+      const apiError = error instanceof ApiErrorResponse ? error : undefined
+      if (apiError?.httpStatus === 401) {
+        setRequestError("Invalid email, username, or password.")
+      } else {
+        const message = apiError?.httpStatus === 400 ? apiError.error?.message : undefined
+        setRequestError(message || "Login is currently unavailable. Try again later.")
+      }
     } finally {
       submitting.current = false
       setIsSubmitting(false)
@@ -97,8 +87,9 @@ export const LoginForm = () => {
         <img src={googleIcon} alt="" className="size-5" />
         Login with Google
       </Button>
-
-      <Typography variant="body-sm">Don't have account? <Typography as="span" variant="label-md" className="cursor-pointer border-b">Sign up</Typography></Typography>
+      <Typography variant="body-sm">
+        Don't have an account? <Link className="border-b font-medium" to={paths.auth.register.path}>Sign up</Link>
+      </Typography>
     </CardFooter>
 
   </Card>

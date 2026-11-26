@@ -7,13 +7,14 @@ import { Form, FormField } from "@/components/form"
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input";
-import { clearAuthSession, getAuthSession, saveAuthSession } from "@/features/auth/session";
+import { queryClient, userQueryKey } from "@/lib/react-query";
+import { useAuthStore } from "@/lib/stores/auth.store";
 import { completeOnboarding, onboardingRequestSchema, type OnboardingRequest } from "@/features/user/api/complete-onboarding";
 import { CurrencyPreferenceField } from "@/features/user/components/currency-preference-field";
 import { ApiErrorResponse } from "@/types/api-response";
-import type { AuthSession } from "@/types/response";
+import type { User } from "@/types/entity";
 
-export const InitialProfile = ({ session }: { session: AuthSession }) => {
+export const InitialProfile = ({ user }: { user: User }) => {
   const submitting = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [requestError, setRequestError] = useState<string | null>(null);
@@ -24,15 +25,14 @@ export const InitialProfile = ({ session }: { session: AuthSession }) => {
     setIsSubmitting(true);
     setRequestError(null);
 
+    const { sessionVersion } = useAuthStore.getState();
     try {
-      const user = await completeOnboarding(values, session.accessToken);
-      if (getAuthSession() === session) saveAuthSession({ user, accessToken: session.accessToken });
-    } catch (error) {
-      if (getAuthSession() !== session) return;
-      if (error instanceof ApiErrorResponse && error.httpStatus === 401) {
-        clearAuthSession();
-        return;
+      const updatedUser = await completeOnboarding(values);
+      if (useAuthStore.getState().sessionVersion === sessionVersion) {
+        queryClient.setQueryData(userQueryKey, updatedUser);
       }
+    } catch (error) {
+      if (useAuthStore.getState().sessionVersion !== sessionVersion) return;
       const message = error instanceof ApiErrorResponse && error.httpStatus === 400 ? error.error?.message : null;
       setRequestError(message || "Could not save your profile. Try again.");
     } finally {
@@ -57,9 +57,9 @@ export const InitialProfile = ({ session }: { session: AuthSession }) => {
             schema={onboardingRequestSchema}
             onSubmit={handleSubmit}
             defaultValues={{
-              firstName: session.user.firstName ?? "",
-              lastName: session.user.lastName ?? "",
-              currencyCode: session.user.baseCurrency?.code ?? "",
+              firstName: user.firstName,
+              lastname: user.lastName ?? "",
+              currencyCode: user.settings[0]?.baseCurrency ?? "",
             }}
           >
             {({ register, errors }) => (
@@ -67,8 +67,8 @@ export const InitialProfile = ({ session }: { session: AuthSession }) => {
                 <FormField label="First name" error={errors.firstName}>
                   <Input id="onboarding-first-name" autoComplete="given-name" {...register("firstName")} />
                 </FormField>
-                <FormField label="Last name (optional)" error={errors.lastName}>
-                  <Input id="onboarding-last-name" autoComplete="family-name" {...register("lastName")} />
+                <FormField label="Last name" error={errors.lastname}>
+                  <Input id="onboarding-last-name" autoComplete="family-name" {...register("lastname")} />
                 </FormField>
                 <CurrencyPreferenceField />
               </>

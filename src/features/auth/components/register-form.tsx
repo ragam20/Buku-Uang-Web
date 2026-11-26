@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Typography } from "@/components/ui/typography"
 import { paths } from "@/config/path"
 import { register as registerAccount, registerRequestSchema, type RegisterRequest } from "@/features/auth/api/register"
-import { saveAuthSession } from "@/features/auth/session"
+import { startAuthSession } from "@/features/auth/session"
 import { ApiErrorResponse } from "@/types/api-response"
 
 export function RegisterForm() {
@@ -27,8 +27,9 @@ export function RegisterForm() {
     setRequestError(null)
 
     try {
-      const session = await registerAccount(request)
-      saveAuthSession(session)
+      const { accessToken } = await registerAccount(request)
+      await startAuthSession(accessToken)
+
       navigate(paths.auth.onboarding.path, { replace: true })
     } catch (error) {
       const info = error instanceof ApiErrorResponse ? error.error : null
@@ -53,6 +54,9 @@ export function RegisterForm() {
         <Form id="register-form" schema={registerRequestSchema} onSubmit={onSubmit}>
           {({ register, errors }) => (
             <>
+              <FormField label="First name" error={errors.firstName}>
+                <Input id="register-first-name" autoComplete="given-name" placeholder="First name" {...register("firstName")} />
+              </FormField>
               <FormField label="Username" error={errors.username}>
                 <Input id="register-username" autoComplete="username" placeholder="Username" {...register("username")} />
               </FormField>

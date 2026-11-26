@@ -1,12 +1,22 @@
-import { authSessionSchema, type ApiResponse, type AuthSession } from "@/types/response"
+import { publicApi, waitForRefresh, withAuthCookieLock } from "@/lib/axios"
+import { ApiErrorResponse } from "@/types/api-response"
+import { accessTokenSchema, type ApiResponse } from "@/types/response"
+import { getLoginIdentifierType } from "@/lib/utils"
 
-export async function loginByUsername(request: { identifier: string; password: string }): Promise<AuthSession> {
-  const { publicApi } = await import("@/lib/axios")
-  const { data } = await publicApi.post<ApiResponse<AuthSession>>("/auth/login/username", request)
+export async function login(request: { identifier: string; password: string }) {
+  await waitForRefresh()
+  const identifierType = getLoginIdentifierType(request.identifier)
+  const { data } = await withAuthCookieLock(async () => {
+    try {
+      return await publicApi.post<ApiResponse<unknown>>(`/auth/login/${identifierType}`, request)
+    } catch (error) {
+      if (identifierType === "email" && error instanceof ApiErrorResponse && error.httpStatus === 401) {
+        return publicApi.post<ApiResponse<unknown>>("/auth/login/username", request)
+      }
+      throw error
+    }
+  })
 
-  if (!data?.success) {
-    throw new Error("Login returned an invalid response")
-  }
-
-  return authSessionSchema.parse(data.data)
+  if (!data?.success) throw new Error("Login returned an invalid response")
+  return accessTokenSchema.parse(data.data)
 }

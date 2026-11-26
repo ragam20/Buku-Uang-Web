@@ -1,16 +1,11 @@
+import type { z } from "zod";
+import type { getMeSchema } from "./response";
+
 type BaseEntity = {
   id: number | string;
 }
 
-export type User = BaseEntity & {
-  username: string | null;
-  firstName: string;
-  imgUrl: string | null;
-  lastName?: string | null;
-  email?: string | null;
-  isEmailVerified: boolean;
-  onBoarding: boolean;
-}
+export type User = z.infer<typeof getMeSchema>;
 
 export type Category = BaseEntity & {
   parentId: string | null;

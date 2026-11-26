@@ -18,38 +18,6 @@ const usDollar: Currency = {
 
 export const currencies: Currency[] = [rupiah, usDollar];
 
-export type DummyProfile = {
-  firstName: string;
-  lastName?: string | null;
-  username?: string | null;
-  email?: string | null;
-  imgUrl?: string | null;
-  isEmailVerified?: boolean;
-  currency: Currency;
-};
-
-let dummyProfile: DummyProfile | null = null;
-const profileListeners = new Set<() => void>();
-
-export function loadDummyProfile(): DummyProfile | null {
-  return dummyProfile;
-}
-
-export function saveDummyProfile(profile: DummyProfile): void {
-  dummyProfile = profile;
-  profileListeners.forEach((listener) => listener());
-}
-
-export function clearDummyProfile(): void {
-  dummyProfile = null;
-  profileListeners.forEach((listener) => listener());
-}
-
-export function subscribeToDummyProfile(listener: () => void): () => void {
-  profileListeners.add(listener);
-  return () => profileListeners.delete(listener);
-}
-
 export const initialAccounts: Account[] = [
   { id: 1, name: "BCA", balance: 4000000, currency: rupiah },
   { id: 2, name: "BRI", balance: 4200000, currency: rupiah },
@@ -503,21 +471,3 @@ export const budgetExamples: BudgetExample[] = [
     endDate: "2026-11-30",
   },
 ];
-
-// Replace this session adapter with the API request when photo uploads are available.
-export async function saveSessionProfilePhoto(file: File | null): Promise<void> {
-  const imgUrl = file === null ? null : await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") resolve(reader.result);
-      else reject(new Error("The photo could not be read."));
-    };
-    reader.onerror = () => reject(new Error("The photo could not be read."));
-    reader.onabort = () => reject(new Error("Reading the photo was interrupted."));
-    reader.readAsDataURL(file);
-  });
-
-  const profile = loadDummyProfile();
-  if (!profile) throw new Error("There is no active profile.");
-  saveDummyProfile({ ...profile, imgUrl });
-}
