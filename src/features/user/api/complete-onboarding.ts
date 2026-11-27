@@ -1,12 +1,12 @@
 import * as z from "zod"
-import { env } from "@/config/env"
 import { privateApi } from "@/lib/axios"
 import { getMeSchema, type ApiResponse } from "@/types/response"
 
 export const onboardingRequestSchema = z.object({
   firstName: z.string().trim().min(1, "Enter your first name").max(40, "First name must be at most 40 characters"),
-  lastname: z.string().trim().max(40, "Last name must be at most 40 characters"),
-  currencyCode: z.string().refine((code) => code === "IDR" || code === "USD", "Please choose a currency"),
+  lastname: z.string().trim().max(40, "Last name must be at most 40 characters")
+    .transform((name) => name || undefined),
+  currencyCode: z.string().refine((code) => code === "IDR" || code === "USD", "Please choose a currency").optional(),
 })
 
 const onboardingResponseSchema = z.object({
@@ -17,8 +17,7 @@ const onboardingResponseSchema = z.object({
 export type OnboardingRequest = z.output<typeof onboardingRequestSchema>
 
 export async function completeOnboarding(request: OnboardingRequest) {
-  const apiOrigin = new URL(env.BASE_API_URL, window.location.href).origin
-  const { data } = await privateApi.post<ApiResponse<unknown>>("/users/onboarding", request, { baseURL: apiOrigin })
+  const { data } = await privateApi.post<ApiResponse<unknown>>("/users/onboarding", request)
 
   if (!data?.success) throw new Error("Onboarding returned an invalid response")
 
