@@ -14,7 +14,10 @@ import { CurrencyPreferenceField } from "@/features/user/components/currency-pre
 import { ApiErrorResponse } from "@/types/api-response";
 import type { User } from "@/types/entity";
 
+const newCurrencySchema = onboardingRequestSchema.required({ currencyCode: true });
+
 export const InitialProfile = ({ user }: { user: User }) => {
+  const savedCurrency = user.settings[0]?.baseCurrency;
   const submitting = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [requestError, setRequestError] = useState<string | null>(null);
@@ -54,12 +57,12 @@ export const InitialProfile = ({ user }: { user: User }) => {
         <CardContent>
           <Form
             id="initial-profile-form"
-            schema={onboardingRequestSchema}
+            schema={savedCurrency ? onboardingRequestSchema : newCurrencySchema}
             onSubmit={handleSubmit}
             defaultValues={{
               firstName: user.firstName,
               lastname: user.lastName ?? "",
-              currencyCode: user.settings[0]?.baseCurrency ?? "",
+              currencyCode: savedCurrency ? undefined : "",
             }}
           >
             {({ register, errors }) => (
@@ -70,7 +73,12 @@ export const InitialProfile = ({ user }: { user: User }) => {
                 <FormField label="Last name (optional)" error={errors.lastname}>
                   <Input id="onboarding-last-name" autoComplete="family-name" {...register("lastname")} />
                 </FormField>
-                <CurrencyPreferenceField />
+                {savedCurrency ? (
+                  <div className="my-4">
+                    <Typography as="p" variant="label-lg">Preferred Currency</Typography>
+                    <Typography as="p" variant="body-md">{savedCurrency}</Typography>
+                  </div>
+                ) : <CurrencyPreferenceField />}
               </>
             )}
           </Form>
