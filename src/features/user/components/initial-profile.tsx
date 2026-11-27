@@ -67,7 +67,7 @@ export const InitialProfile = ({ user }: { user: User }) => {
                 <FormField label="First name" error={errors.firstName}>
                   <Input id="onboarding-first-name" autoComplete="given-name" {...register("firstName")} />
                 </FormField>
-                <FormField label="Last name" error={errors.lastname}>
+                <FormField label="Last name (optional)" error={errors.lastname}>
                   <Input id="onboarding-last-name" autoComplete="family-name" {...register("lastname")} />
                 </FormField>
                 <CurrencyPreferenceField />

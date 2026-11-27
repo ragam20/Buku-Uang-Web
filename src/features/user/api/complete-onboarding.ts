@@ -5,7 +5,7 @@ import { getMeSchema, type ApiResponse } from "@/types/response"
 
 export const onboardingRequestSchema = z.object({
   firstName: z.string().trim().min(1, "Enter your first name").max(40, "First name must be at most 40 characters"),
-  lastname: z.string().trim().min(1, "Enter your last name").max(40, "Last name must be at most 40 characters"),
+  lastname: z.string().trim().max(40, "Last name must be at most 40 characters"),
   currencyCode: z.string().refine((code) => code === "IDR" || code === "USD", "Please choose a currency"),
 })
 
