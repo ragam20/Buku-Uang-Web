@@ -114,6 +114,7 @@ export function PasswordFormField({
           type="button"
           variant="ghost"
           size="sm"
+          className="hover:bg-transparent hover:translate-x-0 hover:translate-y-0"
           aria-label={showPassword ? "Hide password" : "Show password"}
           aria-pressed={showPassword}
           onClick={() => setShowPassword(!showPassword)}
