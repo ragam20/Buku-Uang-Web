@@ -86,7 +86,7 @@ For example:
 
 ```md
 `features/components`: feature components such as show list, add a new item, show table, and etc.
-`features/api`: call the api data from backend. 
+`features/api`: call the api data from backend. Create separate file for each api request.
 ```
 
 You can also create request format in this directory.
