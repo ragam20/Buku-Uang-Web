@@ -1,19 +1,14 @@
 import type { Account, Category, Currency, NewTransaction, Transaction } from "@/types/entity";
+import { supportedCurrencies } from "@/config/currencies";
 
 const rupiah: Currency = {
   id: "1",
-  name: "Indonesian Rupiah",
-  symbol: "Rp",
-  decimalPlaces: 0,
-  code: "IDR",
+  ...supportedCurrencies[0],
 };
 
 const usDollar: Currency = {
   id: "2",
-  name: "US Dollar",
-  symbol: "$",
-  decimalPlaces: 2,
-  code: "USD",
+  ...supportedCurrencies[1],
 };
 
 export const currencies: Currency[] = [rupiah, usDollar];
@@ -68,15 +63,6 @@ export function loadDummyAccounts(): Account[] {
   } catch {
     return initialAccounts;
   }
-}
-
-export function createDummyAccount(account: Omit<Account, "id">): Account {
-  return { ...account, id: window.crypto.randomUUID() };
-}
-
-export function saveDummyAccounts(accounts: Account[]): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(accountsStorageKey, JSON.stringify(accounts));
 }
 
 const transactionsStorageKey = "buku-uang:transactions";
