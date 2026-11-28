@@ -4,25 +4,23 @@ import { PaginationControls } from "@/components/pagination-controls"
 import { SpacerY } from "@/components/space"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import type { Account } from "@/types/entity"
+import type { AccountRecord } from "../api/account-schemas"
 import { EditAccount } from "./edit-account"
+import { RemoveAccount } from "./remove-account"
 import { EllipsisVertical } from "lucide-react"
 import { useState } from "react"
 
-const pageSize = 5;
-
 type ListAccountProps = {
-  accounts: Account[];
+  accounts: AccountRecord[];
+  currentPage: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
+  onChanged: () => void;
 };
 
-export const ListAccount = ({ accounts }: ListAccountProps) => {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [editingAccount, setEditingAccount] = useState<Account | null>(null);
-  const totalPages = Math.ceil(accounts.length / pageSize);
-  const paginatedAccounts = accounts.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize,
-  );
+export const ListAccount = ({ accounts, currentPage, totalPages, onPageChange, onChanged }: ListAccountProps) => {
+  const [editingAccount, setEditingAccount] = useState<AccountRecord | null>(null);
+  const [removingAccount, setRemovingAccount] = useState<AccountRecord | null>(null);
   return <div>
     <div className="py-2 px-4 border-2 bg-white">
       <div>
@@ -32,10 +30,10 @@ export const ListAccount = ({ accounts }: ListAccountProps) => {
 
         {accounts.length > 0 ?
           <>
-            {paginatedAccounts.map((account) => (
+            {accounts.map((account) => (
               <div key={account.id}>
                 <Line />
-                <Item account={account} onEdit={setEditingAccount} />
+                <Item account={account} onEdit={setEditingAccount} onRemove={setRemovingAccount} />
               </div>
             ))
             }
@@ -50,7 +48,7 @@ export const ListAccount = ({ accounts }: ListAccountProps) => {
     <PaginationControls
       currentPage={currentPage}
       totalPages={totalPages}
-      onPageChange={setCurrentPage}
+      onPageChange={onPageChange}
     />
 
     {editingAccount && (
@@ -58,21 +56,29 @@ export const ListAccount = ({ accounts }: ListAccountProps) => {
         key={editingAccount.id}
         account={editingAccount}
         onClose={() => setEditingAccount(null)}
+        onSaved={onChanged}
+      />
+    )}
+    {removingAccount && (
+      <RemoveAccount
+        account={removingAccount}
+        onClose={() => setRemovingAccount(null)}
+        onRemoved={onChanged}
       />
     )}
   </div>
 }
 
 interface ItemProps {
-  account: Account;
-  onDelete?: (account: Account) => void;
-  onEdit?: (account: Account) => void;
+  account: AccountRecord;
+  onRemove: (account: AccountRecord) => void;
+  onEdit: (account: AccountRecord) => void;
 }
-const Item = ({ account, onDelete, onEdit }: ItemProps) => {
+const Item = ({ account, onRemove, onEdit }: ItemProps) => {
   const formattedBalance = new Intl.NumberFormat("id-ID", {
     minimumFractionDigits: account.currency.decimalPlaces,
-    maximumFractionDigits: account.currency.decimalPlaces,
-  }).format(account.balance);
+    maximumFractionDigits: Math.max(account.currency.decimalPlaces, 4),
+  }).format(account.balance as Intl.StringNumericLiteral);
 
   return <div className="my-2 flex items-center justify-between">
     <div>
@@ -89,10 +95,10 @@ const Item = ({ account, onDelete, onEdit }: ItemProps) => {
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" side="bottom" sideOffset={4}>
-        <DropdownMenuItem onClick={() => onEdit?.(account)}>
+        <DropdownMenuItem onClick={() => onEdit(account)}>
           Edit
         </DropdownMenuItem>
-        <DropdownMenuItem variant="destructive" onClick={() => onDelete?.(account)}>
+        <DropdownMenuItem variant="destructive" onClick={() => onRemove(account)}>
           Remove
         </DropdownMenuItem>
       </DropdownMenuContent>
