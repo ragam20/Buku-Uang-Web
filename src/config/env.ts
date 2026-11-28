@@ -2,6 +2,7 @@ import * as z from "zod";
 
 const EnvSchema = z.object({
   BASE_API_URL: z.string(),
+  GOOGLE_CLIENT_ID: z.string(),
 });
 
 const createEnv = () => {
