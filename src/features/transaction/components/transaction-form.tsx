@@ -1,8 +1,8 @@
 import { useId, useState, type ComponentProps, type FormEvent } from "react";
+import { CurrencyInput } from "@/components/currency-input";
 import { SearchableCategorySelect } from "@/components/Searchable-category-select";
 import { Button } from "@/components/ui/button";
 import { DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Typography } from "@/components/ui/typography";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -62,17 +62,21 @@ function TransactionForm({ accounts, activeDate, transaction, onSave, onCancel, 
       .find((item) => String(item.id) === transaction.categoryId)?.name;
     return { value: transaction.categoryId, label: name ?? "" };
   });
-  const [amount, setAmount] = useState(transaction ? String(transaction.amount) : "");
+  const [amount, setAmount] = useState(() => transaction
+    ? transaction.amount.toLocaleString("en-US", { useGrouping: false, maximumSignificantDigits: 21 })
+    : "");
   const [date, setDate] = useState(transaction?.date ?? activeDate);
   const [description, setDescription] = useState(transaction?.description ?? "");
   const [saveError, setSaveError] = useState(false);
 
-  const hasAccount = (id: string | null) => accounts.some((account) => String(account.id) === id);
+  const findAccount = (id: string | null) => accounts.find((account) => String(account.id) === id);
+  const selectedAccount = findAccount(transactionType === "transfer" ? sourceAccountId : accountId);
+  const currencyCode = selectedAccount?.currency.code;
   const validTransfer = sourceAccountId && destinationAccountId && sourceAccountId !== destinationAccountId
-    && hasAccount(sourceAccountId) && hasAccount(destinationAccountId);
+    && selectedAccount && findAccount(destinationAccountId);
   const selection = transactionType === "transfer"
     ? validTransfer && { type: transactionType, sourceAccountId, destinationAccountId }
-    : accountId && category?.value && hasAccount(accountId) && {
+    : accountId && category?.value && selectedAccount && {
       type: transactionType,
       accountId,
       categoryId: category.value,
@@ -83,14 +87,14 @@ function TransactionForm({ accounts, activeDate, transaction, onSave, onCancel, 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const numericAmount = Number(amount);
-    if (!selection || !Number.isInteger(numericAmount) || numericAmount <= 0 || !date || date > today) return;
+    if (!selection || currencyCode !== "IDR" || !Number.isInteger(numericAmount) || numericAmount <= 0 || !date || date > today) return;
 
     const trimmedDescription = description.trim();
     try {
       onSave({
         ...selection,
         amount: numericAmount,
-        currencyCode: "IDR",
+        currencyCode,
         date,
         ...(trimmedDescription ? { description: trimmedDescription } : {}),
       });
@@ -133,9 +137,18 @@ function TransactionForm({ accounts, activeDate, transaction, onSave, onCancel, 
           />
         </div>
       </>}
-      <Typography as="label" variant="label-md" htmlFor={formId + "-amount"} className="flex flex-col gap-2">Amount (IDR)
-        <Input id={formId + "-amount"} type="number" min="1" step="1" required value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" />
-      </Typography>
+      <div className="flex flex-col gap-2">
+        <Typography as="label" variant="label-md" htmlFor={formId + "-amount"}>Amount</Typography>
+        <CurrencyInput
+          id={formId + "-amount"}
+          currencyCode={currencyCode}
+          value={amount}
+          onValueChange={setAmount}
+          placeholder="0"
+          pattern="[0-9.]*[1-9][0-9.]*"
+          required
+        />
+      </div>
       <Typography as="label" variant="label-md" htmlFor={formId + "-date"} className="flex flex-col gap-2">Date
         <DateInput id={formId + "-date"} label="Choose transaction date" value={date} onChange={setDate} />
       </Typography>
