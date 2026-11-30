@@ -42,7 +42,7 @@ export const ShowUser = () => {
             onClick={() => setIsEditing(true)}
           >
             <Pencil className="size-4" aria-hidden="true" />
-            Edit name
+            Edit profile
           </Button>
         )}
       </div>
@@ -62,10 +62,12 @@ export const ShowUser = () => {
           </dl>
         )}
         <dl className="mt-6 space-y-6 border-t pt-6 sm:mt-8 sm:space-y-8 sm:pt-8">
-          <div>
-            <Typography as="dt" variant="label-lg">Username</Typography>
-            <Typography as="dd" variant="body-lg" className="mt-1 [overflow-wrap:anywhere]">{profile.username || "Not provided"}</Typography>
-          </div>
+          {!isEditing && (
+            <div>
+              <Typography as="dt" variant="label-lg">Username</Typography>
+              <Typography as="dd" variant="body-lg" className="mt-1 [overflow-wrap:anywhere]">{profile.username || "Not provided"}</Typography>
+            </div>
+          )}
           <div>
             <Typography as="dt" variant="label-lg">Email</Typography>
             <Typography as="dd" variant="body-lg" className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
