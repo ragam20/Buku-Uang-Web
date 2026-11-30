@@ -4,12 +4,12 @@ import { supportedCurrencies } from "@/config/currencies";
 
 type CurrencyInputProps = Omit<ComponentProps<"input">,
   "type" | "inputMode" | "value" | "defaultValue" | "onChange" | "onPaste"> & {
-  currencyCode?: string;
-  currency?: { code: string; name: string; symbol: string; decimalPlaces: number };
-  allowNegative?: boolean;
-  value: string;
-  onValueChange: (value: string) => void;
-};
+    currencyCode?: string;
+    currency?: { code: string; name: string; symbol: string; decimalPlaces: number };
+    allowNegative?: boolean;
+    value: string;
+    onValueChange: (value: string) => void;
+  };
 
 function formatAmount(value: string, separator: string, decimalSeparator: string) {
   const [whole, fraction] = value.split(".");
@@ -63,7 +63,7 @@ export function CurrencyInput({
     let nextValue = input.value.replaceAll(separator, "").replace(decimalSeparator, ".");
 
     if (nativeEvent.inputType === "insertText" && nativeEvent.data?.includes(separator)
-      && (nativeEvent.data === separator || input.value !== formatAmount(nextValue, separator))) {
+      && (nativeEvent.data === separator || input.value !== formatAmount(nextValue, separator, decimalSeparator))) {
       applyEdit(input, value, offset);
       return;
     }
