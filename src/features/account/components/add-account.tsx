@@ -1,6 +1,7 @@
 import { Typography } from "@/components/ui/typography";
 import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { CurrencyInput } from "@/components/currency-input";
 import { SpacerY } from "@/components/space"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
@@ -35,6 +36,12 @@ export const AddAccount = ({ onCreated }: { onCreated: () => void }) => {
     if (mutation.isPending) return;
     setOpen(nextOpen);
     if (!nextOpen) resetForm();
+  };
+
+  const handleCurrencyChange = (nextCode: string | null) => {
+    if (nextCode === currencyCode) return;
+    setCurrencyCode(nextCode);
+    setBalance("");
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -80,25 +87,11 @@ export const AddAccount = ({ onCreated }: { onCreated: () => void }) => {
             <SpacerY />
 
             <div className="flex flex-col gap-2">
-              <Typography as="label" variant="label-md" htmlFor="account-balance">Opening balance</Typography>
-              <Input
-                id="account-balance"
-                inputMode="decimal"
-                value={balance}
-                onChange={(event) => setBalance(event.target.value)}
-                disabled={mutation.isPending}
-                required
-              />
-            </div>
-
-            <SpacerY />
-
-            <div className="flex flex-col gap-2">
               <Typography as="label" variant="label-md" htmlFor="account-currency">Currency</Typography>
               <Select
                 items={currencyOptions}
                 value={currencyCode}
-                onValueChange={setCurrencyCode}
+                onValueChange={handleCurrencyChange}
                 disabled={mutation.isPending}
               >
                 <SelectTrigger id="account-currency" className="w-full">
@@ -114,6 +107,20 @@ export const AddAccount = ({ onCreated }: { onCreated: () => void }) => {
                   </SelectGroup>
                 </SelectContent>
               </Select>
+            </div>
+
+            <SpacerY />
+
+            <div className="flex flex-col gap-2">
+              <Typography as="label" variant="label-md" htmlFor="account-balance">Opening balance</Typography>
+              <CurrencyInput
+                id="account-balance"
+                currencyCode={currencyCode ?? undefined}
+                value={balance}
+                onValueChange={setBalance}
+                disabled={mutation.isPending}
+                required
+              />
             </div>
           </div>
 
