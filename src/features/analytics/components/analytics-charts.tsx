@@ -32,7 +32,7 @@ export function AnalyticsCharts({ report, range }: { report: AnalyticsReport; ra
           <div>
             <Typography id="income-expense-title" as="h2" variant="heading-sm">Income vs Expense</Typography>
             <Typography variant="body-sm" className="text-muted-foreground">
-              {report.interval} · {periodLabel}
+              {report.interval} · {periodLabel} · IDR
             </Typography>
           </div>
           <dl className="flex min-w-0 flex-wrap gap-x-6 gap-y-2 text-sm">
@@ -63,7 +63,7 @@ export function AnalyticsCharts({ report, range }: { report: AnalyticsReport; ra
       </section>
 
       <section className={panel} aria-labelledby="spending-title">
-        <Typography id="spending-title" as="h2" variant="heading-sm">Spending Breakdown</Typography>
+        <Typography id="spending-title" as="h2" variant="heading-sm">Spending Breakdown (IDR)</Typography>
         {spending.length ? <>
           <div className="h-48">
             <ResponsiveContainer width="100%" height="100%">

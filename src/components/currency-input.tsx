@@ -62,7 +62,8 @@ export function CurrencyInput({
     let offset = input.value.slice(0, caret).replaceAll(separator, "").length;
     let nextValue = input.value.replaceAll(separator, "").replace(decimalSeparator, ".");
 
-    if (nativeEvent.inputType === "insertText" && nativeEvent.data === separator) {
+    if (nativeEvent.inputType === "insertText" && nativeEvent.data?.includes(separator)
+      && (nativeEvent.data === separator || input.value !== formatAmount(nextValue, separator))) {
       applyEdit(input, value, offset);
       return;
     }

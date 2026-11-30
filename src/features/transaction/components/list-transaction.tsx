@@ -9,6 +9,7 @@ import { Typography } from "@/components/ui/typography";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { Category, Transaction } from "@/types/entity";
 import { categories } from "@/lib/dummy";
+import { formatTransactionAmount } from "../format-transaction-amount";
 import { DeleteTransactionDialog } from "./delete-transaction-dialog";
 import { EditTransaction } from "./edit-transaction";
 import type { TransactionAccountOptions } from "./transaction-form";
@@ -30,14 +31,6 @@ function getCategoriesForType(items: Category[], type: "income" | "expense"): Ca
     ...(item.type === type ? [item] : []),
     ...(item.children ? getCategoriesForType(item.children, type) : []),
   ]);
-}
-
-function formatRupiah(amount: number): string {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(amount);
 }
 
 export function ListTransaction({ transactions, accountOptions, date, onTransactionsChange }: ListTransactionProps) {
@@ -67,7 +60,7 @@ export function ListTransaction({ transactions, accountOptions, date, onTransact
   const deleteDialog = deleting && (
     <DeleteTransactionDialog
       title={deleting.title}
-      amount={formatRupiah(deleting.transaction.amount)}
+      amount={formatTransactionAmount(deleting.transaction.amount, deleting.transaction.currencyCode)}
       transactionId={deleting.transaction.id}
       transactions={transactions}
       finalFocus={() => deleteTrigger.current?.isConnected ? deleteTrigger.current : listHeading.current}
@@ -111,7 +104,7 @@ export function ListTransaction({ transactions, accountOptions, date, onTransact
                 <Typography as="span" variant="body-sm" className="block text-muted-foreground">{isTransfer ? `${sourceAccount?.name ?? "Account"} → ${destinationAccount?.name ?? "Account"}` : `${categoryName ?? "Category"} · ${account?.name ?? "Account"}`}</Typography>
               </span>
               <Typography as="span" variant="label-lg" className={`shrink-0 tabular-nums ${transaction.type === "income" ? "text-success" : transaction.type === "expense" ? "text-destructive" : "text-ink"}`}>
-                {transaction.type === "income" ? "+" : transaction.type === "expense" ? "−" : "↔"}{formatRupiah(transaction.amount)}
+                {transaction.type === "income" ? "+" : transaction.type === "expense" ? "−" : "↔"}{formatTransactionAmount(transaction.amount, transaction.currencyCode)}
               </Typography>
             </button>
             {!isMobile && <TransactionActions title={title} onAction={(action, trigger) => {

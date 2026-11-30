@@ -1,5 +1,5 @@
 import type { Account, Category, Currency, NewTransaction, Transaction } from "@/types/entity";
-import { supportedCurrencies } from "@/config/currencies";
+import { isSupportedCurrencyCode, supportedCurrencies } from "@/config/currencies";
 
 const rupiah: Currency = {
   id: "1",
@@ -104,7 +104,7 @@ export function loadDummyTransactions(): Transaction[] {
       const hasBaseFields =
         (typeof candidate.id === "string" || typeof candidate.id === "number") &&
         typeof candidate.amount === "number" && Number.isFinite(candidate.amount) &&
-        candidate.currencyCode === "IDR" && typeof candidate.date === "string";
+        isSupportedCurrencyCode(candidate.currencyCode) && typeof candidate.date === "string";
       if (!hasBaseFields) return false;
 
       if (candidate.type === "transfer") {
