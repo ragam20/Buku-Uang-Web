@@ -44,74 +44,64 @@ src
     ├── auth/
     │   ├── api/
     │   └── components/
-    ├── budget/
-    │   ├── api/
-    │   └── components/
-    ├── category/
-    │   ├── api/
-    │   └── components/
-    ├── transaction/
-    │   ├── api/
-    │   └── components/
-    └── user/
+    └── <feature>/
         ├── api/
         ├── components/
+    ...
 ├── hooks
 ├── lib
 └── types
 ```
 
-`app`
+#### `app/`
 
 This directory contains pages such as dashboard pages, not-found pages, error pages, and etc.
 
-`assets`
+#### `assets/`
 This directory used for storing .svg, .png, or related icon or image.
 
-`components`
-
-- ShadcnUI components
+#### `components/`
 - You can create custom components, layout, animation component in this directory.
 - Don't create page in this directory.
 
-`config`
+#### `components/ui`
+This directory for ShadcnUI components.
+
+#### `config/`
 
 Only contains app configuration such as env, paths, etc.
 
-`features`
+#### `features/`
 
 These are features directory. Where feature api and it is component live together. API may call inside components.  
 
 For example:
 
-```md
-`features/components`: feature components such as show list, add a new item, show table, and etc.
-`features/api`: call the api data from backend. Create separate file for each api request.
-```
+#### `features/<feature>/components`
+feature components such as show list, add a new item, show table, and etc
 
-You can also create request format in this directory.
+#### `features/<feature>/api`
+call the APIs data from Backend. Create separate file for each API request.
 
+#### `hooks/`
 
-`hooks`
+Your custom hooks.
 
-Your custom hooks 
-
-`types`
+#### `types/`
 
 - Base API response
-- Contains Responses format type from Backend.
-- Other custom types where you can call everywhere.
+- Create response here.
 
 ## Design System
 
-- Follow `DESIGN.md` for all frontend UI implementations.
+- Follow `DESIGN.md` for all Frontend UI implementations.
 - Reuse existing design tokens, typography, and spacing.
 - Follow existing shared component patterns.
 - Do not introduce inconsistent visual styles.
 
-
 ## Safety
 
+- Do not run test until I need that.
 - Do not create test until I need that
 - Never expose secrets or credentials.
 - Do not modify environment files unnecessarily.
