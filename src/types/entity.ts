@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import type { CurrencyCode } from "@/config/currencies";
 import type { getMeSchema } from "./response";
 
 type BaseEntity = {
@@ -29,7 +30,7 @@ export type Currency = BaseEntity & {
 
 type TransactionBase = BaseEntity & {
   amount: number;
-  currencyCode: "IDR";
+  currencyCode: CurrencyCode;
   date: string;
   description?: string;
 }

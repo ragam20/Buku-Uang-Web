@@ -18,7 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { categories } from "@/lib/dummy";
 import type { Account, Category, NewTransaction, Transaction } from "@/types/entity";
 import { DateInput } from "@/components/date-input";
-import { supportedCurrencies } from "@/config/currencies";
+import { supportedCurrencies, type CurrencyCode } from "@/config/currencies";
 
 type TransactionAccount = Pick<Account, "id" | "name"> & {
   currency: Pick<Account["currency"], "code" | "name">;
@@ -92,6 +92,7 @@ function TransactionForm({ accountOptions, activeDate, transaction, onSave, onCa
   const [amount, setAmount] = useState(() => transaction
     ? transaction.amount.toLocaleString("en-US", { useGrouping: false, maximumSignificantDigits: 21 })
     : "");
+  const [amountCurrencyCode, setAmountCurrencyCode] = useState<CurrencyCode | undefined>(transaction?.currencyCode);
   const [date, setDate] = useState(transaction?.date ?? activeDate);
   const [description, setDescription] = useState(transaction?.description ?? "");
   const [saveError, setSaveError] = useState(false);
@@ -101,24 +102,31 @@ function TransactionForm({ accountOptions, activeDate, transaction, onSave, onCa
     if (sourceAccountId === null) setSourceAccountId(firstAccountId);
   }
 
+  const savedCurrency = supportedCurrencies.find(({ code }) => code === transaction?.currencyCode);
   const findAccount = (id: string | null, savedId: string | null) => {
     if (id === null) return null;
     const account = accounts.find((item) => String(item.id) === id);
     if (account) return account;
-    if (id !== savedId) return null;
+    if (id !== savedId || !savedCurrency) return null;
     const legacyAccount = legacyAccounts.find((item) => String(item.id) === id);
     return {
       id,
       name: legacyAccount?.name ?? "Saved account",
-      currency: supportedCurrencies[0],
+      currency: savedCurrency,
     };
   };
   const selectedAccount = findAccount(accountId, savedAccountId);
   const sourceAccount = findAccount(sourceAccountId, savedSourceAccountId);
   const destinationAccount = findAccount(destinationAccountId, savedDestinationAccountId);
-  const currencyCode = (transactionType === "transfer" ? sourceAccount : selectedAccount)?.currency.code;
+  const currency = supportedCurrencies.find(({ code }) => code === (transactionType === "transfer"
+    ? sourceAccount : selectedAccount)?.currency.code);
+  if (currency && currency.code !== amountCurrencyCode) {
+    setAmountCurrencyCode(currency.code);
+    if (amountCurrencyCode) setAmount("");
+  }
+
   const validTransfer = sourceAccountId && destinationAccountId && sourceAccountId !== destinationAccountId
-    && sourceAccount && destinationAccount;
+    && sourceAccount && destinationAccount?.currency.code === sourceAccount.currency.code;
   const selection = transactionType === "transfer"
     ? validTransfer && { type: transactionType, sourceAccountId, destinationAccountId }
     : accountId && category?.value && selectedAccount && {
@@ -131,15 +139,18 @@ function TransactionForm({ accountOptions, activeDate, transaction, onSave, onCa
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!selection || !currency || !date || date > today) return;
+    const [, fraction] = amount.split(".");
     const numericAmount = Number(amount);
-    if (!selection || currencyCode !== "IDR" || !Number.isInteger(numericAmount) || numericAmount <= 0 || !date || date > today) return;
+    if ((fraction?.length ?? 0) > currency.decimalPlaces || numericAmount <= 0
+      || !Number.isSafeInteger(Math.round(numericAmount * 10 ** currency.decimalPlaces))) return;
 
     const trimmedDescription = description.trim();
     try {
       onSave({
         ...selection,
         amount: numericAmount,
-        currencyCode,
+        currencyCode: currency.code,
         date,
         ...(trimmedDescription ? { description: trimmedDescription } : {}),
       });
@@ -166,9 +177,10 @@ function TransactionForm({ accountOptions, activeDate, transaction, onSave, onCa
       {transactionType === "transfer" ? <>
         <AccountSelect key="source" label="Source account" placeholder="Choose source account" accountOptions={accountOptions} value={sourceAccount} onChange={(value) => {
           setSourceAccountId(value);
-          if (value === destinationAccountId) setDestinationAccountId(null);
+          const nextCurrency = findAccount(value, savedSourceAccountId)?.currency.code;
+          if (value === destinationAccountId || destinationAccount?.currency.code !== nextCurrency) setDestinationAccountId(null);
         }} />
-        <AccountSelect label="Destination account" placeholder="Choose destination account" accountOptions={accountOptions} excludedId={sourceAccountId} value={destinationAccount} onChange={setDestinationAccountId} />
+        <AccountSelect label="Destination account" placeholder="Choose destination account" accountOptions={accountOptions} excludedId={sourceAccountId} currencyCode={sourceAccount?.currency.code ?? null} value={destinationAccount} onChange={setDestinationAccountId} />
       </> : <>
         <AccountSelect key="account" label="Account" placeholder="Choose an account" accountOptions={accountOptions} value={selectedAccount} onChange={setAccountId} />
         <div className="flex flex-col gap-2">
@@ -186,11 +198,11 @@ function TransactionForm({ accountOptions, activeDate, transaction, onSave, onCa
         <Typography as="label" variant="label-md" htmlFor={formId + "-amount"}>Amount</Typography>
         <CurrencyInput
           id={formId + "-amount"}
-          currencyCode={currencyCode}
+          currencyCode={currency?.code}
           value={amount}
           onValueChange={setAmount}
           placeholder="0"
-          pattern="[0-9.]*[1-9][0-9.]*"
+          pattern="[0-9.,]*[1-9][0-9.,]*"
           required
         />
       </div>
@@ -221,6 +233,7 @@ function AccountSelect({
   placeholder,
   accountOptions: { accounts, loading, loadError, retry },
   excludedId,
+  currencyCode,
   value,
   onChange,
 }: {
@@ -228,6 +241,7 @@ function AccountSelect({
   placeholder: string;
   accountOptions: TransactionAccountOptions;
   excludedId?: string | null;
+  currencyCode?: string | null;
   value: TransactionAccount | null;
   onChange: (value: string) => void;
 }) {
@@ -236,6 +250,7 @@ function AccountSelect({
   const [inputValue, setInputValue] = useState("");
   const search = inputValue.trim().toLowerCase();
   const items = accounts.filter((account) => String(account.id) !== excludedId
+    && (currencyCode === undefined || account.currency.code === currencyCode)
     && accountLabel(account).toLowerCase().includes(search));
 
   return <div className="flex flex-col gap-2">

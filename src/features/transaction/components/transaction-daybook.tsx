@@ -8,6 +8,7 @@ import { AddTransaction } from "./add-transaction";
 import { DailySummary } from "./daily-summary";
 import { ListTransaction } from "./list-transaction";
 import { DateInput } from "@/components/date-input";
+import { isSupportedCurrencyCode } from "@/config/currencies";
 import { accountErrorMessage } from "@/features/account/api/account-error";
 import type { AccountRecord } from "@/features/account/api/account-schemas";
 import { accountQueryKey, listAccounts } from "@/features/account/api/list-accounts";
@@ -44,7 +45,7 @@ export function TransactionDaybook() {
         signal.throwIfAborted();
         const result = await listAccounts(page, signal);
         for (const account of result.accounts) {
-          if (account.currency.code === "IDR") accounts.set(account.id, account);
+          if (isSupportedCurrencyCode(account.currency.code)) accounts.set(account.id, account);
         }
         totalPages = result.pagination.totalPages;
         page++;
