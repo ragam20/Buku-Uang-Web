@@ -35,7 +35,7 @@ type TransactionBase = BaseEntity & {
 }
 
 export type Transaction = TransactionBase & (
-  | { type: "income" | "expense"; accountId: string; categoryId: string }
+  | { type: "income" | "expense"; accountId: string; categoryId: string; categoryName?: string }
   | { type: "transfer"; sourceAccountId: string; destinationAccountId: string }
 )
 
