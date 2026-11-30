@@ -7,16 +7,17 @@ import { Dialog } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Typography } from "@/components/ui/typography";
 import { useIsMobile } from "@/hooks/use-mobile";
-import type { Account, Category, Transaction } from "@/types/entity";
+import type { Category, Transaction } from "@/types/entity";
 import { categories } from "@/lib/dummy";
 import { DeleteTransactionDialog } from "./delete-transaction-dialog";
 import { EditTransaction } from "./edit-transaction";
+import type { TransactionAccountOptions } from "./transaction-form";
 
 const pageSize = 5;
 
 type ListTransactionProps = {
   transactions: Transaction[];
-  accounts: Account[];
+  accountOptions: TransactionAccountOptions;
   date: string;
   onTransactionsChange: (transactions: Transaction[], date?: string) => void;
 };
@@ -39,7 +40,7 @@ function formatRupiah(amount: number): string {
   }).format(amount);
 }
 
-export function ListTransaction({ transactions, accounts, date, onTransactionsChange }: ListTransactionProps) {
+export function ListTransaction({ transactions, accountOptions, date, onTransactionsChange }: ListTransactionProps) {
   const isMobile = useIsMobile();
   const [currentPage, setCurrentPage] = useState(1);
   const [editing, setEditing] = useState<TransactionSelection | null>(null);
@@ -50,6 +51,8 @@ export function ListTransaction({ transactions, accounts, date, onTransactionsCh
   const dailyTransactions = transactions.filter((transaction) => transaction.date === date);
   const totalPages = Math.ceil(dailyTransactions.length / pageSize);
   const paginatedTransactions = dailyTransactions.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const findAccount = (id: string) => accountOptions.accounts.find((account) => String(account.id) === id)
+    ?? accountOptions.legacyAccounts.find((account) => String(account.id) === id);
 
   const openEditor = (selection: TransactionSelection, trigger: HTMLButtonElement | null) => {
     editTrigger.current = trigger;
@@ -88,9 +91,9 @@ export function ListTransaction({ transactions, accounts, date, onTransactionsCh
       {dailyTransactions.length ? <ul className="divide-y-2 divide-ink border-y-2 border-ink">
         {paginatedTransactions.map((transaction) => {
           const isTransfer = transaction.type === "transfer";
-          const account = !isTransfer ? accounts.find((item) => String(item.id) === transaction.accountId) : undefined;
-          const sourceAccount = isTransfer ? accounts.find((item) => String(item.id) === transaction.sourceAccountId) : undefined;
-          const destinationAccount = isTransfer ? accounts.find((item) => String(item.id) === transaction.destinationAccountId) : undefined;
+          const account = !isTransfer ? findAccount(transaction.accountId) : undefined;
+          const sourceAccount = isTransfer ? findAccount(transaction.sourceAccountId) : undefined;
+          const destinationAccount = isTransfer ? findAccount(transaction.destinationAccountId) : undefined;
           const categoryName = !isTransfer ? transaction.categoryName
             ?? getCategoriesForType(categories, transaction.type).find((item) => String(item.id) === transaction.categoryId)?.name
             : undefined;
@@ -129,7 +132,7 @@ export function ListTransaction({ transactions, accounts, date, onTransactionsCh
         {editing && <>
           <EditTransaction
             key={editing.transaction.id}
-            accounts={accounts}
+            accountOptions={accountOptions}
             activeDate={date}
             transaction={editing.transaction}
             transactions={transactions}

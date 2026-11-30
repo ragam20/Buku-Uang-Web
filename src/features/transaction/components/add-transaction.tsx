@@ -3,17 +3,17 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { addDummyTransaction } from "@/lib/dummy";
-import type { Account, NewTransaction, Transaction } from "@/types/entity";
-import { TransactionDialogContent } from "./transaction-form";
+import type { NewTransaction, Transaction } from "@/types/entity";
+import { TransactionDialogContent, type TransactionAccountOptions } from "./transaction-form";
 
 type AddTransactionProps = {
-  accounts: Account[];
+  accountOptions: TransactionAccountOptions;
   activeDate: string;
   transactions: Transaction[];
   onTransactionsChange: (transactions: Transaction[], date: string) => void;
 };
 
-export function AddTransaction({ accounts, activeDate, transactions, onTransactionsChange }: AddTransactionProps) {
+export function AddTransaction({ accountOptions, activeDate, transactions, onTransactionsChange }: AddTransactionProps) {
   const [open, setOpen] = useState(false);
 
   const handleAdd = (values: NewTransaction) => {
@@ -26,7 +26,7 @@ export function AddTransaction({ accounts, activeDate, transactions, onTransacti
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button className="w-full sm:w-fit" />}><Plus size={18} /> Add Transaction</DialogTrigger>
       <TransactionDialogContent
-        accounts={accounts}
+        accountOptions={accountOptions}
         activeDate={activeDate}
         onSave={handleAdd}
         onCancel={() => setOpen(false)}
