@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { SpacerY } from "@/components/space";
 import { Button } from "@/components/ui/button";
@@ -7,8 +8,13 @@ import { AddTransaction } from "./add-transaction";
 import { DailySummary } from "./daily-summary";
 import { ListTransaction } from "./list-transaction";
 import { DateInput } from "@/components/date-input";
+import { accountErrorMessage } from "@/features/account/api/account-error";
+import type { AccountRecord } from "@/features/account/api/account-schemas";
+import { accountQueryKey, listAccounts } from "@/features/account/api/list-accounts";
 import { loadDummyAccounts, loadDummyTransactions } from "@/lib/dummy";
+import { useAuthStore } from "@/lib/stores/auth.store";
 import type { Transaction } from "@/types/entity";
+import type { TransactionAccountOptions } from "./transaction-form";
 
 function localDateString(date: Date): string {
   const year = date.getFullYear();
@@ -27,9 +33,39 @@ function formatActiveDate(value: string): string {
 }
 
 export function TransactionDaybook() {
-  const accounts = useMemo(() => loadDummyAccounts().filter((account) => account.currency.code === "IDR"), []);
+  const sessionVersion = useAuthStore((state) => state.sessionVersion);
+  const accountQuery = useQuery({
+    queryKey: [...accountQueryKey(sessionVersion), "transaction-options"],
+    queryFn: async ({ signal }) => {
+      const accounts = new Map<string, AccountRecord>();
+      let page = 1;
+      let totalPages: number;
+      do {
+        signal.throwIfAborted();
+        const result = await listAccounts(page, signal);
+        for (const account of result.accounts) {
+          if (account.currency.code === "IDR") accounts.set(account.id, account);
+        }
+        totalPages = result.pagination.totalPages;
+        page++;
+      } while (page <= totalPages);
+      return Array.from(accounts.values());
+    },
+    networkMode: "always",
+  });
+  const [legacyAccounts] = useState(loadDummyAccounts);
   const [transactions, setTransactions] = useState<Transaction[]>(loadDummyTransactions);
   const [activeDate, setActiveDate] = useState(() => localDateString(new Date()));
+  const loadingAccounts = accountQuery.isPending || (accountQuery.isFetching && !accountQuery.data);
+  const accountOptions: TransactionAccountOptions = {
+    accounts: accountQuery.data ?? [],
+    legacyAccounts,
+    loading: loadingAccounts,
+    loadError: accountQuery.isError && !loadingAccounts
+      ? accountErrorMessage(accountQuery.error, "Could not load accounts.")
+      : null,
+    retry: () => { void accountQuery.refetch(); },
+  };
 
   const handleTransactionsChange = (nextTransactions: Transaction[], date?: string) => {
     setTransactions(nextTransactions);
@@ -44,7 +80,7 @@ export function TransactionDaybook() {
 
   return <>
     <div className="mt-4">
-      <AddTransaction accounts={accounts} activeDate={activeDate} transactions={transactions} onTransactionsChange={handleTransactionsChange} />
+      <AddTransaction key={sessionVersion} accountOptions={accountOptions} activeDate={activeDate} transactions={transactions} onTransactionsChange={handleTransactionsChange} />
     </div>
 
     <SpacerY space={4} />
@@ -64,6 +100,6 @@ export function TransactionDaybook() {
     <DailySummary transactions={transactions} date={activeDate} />
 
     <SpacerY space={4} />
-    <ListTransaction key={activeDate} transactions={transactions} accounts={accounts} date={activeDate} onTransactionsChange={handleTransactionsChange} />
+    <ListTransaction key={`${sessionVersion}-${activeDate}`} transactions={transactions} accountOptions={accountOptions} date={activeDate} onTransactionsChange={handleTransactionsChange} />
   </>;
 }

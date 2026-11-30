@@ -1,7 +1,16 @@
-import { useId, useState, type ComponentProps, type FormEvent } from "react";
+import { useId, useRef, useState, type ComponentProps, type FormEvent } from "react";
 import { CurrencyInput } from "@/components/currency-input";
 import { SearchableCategorySelect } from "@/components/Searchable-category-select";
 import { Button } from "@/components/ui/button";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxTrigger,
+} from "@/components/ui/combobox";
 import { DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Typography } from "@/components/ui/typography";
@@ -9,9 +18,22 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { categories } from "@/lib/dummy";
 import type { Account, Category, NewTransaction, Transaction } from "@/types/entity";
 import { DateInput } from "@/components/date-input";
+import { supportedCurrencies } from "@/config/currencies";
+
+type TransactionAccount = Pick<Account, "id" | "name"> & {
+  currency: Pick<Account["currency"], "code" | "name">;
+};
+
+export type TransactionAccountOptions = {
+  accounts: TransactionAccount[];
+  legacyAccounts: TransactionAccount[];
+  loading: boolean;
+  loadError: string | null;
+  retry: () => void;
+};
 
 type TransactionFormProps = {
-  accounts: Account[];
+  accountOptions: TransactionAccountOptions;
   activeDate: string;
   transaction?: Transaction;
   onSave: (values: NewTransaction) => void;
@@ -50,12 +72,17 @@ export function TransactionDialogContent({
   );
 }
 
-function TransactionForm({ accounts, activeDate, transaction, onSave, onCancel, onDelete }: TransactionFormProps) {
+function TransactionForm({ accountOptions, activeDate, transaction, onSave, onCancel, onDelete }: TransactionFormProps) {
   const formId = useId();
+  const { accounts, legacyAccounts } = accountOptions;
   const [transactionType, setTransactionType] = useState<Transaction["type"]>(transaction?.type ?? "expense");
-  const [accountId, setAccountId] = useState(transaction && transaction.type !== "transfer" ? transaction.accountId : null);
-  const [sourceAccountId, setSourceAccountId] = useState(transaction?.type === "transfer" ? transaction.sourceAccountId : null);
-  const [destinationAccountId, setDestinationAccountId] = useState(transaction?.type === "transfer" ? transaction.destinationAccountId : null);
+  const savedAccountId = transaction && transaction.type !== "transfer" ? transaction.accountId : null;
+  const savedSourceAccountId = transaction?.type === "transfer" ? transaction.sourceAccountId : null;
+  const savedDestinationAccountId = transaction?.type === "transfer" ? transaction.destinationAccountId : null;
+  const firstAccountId = accounts[0] && String(accounts[0].id);
+  const [accountId, setAccountId] = useState(() => transaction ? savedAccountId : firstAccountId ?? null);
+  const [sourceAccountId, setSourceAccountId] = useState(() => transaction ? savedSourceAccountId : firstAccountId ?? null);
+  const [destinationAccountId, setDestinationAccountId] = useState(savedDestinationAccountId);
   const [category, setCategory] = useState(() => {
     if (!transaction || transaction.type === "transfer") return null;
     const name = transaction.categoryName ?? getCategoriesForType(categories, transaction.type)
@@ -69,11 +96,29 @@ function TransactionForm({ accounts, activeDate, transaction, onSave, onCancel, 
   const [description, setDescription] = useState(transaction?.description ?? "");
   const [saveError, setSaveError] = useState(false);
 
-  const findAccount = (id: string | null) => accounts.find((account) => String(account.id) === id);
-  const selectedAccount = findAccount(transactionType === "transfer" ? sourceAccountId : accountId);
-  const currencyCode = selectedAccount?.currency.code;
+  if (!transaction && firstAccountId !== undefined) {
+    if (accountId === null) setAccountId(firstAccountId);
+    if (sourceAccountId === null) setSourceAccountId(firstAccountId);
+  }
+
+  const findAccount = (id: string | null, savedId: string | null) => {
+    if (id === null) return null;
+    const account = accounts.find((item) => String(item.id) === id);
+    if (account) return account;
+    if (id !== savedId) return null;
+    const legacyAccount = legacyAccounts.find((item) => String(item.id) === id);
+    return {
+      id,
+      name: legacyAccount?.name ?? "Saved account",
+      currency: supportedCurrencies[0],
+    };
+  };
+  const selectedAccount = findAccount(accountId, savedAccountId);
+  const sourceAccount = findAccount(sourceAccountId, savedSourceAccountId);
+  const destinationAccount = findAccount(destinationAccountId, savedDestinationAccountId);
+  const currencyCode = (transactionType === "transfer" ? sourceAccount : selectedAccount)?.currency.code;
   const validTransfer = sourceAccountId && destinationAccountId && sourceAccountId !== destinationAccountId
-    && selectedAccount && findAccount(destinationAccountId);
+    && sourceAccount && destinationAccount;
   const selection = transactionType === "transfer"
     ? validTransfer && { type: transactionType, sourceAccountId, destinationAccountId }
     : accountId && category?.value && selectedAccount && {
@@ -119,13 +164,13 @@ function TransactionForm({ accounts, activeDate, transaction, onSave, onCancel, 
         </Select>
       </Typography>
       {transactionType === "transfer" ? <>
-        <AccountSelect label="Source account" placeholder="Choose source account" accounts={accounts} value={sourceAccountId} onChange={(value) => {
+        <AccountSelect key="source" label="Source account" placeholder="Choose source account" accountOptions={accountOptions} value={sourceAccount} onChange={(value) => {
           setSourceAccountId(value);
           if (value === destinationAccountId) setDestinationAccountId(null);
         }} />
-        <AccountSelect label="Destination account" placeholder="Choose destination account" accounts={accounts.filter((account) => String(account.id) !== sourceAccountId)} value={destinationAccountId} onChange={setDestinationAccountId} />
+        <AccountSelect label="Destination account" placeholder="Choose destination account" accountOptions={accountOptions} excludedId={sourceAccountId} value={destinationAccount} onChange={setDestinationAccountId} />
       </> : <>
-        <AccountSelect label="Account" placeholder="Choose an account" accounts={accounts} value={accountId} onChange={setAccountId} />
+        <AccountSelect key="account" label="Account" placeholder="Choose an account" accountOptions={accountOptions} value={selectedAccount} onChange={setAccountId} />
         <div className="flex flex-col gap-2">
           <Typography as="label" variant="label-md" htmlFor={formId + "-category"}>Category</Typography>
           <SearchableCategorySelect
@@ -167,29 +212,86 @@ function TransactionForm({ accounts, activeDate, transaction, onSave, onCancel, 
   );
 }
 
+function accountLabel(account: TransactionAccount) {
+  return `${account.name} - ${account.currency.name}`;
+}
+
 function AccountSelect({
   label,
   placeholder,
-  accounts,
+  accountOptions: { accounts, loading, loadError, retry },
+  excludedId,
   value,
   onChange,
 }: {
   label: string;
   placeholder: string;
-  accounts: Account[];
-  value: string | null;
-  onChange: (value: string | null) => void;
+  accountOptions: TransactionAccountOptions;
+  excludedId?: string | null;
+  value: TransactionAccount | null;
+  onChange: (value: string) => void;
 }) {
-  const items = accounts.map((account) => ({ label: account.name, value: String(account.id) }));
+  const id = useId();
+  const searchInput = useRef<HTMLInputElement>(null);
+  const [inputValue, setInputValue] = useState("");
+  const search = inputValue.trim().toLowerCase();
+  const items = accounts.filter((account) => String(account.id) !== excludedId
+    && accountLabel(account).toLowerCase().includes(search));
 
-  return <Typography as="label" variant="label-md" className="flex flex-col gap-2">{label}
-    <Select
+  return <div className="flex flex-col gap-2">
+    <Typography as="label" variant="label-md" htmlFor={id}>{label}</Typography>
+    <Combobox
       items={items}
-      value={items.some((item) => item.value === value) ? value : null}
-      onValueChange={onChange}
+      value={value}
+      onValueChange={(account) => { if (account) onChange(String(account.id)); }}
+      inputValue={inputValue}
+      onInputValueChange={setInputValue}
+      onOpenChange={(open) => { if (!open) setInputValue(""); }}
+      filter={null}
+      itemToStringLabel={accountLabel}
+      itemToStringValue={(account) => String(account.id)}
+      isItemEqualToValue={(item, selected) => item.id === selected.id}
     >
-      <SelectTrigger className="w-full"><SelectValue placeholder={placeholder} /></SelectTrigger>
-      <SelectContent>{items.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}</SelectContent>
-    </Select>
-  </Typography>;
+      <ComboboxTrigger
+        id={id}
+        type="button"
+        className="flex min-h-[46px] w-full items-center justify-between gap-2 rounded-none border-[1.5px] border-ink bg-transparent py-2 pr-2 pl-2.5 text-left text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-placeholder:text-muted-foreground dark:bg-input/30"
+      >
+        <span className="truncate">{value ? accountLabel(value) : placeholder}</span>
+      </ComboboxTrigger>
+      <ComboboxContent
+        aria-label={placeholder}
+        sideOffset={4}
+        className="flex min-w-0 flex-col rounded-none border-[1.5px] border-ink text-sm shadow-none ring-0"
+      >
+        <div className="shrink-0 border-b border-ink/20 p-2">
+          <ComboboxInput
+            ref={searchInput}
+            showTrigger={false}
+            className="min-h-[46px] rounded-none [&>[data-slot=input-group-addon]]:hidden"
+            placeholder="Search accounts"
+            aria-label="Search accounts"
+            onKeyDown={(event) => { if (event.key === "Enter") event.preventDefault(); }}
+          />
+        </div>
+        {loadError && <div className="flex items-center justify-between gap-2 px-3 py-2">
+          <p role="status" className="text-destructive">{loadError}</p>
+          <Button type="button" variant="outline" size="xs" onClick={() => {
+            searchInput.current?.focus();
+            retry();
+          }}>Retry</Button>
+        </div>}
+        {!loadError && <ComboboxEmpty className="justify-start px-3 text-left">
+          {loading ? "Loading accounts…" : "No accounts found"}
+        </ComboboxEmpty>}
+        <ComboboxList className="min-h-0">
+          {(account: TransactionAccount) => (
+            <ComboboxItem key={account.id} value={account} className="rounded-none py-2 pl-2">
+              <span className="min-w-0 wrap-break-word">{accountLabel(account)}</span>
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  </div>;
 }
