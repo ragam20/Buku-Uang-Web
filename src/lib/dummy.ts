@@ -114,7 +114,8 @@ export function loadDummyTransactions(): Transaction[] {
       }
 
       return (candidate.type === "income" || candidate.type === "expense") &&
-        typeof candidate.accountId === "string" && typeof candidate.categoryId === "string";
+        typeof candidate.accountId === "string" && typeof candidate.categoryId === "string" &&
+        (candidate.categoryName === undefined || typeof candidate.categoryName === "string");
     });
   } catch {
     return [];

@@ -1,4 +1,5 @@
 import { useId, useState, type ComponentProps, type FormEvent } from "react";
+import { SearchableCategorySelect } from "@/components/Searchable-category-select";
 import { Button } from "@/components/ui/button";
 import { DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -55,22 +56,28 @@ function TransactionForm({ accounts, activeDate, transaction, onSave, onCancel, 
   const [accountId, setAccountId] = useState(transaction && transaction.type !== "transfer" ? transaction.accountId : null);
   const [sourceAccountId, setSourceAccountId] = useState(transaction?.type === "transfer" ? transaction.sourceAccountId : null);
   const [destinationAccountId, setDestinationAccountId] = useState(transaction?.type === "transfer" ? transaction.destinationAccountId : null);
-  const [categoryId, setCategoryId] = useState(transaction && transaction.type !== "transfer" ? transaction.categoryId : null);
+  const [category, setCategory] = useState(() => {
+    if (!transaction || transaction.type === "transfer") return null;
+    const name = transaction.categoryName ?? getCategoriesForType(categories, transaction.type)
+      .find((item) => String(item.id) === transaction.categoryId)?.name;
+    return { value: transaction.categoryId, label: name ?? "" };
+  });
   const [amount, setAmount] = useState(transaction ? String(transaction.amount) : "");
   const [date, setDate] = useState(transaction?.date ?? activeDate);
   const [description, setDescription] = useState(transaction?.description ?? "");
   const [saveError, setSaveError] = useState(false);
 
-  const availableCategories = transactionType === "transfer" ? [] : getCategoriesForType(categories, transactionType);
-  const categoryItems = availableCategories.map((category) => ({ label: category.name, value: String(category.id) }));
-  const selectedCategoryId = categoryItems.some((item) => item.value === categoryId) ? categoryId : null;
   const hasAccount = (id: string | null) => accounts.some((account) => String(account.id) === id);
   const validTransfer = sourceAccountId && destinationAccountId && sourceAccountId !== destinationAccountId
     && hasAccount(sourceAccountId) && hasAccount(destinationAccountId);
-  const validAccountCategory = accountId && selectedCategoryId && hasAccount(accountId);
   const selection = transactionType === "transfer"
     ? validTransfer && { type: transactionType, sourceAccountId, destinationAccountId }
-    : validAccountCategory && { type: transactionType, accountId, categoryId: selectedCategoryId };
+    : accountId && category?.value && hasAccount(accountId) && {
+      type: transactionType,
+      accountId,
+      categoryId: category.value,
+      ...(category.label ? { categoryName: category.label } : {}),
+    };
   const today = localDateString(new Date());
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -97,9 +104,9 @@ function TransactionForm({ accounts, activeDate, transaction, onSave, onCancel, 
       <DialogTitle><Typography as="span" variant="title-md">{transaction ? "Edit transaction" : "Add new transaction"}</Typography></DialogTitle>
       <Typography as="label" variant="label-md" className="flex flex-col gap-2">Transaction type
         <Select value={transactionType} items={transactionTypes} onValueChange={(value) => {
-          if (value !== "income" && value !== "expense" && value !== "transfer") return;
+          if (value === transactionType || (value !== "income" && value !== "expense" && value !== "transfer")) return;
           setTransactionType(value);
-          setCategoryId(null);
+          setCategory(null);
         }}>
           <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -115,12 +122,16 @@ function TransactionForm({ accounts, activeDate, transaction, onSave, onCancel, 
         <AccountSelect label="Destination account" placeholder="Choose destination account" accounts={accounts.filter((account) => String(account.id) !== sourceAccountId)} value={destinationAccountId} onChange={setDestinationAccountId} />
       </> : <>
         <AccountSelect label="Account" placeholder="Choose an account" accounts={accounts} value={accountId} onChange={setAccountId} />
-        <Typography as="label" variant="label-md" className="flex flex-col gap-2">Category
-          <Select items={categoryItems} value={selectedCategoryId} onValueChange={setCategoryId}>
-            <SelectTrigger className="w-full"><SelectValue placeholder="Choose a category" /></SelectTrigger>
-            <SelectContent>{categoryItems.map(({ label, value }) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent>
-          </Select>
-        </Typography>
+        <div className="flex flex-col gap-2">
+          <Typography as="label" variant="label-md" htmlFor={formId + "-category"}>Category</Typography>
+          <SearchableCategorySelect
+            key={transactionType}
+            id={formId + "-category"}
+            type={transactionType}
+            value={category}
+            onValueChange={setCategory}
+          />
+        </div>
       </>}
       <Typography as="label" variant="label-md" htmlFor={formId + "-amount"} className="flex flex-col gap-2">Amount (IDR)
         <Input id={formId + "-amount"} type="number" min="1" step="1" required value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" />

@@ -91,8 +91,10 @@ export function ListTransaction({ transactions, accounts, date, onTransactionsCh
           const account = !isTransfer ? accounts.find((item) => String(item.id) === transaction.accountId) : undefined;
           const sourceAccount = isTransfer ? accounts.find((item) => String(item.id) === transaction.sourceAccountId) : undefined;
           const destinationAccount = isTransfer ? accounts.find((item) => String(item.id) === transaction.destinationAccountId) : undefined;
-          const category = !isTransfer ? getCategoriesForType(categories, transaction.type).find((item) => String(item.id) === transaction.categoryId) : undefined;
-          const title = transaction.description || category?.name || "Transaction";
+          const categoryName = !isTransfer ? transaction.categoryName
+            ?? getCategoriesForType(categories, transaction.type).find((item) => String(item.id) === transaction.categoryId)?.name
+            : undefined;
+          const title = transaction.description || categoryName || "Transaction";
           const selection = { transaction, title };
           return <li key={transaction.id} className="flex items-center gap-2">
             <button
@@ -103,7 +105,7 @@ export function ListTransaction({ transactions, accounts, date, onTransactionsCh
             >
               <span className="min-w-0">
                 <Typography as="span" variant="title-md" className="block truncate">{title}</Typography>
-                <Typography as="span" variant="body-sm" className="block text-muted-foreground">{isTransfer ? `${sourceAccount?.name ?? "Account"} → ${destinationAccount?.name ?? "Account"}` : `${category?.name ?? "Category"} · ${account?.name ?? "Account"}`}</Typography>
+                <Typography as="span" variant="body-sm" className="block text-muted-foreground">{isTransfer ? `${sourceAccount?.name ?? "Account"} → ${destinationAccount?.name ?? "Account"}` : `${categoryName ?? "Category"} · ${account?.name ?? "Account"}`}</Typography>
               </span>
               <Typography as="span" variant="label-lg" className={`shrink-0 tabular-nums ${transaction.type === "income" ? "text-success" : transaction.type === "expense" ? "text-destructive" : "text-ink"}`}>
                 {transaction.type === "income" ? "+" : transaction.type === "expense" ? "−" : "↔"}{formatRupiah(transaction.amount)}

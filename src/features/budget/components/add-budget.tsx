@@ -1,12 +1,14 @@
 import { Typography } from "@/components/ui/typography";
 import { useState, type FormEvent } from "react";
 import { CalendarInput } from "@/components/calendar-input";
+import { CurrencyInput } from "@/components/currency-input";
 import { SpacerY } from "@/components/space";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { categories, currencies } from "@/lib/dummy";
+import { supportedCurrencies } from "@/config/currencies";
+import { useUser } from "@/hooks/use-user";
+import { categories } from "@/lib/dummy";
 import type { Category } from "@/types/entity";
 
 function getExpenseCategories(categories: Category[]): Category[] {
@@ -17,6 +19,7 @@ function getExpenseCategories(categories: Category[]): Category[] {
 }
 
 export const AddBudget = () => {
+  const { data: user } = useUser();
   const [open, setOpen] = useState(false);
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [amount, setAmount] = useState("");
@@ -24,11 +27,12 @@ export const AddBudget = () => {
   const [endDate, setEndDate] = useState<Date>();
 
   const expenseCategories = getExpenseCategories(categories);
-  const baseCurrency = currencies[0];
+  const savedCurrencyCode = user?.settings[0]?.baseCurrency;
+  const baseCurrency = supportedCurrencies.find(({ code }) => code === savedCurrencyCode);
   const numericAmount = Number(amount);
   const invalidDateRange = Boolean(startDate && endDate && startDate > endDate);
   const canSubmit = Boolean(
-    categoryId && amount.trim() && Number.isFinite(numericAmount) && numericAmount > 0 &&
+    baseCurrency && categoryId && Number.isFinite(numericAmount) && numericAmount > 0 &&
     startDate && endDate && !invalidDateRange
   );
 
@@ -86,21 +90,20 @@ export const AddBudget = () => {
 
               <div className="flex flex-col gap-2">
                 <Typography as="label" variant="label-md" htmlFor="budget-amount">Amount</Typography>
-                <div className="flex items-center gap-2">
-                  <Typography as="span" variant="label-md" aria-label={`Currency ${baseCurrency.code}`}>
-                    {baseCurrency.code}
+                <CurrencyInput
+                  id="budget-amount"
+                  currencyCode={baseCurrency?.code}
+                  placeholder="0"
+                  value={amount}
+                  onValueChange={setAmount}
+                  aria-describedby={baseCurrency ? undefined : "budget-currency-unavailable"}
+                  required
+                />
+                {!baseCurrency && (
+                  <Typography as="p" id="budget-currency-unavailable" variant="body-sm" className="text-destructive">
+                    Base currency unavailable
                   </Typography>
-                  <Input
-                    id="budget-amount"
-                    type="number"
-                    min="0"
-                    step="any"
-                    placeholder="0"
-                    value={amount}
-                    onChange={(event) => setAmount(event.target.value)}
-                    required
-                  />
-                </div>
+                )}
               </div>
 
               <SpacerY />

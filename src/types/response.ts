@@ -25,6 +25,11 @@ export const accessTokenSchema = z.object({
   accessToken: z.string().min(1),
 })
 
+export type CategoryTypesResponse = {
+  value: string
+  label: string
+}
+
 export type ApiResponse<Data> = {
   success: boolean
   data: Data
