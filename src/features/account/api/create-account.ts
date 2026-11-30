@@ -7,6 +7,13 @@ import { accountFieldsSchema } from "./account-schemas";
 export const createAccountSchema = accountFieldsSchema.extend({
   balance: accountFieldsSchema.shape.balance.refine((value) => !value.startsWith("-"), "Opening balance must be zero or greater"),
   currencyCode: z.string().refine((code) => supportedCurrencies.some((currency) => currency.code === code), "Choose a currency"),
+}).refine(({ balance, currencyCode }) => {
+  const currency = supportedCurrencies.find(({ code }) => code === currencyCode);
+  const [, fraction = ""] = balance.split(".");
+  return !currency || fraction.length <= currency.decimalPlaces;
+}, {
+  path: ["balance"],
+  message: "Opening balance has too many decimal places for the selected currency",
 });
 
 export async function createAccount(request: z.infer<typeof createAccountSchema>) {
