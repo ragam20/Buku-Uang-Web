@@ -5,18 +5,21 @@ import { supportedCurrencies } from "@/config/currencies";
 type CurrencyInputProps = Omit<ComponentProps<"input">,
   "type" | "inputMode" | "value" | "defaultValue" | "onChange" | "onPaste"> & {
   currencyCode?: string;
+  currency?: { code: string; name: string; symbol: string; decimalPlaces: number };
+  allowNegative?: boolean;
   value: string;
   onValueChange: (value: string) => void;
 };
 
-function formatAmount(value: string, separator: string) {
+function formatAmount(value: string, separator: string, decimalSeparator: string) {
   const [whole, fraction] = value.split(".");
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
-  return fraction === undefined ? grouped : `${grouped}.${fraction}`;
+  return fraction === undefined ? grouped : `${grouped}${decimalSeparator}${fraction}`;
 }
 
 export function CurrencyInput({
-  currencyCode, value, onValueChange, disabled, "aria-describedby": describedBy, ...props
+  currencyCode, currency: savedCurrency, allowNegative = false, value, onValueChange,
+  disabled, "aria-describedby": describedBy, ...props
 }: CurrencyInputProps) {
   const currencyDescriptionId = useId();
   const hadSelection = useRef(false);
@@ -29,17 +32,17 @@ export function CurrencyInput({
     group.addEventListener("beforeinput", rememberSelection);
     return () => group.removeEventListener("beforeinput", rememberSelection);
   }, []);
-  const currency = supportedCurrencies.find(({ code }) => code === currencyCode);
+  const currency = savedCurrency ?? supportedCurrencies.find(({ code }) => code === currencyCode);
   const separator = currency?.code === "IDR" ? "." : ",";
+  const decimalSeparator = separator === "." ? "," : ".";
   const decimalPlaces = currency?.decimalPlaces ?? 0;
-  const amountPattern = decimalPlaces
-    ? new RegExp(`^\\d*(?:\\.\\d{0,${decimalPlaces}})?$`)
-    : /^\d*$/;
-  const displayAmount = currency ? formatAmount(value, separator) : "";
+  const fractionPattern = decimalPlaces ? `(?:\\.\\d{0,${decimalPlaces}})?` : "";
+  const amountPattern = new RegExp(`^${allowNegative ? "-?" : ""}\\d*${fractionPattern}$`);
+  const displayAmount = currency ? formatAmount(value, separator, decimalSeparator) : "";
 
   function applyEdit(input: HTMLInputElement, nextValue: string, offset: number) {
     const valid = amountPattern.test(nextValue);
-    const formatted = valid ? formatAmount(nextValue, separator) : displayAmount;
+    const formatted = valid ? formatAmount(nextValue, separator, decimalSeparator) : displayAmount;
     let caret = 0;
     // Track the caret by amount characters so regrouping can move separators freely.
     while (caret < formatted.length && offset > 0) {
@@ -57,7 +60,7 @@ export function CurrencyInput({
     const nativeEvent = event.nativeEvent as InputEvent;
     const caret = input.selectionStart ?? input.value.length;
     let offset = input.value.slice(0, caret).replaceAll(separator, "").length;
-    let nextValue = input.value.replaceAll(separator, "");
+    let nextValue = input.value.replaceAll(separator, "").replace(decimalSeparator, ".");
 
     if (nativeEvent.inputType === "insertText" && nativeEvent.data === separator) {
       applyEdit(input, value, offset);
@@ -81,9 +84,9 @@ export function CurrencyInput({
     event.preventDefault();
     if (props.readOnly) return;
     const pasted = event.clipboardData.getData("text").trim();
-    const amount = pasted.replaceAll(separator, "");
+    const amount = pasted.replaceAll(separator, "").replace(decimalSeparator, ".");
     if (!amount || !amountPattern.test(amount)) return;
-    if (amount !== pasted && formatAmount(amount, separator) !== pasted) return;
+    if (amount !== pasted && formatAmount(amount, separator, decimalSeparator) !== pasted) return;
 
     const input = event.currentTarget;
     const start = displayAmount.slice(0, input.selectionStart ?? displayAmount.length).replaceAll(separator, "").length;
@@ -104,7 +107,7 @@ export function CurrencyInput({
         {...props}
         className={`min-w-0 tabular-nums ${props.className ?? ""}`}
         type="text"
-        inputMode={decimalPlaces ? "decimal" : "numeric"}
+        inputMode={allowNegative ? "text" : decimalPlaces ? "decimal" : "numeric"}
         value={displayAmount}
         disabled={disabled || !currency}
         aria-describedby={[describedBy, currency && currencyDescriptionId].filter(Boolean).join(" ") || undefined}
