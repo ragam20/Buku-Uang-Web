@@ -1,10 +1,12 @@
 import { Typography } from "@/components/ui/typography";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { EllipsisVertical, FolderPlus } from "lucide-react"
 import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
+import { FilterBox } from "@/components/filter-box";
 import { Line } from "@/components/line";
 import { PaginationControls } from "@/components/pagination-controls";
+import { SortBy } from "@/components/sort-by";
 import { SpacerY } from "@/components/space";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,19 +15,31 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuthStore } from "@/lib/stores/auth.store";
 import { categoryErrorMessage } from "../api/category-error";
-import type { CategoryRecord } from "@/types/entity";
+import type { CategoryRecord, CategoryType } from "@/types/entity";
 import { categoryQueryKey, listCategories } from "../api/list-categories";
+import { categoryTypesQueryKey, listCategoryTypes } from "../api/list-category-types";
 import { AddCategory } from "./add-category";
 import { CreateFolder } from "./create-folder";
 import { EditCategory } from "./edit-category";
 import { DeleteCategory } from "./delete-category";
 
 const pageSize = 3;
+const sortOptions = [
+  { label: "Name A–Z", value: "asc" },
+  { label: "Name Z–A", value: "desc" },
+] as const;
+
+type SortOption = (typeof sortOptions)[number]["value"];
 
 export const ListCategory = ({ sessionVersion }: { sessionVersion: number }) => {
   const [currentPage, setCurrentPage] = useState(1);
+  const [sortBy, setSortBy] = useState<SortOption>("asc");
+  const [filters, setFilters] = useState<{ search?: string; type?: CategoryType }>({});
+  const [draftType, setDraftType] = useState<CategoryType | "all">("all");
+  const typeId = useId();
   const [collapsedParents, setCollapsedParents] = useState<Set<string>>(() => new Set());
   const [addCategory, setAddCategory] = useState<{ parentId: string | null } | null>(null);
   const [isCreateFolderOpen, setIsCreateFolderOpen] = useState(false);
@@ -33,11 +47,19 @@ export const ListCategory = ({ sessionVersion }: { sessionVersion: number }) => 
   const [deletingCategory, setDeletingCategory] = useState<CategoryRecord | null>(null);
   const queryClient = useQueryClient();
   const queryKey = categoryQueryKey(sessionVersion);
+  const listParams = { page: currentPage, limit: pageSize, sortBy, ...filters };
   const query = useQuery({
-    queryKey: [...queryKey, "management", currentPage],
-    queryFn: ({ signal }) => listCategories({ page: currentPage, limit: pageSize }, signal),
+    queryKey: [...queryKey, "management", listParams],
+    queryFn: ({ signal }) => listCategories(listParams, signal),
     networkMode: "always",
   });
+  const types = useQuery({
+    queryKey: categoryTypesQueryKey(sessionVersion),
+    queryFn: ({ signal }) => listCategoryTypes(signal),
+    networkMode: "always",
+  });
+  const typeOptions = [{ label: "All types", value: "all" } as const, ...(types.data ?? [])];
+  const isFiltered = !!(filters.search || filters.type);
 
   const folders = query.data?.folders ?? [];
   const totalPages = query.data?.pagination.totalPages ?? 0;
@@ -50,6 +72,25 @@ export const ListCategory = ({ sessionVersion }: { sessionVersion: number }) => 
     void queryClient.cancelQueries({ queryKey }).then(() => queryClient.invalidateQueries({ queryKey }));
   };
 
+  const applyFilters = (query: string) => {
+    const search = query.trim() || undefined;
+    const type = draftType === "all" ? undefined : draftType;
+    setFilters({ search, type });
+    setCurrentPage(1);
+    if (search || type) setCollapsedParents(new Set());
+  };
+
+  const resetFilters = () => {
+    setDraftType("all");
+    setFilters({});
+    setCurrentPage(1);
+  };
+
+  const changeSort = (value: SortOption) => {
+    setSortBy(value);
+    setCurrentPage(1);
+  };
+
   const toggleParent = (parentId: string) => {
     setCollapsedParents((current) => {
       const next = new Set(current);
@@ -60,19 +101,51 @@ export const ListCategory = ({ sessionVersion }: { sessionVersion: number }) => 
   };
 
   return <div>
-    <SpacerY />
+    <div className="mb-4 flex flex-wrap justify-start gap-2">
+      <Button type="button" className="w-full sm:w-auto" onClick={() => setAddCategory({ parentId: null })}>
+        Add category
+      </Button>
+      <Button type="button" className="w-full sm:w-auto" onClick={() => setIsCreateFolderOpen(true)}>
+        <FolderPlus aria-hidden="true" className="size-4" />
+        Create folder
+      </Button>
+    </div>
     <div className="py-2 px-4 border-2 bg-white">
       <div>
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <Typography as="h2" variant="heading-sm">List</Typography>
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button type="button" onClick={() => setAddCategory({ parentId: null })}>
-              Add category
-            </Button>
-            <Button type="button" onClick={() => setIsCreateFolderOpen(true)}>
-              <FolderPlus className="size-4" />
-              Create folder
-            </Button>
+          <div className="flex min-w-0 items-center gap-2 sm:justify-end">
+            <div className="min-w-0 flex-1 sm:flex-initial">
+              <SortBy options={sortOptions} value={sortBy} onChange={changeSort} className="w-full sm:w-52" />
+            </div>
+            <FilterBox onApply={applyFilters} onReset={resetFilters} triggerClassName="w-12 shrink-0 px-0 sm:w-28">
+              <div className="flex flex-col gap-2">
+                <Typography as="label" variant="label-md" htmlFor={typeId}>Category type</Typography>
+                <Select items={typeOptions} value={draftType} onValueChange={(value) => {
+                  if (value !== null) setDraftType(value);
+                }}>
+                  <SelectTrigger id={typeId} className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {typeOptions.map(({ label, value }) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                {types.isPending && (
+                  <Typography as="p" variant="body-sm" role="status">Loading category types…</Typography>
+                )}
+                {types.isError && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Typography as="p" variant="body-sm" role="alert" className="text-destructive">
+                      Could not load category types.
+                    </Typography>
+                    <Button type="button" variant="outline" size="sm" disabled={types.isFetching} onClick={() => void types.refetch()}>
+                      Retry
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </FilterBox>
           </div>
         </div>
 
@@ -139,7 +212,9 @@ export const ListCategory = ({ sessionVersion }: { sessionVersion: number }) => 
           </div>;
         })}
         {query.isSuccess && !isPageOutOfRange && folders.length === 0 && (
-          <Typography as="p" variant="label-lg" className="text-center">Empty List</Typography>
+          <Typography as="p" variant="label-lg" className="text-center">
+            {isFiltered ? "No categories match your filters." : "Empty List"}
+          </Typography>
         )}
       </div>
     </div>
