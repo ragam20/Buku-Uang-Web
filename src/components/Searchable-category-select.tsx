@@ -10,16 +10,15 @@ import {
   ComboboxList,
   ComboboxTrigger,
 } from "@/components/ui/combobox";
-import type { CategoryType } from "@/features/category/api/category-schemas";
 import { categoryQueryKey, listCategories } from "@/features/category/api/list-categories";
 import { useAuthStore } from "@/lib/stores/auth.store";
-import type { CategoryTypesResponse } from "@/types/response";
+import type { CategoryOption, CategoryType } from "@/types/entity";
 
 type SearchableCategorySelectProps = {
   id: string;
   type: CategoryType;
-  value: CategoryTypesResponse | null;
-  onValueChange: (value: CategoryTypesResponse | null) => void;
+  value: CategoryOption | null;
+  onValueChange: (value: CategoryOption | null) => void;
 };
 
 export function SearchableCategorySelect({ id, type, value, onValueChange }: SearchableCategorySelectProps) {
@@ -47,7 +46,7 @@ export function SearchableCategorySelect({ id, type, value, onValueChange }: Sea
   });
   const items = useMemo(() => {
     if (!searchReady || !query.data) return [];
-    const unique = new Map<string, CategoryTypesResponse>();
+    const unique = new Map<string, CategoryOption>();
     for (const page of query.data.pages) {
       for (const { children } of page.folders) {
         for (const category of children) {
@@ -123,7 +122,7 @@ export function SearchableCategorySelect({ id, type, value, onValueChange }: Sea
           ) : "No categories found"}
         </ComboboxEmpty>
         <ComboboxList className="min-h-0">
-          {(item: CategoryTypesResponse) => (
+          {(item: CategoryOption) => (
             <ComboboxItem key={item.value} value={item} className="rounded-none py-2 pl-2">
               <span className="min-w-0 wrap-break-word">{item.label}</span>
             </ComboboxItem>

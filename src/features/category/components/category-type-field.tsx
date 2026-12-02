@@ -2,7 +2,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Typography } from "@/components/ui/typography";
-import type { CategoryType } from "../api/category-schemas";
+import type { CategoryType } from "@/types/entity";
 import type { listCategoryTypes } from "../api/list-category-types";
 
 type CategoryTypeFieldProps = {

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Typography } from "@/components/ui/typography";
 import { accountErrorMessage } from "../api/account-error";
-import type { AccountRecord } from "../api/account-schemas";
+import type { AccountRecord } from "@/types/entity";
 import { removeAccount } from "../api/remove-account";
 
 type RemoveAccountProps = {

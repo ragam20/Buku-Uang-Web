@@ -1,7 +1,7 @@
 import * as z from "zod";
 import { supportedCurrencies } from "@/config/currencies";
 import { privateApi } from "@/lib/axios";
-import type { ApiResponse } from "@/types/response";
+import type { CreateAccountResponse } from "@/types/response";
 import { accountFieldsSchema } from "./account-schemas";
 
 export const createAccountSchema = accountFieldsSchema.extend({
@@ -17,6 +17,6 @@ export const createAccountSchema = accountFieldsSchema.extend({
 });
 
 export async function createAccount(request: z.infer<typeof createAccountSchema>) {
-  const { data } = await privateApi.post<ApiResponse<unknown>>("/accounts", request);
+  const { data } = await privateApi.post<CreateAccountResponse>("/accounts", request);
   if (!data?.success) throw new Error("Could not create the account");
 }

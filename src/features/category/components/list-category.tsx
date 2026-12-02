@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuthStore } from "@/lib/stores/auth.store";
 import { categoryErrorMessage } from "../api/category-error";
-import type { CategoryRecord } from "../api/category-schemas";
+import type { CategoryRecord } from "@/types/entity";
 import { categoryQueryKey, listCategories } from "../api/list-categories";
 import { AddCategory } from "./add-category";
 import { CreateFolder } from "./create-folder";

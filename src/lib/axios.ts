@@ -2,7 +2,7 @@ import axios, { AxiosError, CanceledError, type InternalAxiosRequestConfig } fro
 import { env } from "../config/env"
 import { ApiErrorResponse, type ErrorInfo } from "../types/api-response"
 import type { User } from "../types/entity"
-import { accessTokenSchema, type ApiResponse } from "../types/response"
+import { accessTokenSchema, type AccessTokenResponse } from "../types/response"
 import { queryClient, userQueryKey } from "./react-query"
 import { useAuthStore } from "./stores/auth.store"
 
@@ -87,7 +87,7 @@ function refreshAccessToken(sessionVersion: number) {
   const profile = queryClient.getQueryData<User | null>(userQueryKey)
   const userId = profile?.id ?? getTokenSubject(useAuthStore.getState().accessToken)
 
-  refreshPromise ??= withAuthCookieLock(() => publicApi.post<ApiResponse<unknown>>("/auth/refresh"))
+  refreshPromise ??= withAuthCookieLock(() => publicApi.post<AccessTokenResponse>("/auth/refresh"))
     .then(({ data }) => {
       if (!data?.success) throw new Error("Refresh returned an invalid response")
 

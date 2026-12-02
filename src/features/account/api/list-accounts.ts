@@ -1,23 +1,11 @@
-import * as z from "zod";
 import { privateApi } from "@/lib/axios";
-import { accountSchema } from "./account-schemas";
+import { accountPageSchema, type ListAccountsResponse } from "@/types/response";
 
 const accountPageSize = 5;
 export const accountQueryKey = (sessionVersion: number) => ["accounts", sessionVersion] as const;
 
-const accountPageSchema = z.object({
-  success: z.literal(true),
-  data: z.array(accountSchema),
-  meta: z.object({ pagination: z.object({
-    page: z.int().positive(),
-    limit: z.int().positive(),
-    total: z.int().nonnegative(),
-    totalPages: z.int().nonnegative(),
-  }) }),
-});
-
 export async function listAccounts(page: number, signal: AbortSignal) {
-  const { data } = await privateApi.get<unknown>("/accounts", {
+  const { data } = await privateApi.get<ListAccountsResponse>("/accounts", {
     params: { page, limit: accountPageSize },
     signal,
   });

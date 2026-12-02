@@ -10,11 +10,10 @@ import { ListTransaction } from "./list-transaction";
 import { DateInput } from "@/components/date-input";
 import { isSupportedCurrencyCode } from "@/config/currencies";
 import { accountErrorMessage } from "@/features/account/api/account-error";
-import type { AccountRecord } from "@/features/account/api/account-schemas";
 import { accountQueryKey, listAccounts } from "@/features/account/api/list-accounts";
 import { loadDummyAccounts, loadDummyTransactions } from "@/lib/dummy";
 import { useAuthStore } from "@/lib/stores/auth.store";
-import type { Transaction } from "@/types/entity";
+import type { AccountRecord, Transaction } from "@/types/entity";
 import type { TransactionAccountOptions } from "./transaction-form";
 
 function localDateString(date: Date): string {

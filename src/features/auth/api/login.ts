@@ -1,6 +1,6 @@
 import { publicApi, waitForRefresh, withAuthCookieLock } from "@/lib/axios"
 import { ApiErrorResponse } from "@/types/api-response"
-import { accessTokenSchema, type ApiResponse } from "@/types/response"
+import { accessTokenSchema, type AccessTokenResponse } from "@/types/response"
 import { getLoginIdentifierType } from "@/lib/utils"
 
 export async function login(request: { identifier: string; password: string }) {
@@ -8,10 +8,10 @@ export async function login(request: { identifier: string; password: string }) {
   const identifierType = getLoginIdentifierType(request.identifier)
   const { data } = await withAuthCookieLock(async () => {
     try {
-      return await publicApi.post<ApiResponse<unknown>>(`/auth/login/${identifierType}`, request)
+      return await publicApi.post<AccessTokenResponse>(`/auth/login/${identifierType}`, request)
     } catch (error) {
       if (identifierType === "email" && error instanceof ApiErrorResponse && error.httpStatus === 401) {
-        return publicApi.post<ApiResponse<unknown>>("/auth/login/username", request)
+        return publicApi.post<AccessTokenResponse>("/auth/login/username", request)
       }
       throw error
     }

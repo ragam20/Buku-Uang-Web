@@ -1,10 +1,10 @@
 import { publicApi, waitForRefresh, withAuthCookieLock } from "@/lib/axios"
-import { accessTokenSchema, type ApiResponse } from "@/types/response"
+import { accessTokenSchema, type AccessTokenResponse } from "@/types/response"
 
 export async function loginByGoogle({ code }: { code: string }) {
   await waitForRefresh()
   const { data } = await withAuthCookieLock(() =>
-    publicApi.post<ApiResponse<unknown>>("/auth/login/google", { code }, {
+    publicApi.post<AccessTokenResponse>("/auth/login/google", { code }, {
       headers: { "X-Requested-With": "XMLHttpRequest" },
     }),
   )
