@@ -81,7 +81,9 @@ For example:
 feature components such as show list, add a new item, show table, and etc
 
 #### `features/<feature>/api`
-call the APIs data from Backend. Create separate file for each API request.
+
+- call the APIs data from Backend. Create separate file for each API request.
+- create response from api in src/types/response.ts
 
 #### `hooks/`
 
