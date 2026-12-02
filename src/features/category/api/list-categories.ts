@@ -9,6 +9,7 @@ type CategoryListParams = {
   limit: number;
   type?: CategoryType;
   search?: string;
+  sortBy?: "asc" | "desc";
 };
 
 /**
