@@ -10,7 +10,8 @@ import {
   ComboboxList,
   ComboboxTrigger,
 } from "@/components/ui/combobox";
-import { listCategories, type CategoryType } from "@/features/category/api/list-categories";
+import type { CategoryType } from "@/features/category/api/category-schemas";
+import { categoryQueryKey, listCategories } from "@/features/category/api/list-categories";
 import { useAuthStore } from "@/lib/stores/auth.store";
 import type { CategoryTypesResponse } from "@/types/response";
 
@@ -37,9 +38,10 @@ export function SearchableCategorySelect({ id, type, value, onValueChange }: Sea
   }, [searchReady, trimmedInput]);
 
   const query = useInfiniteQuery({
-    queryKey: ["categories", sessionVersion, type, search],
+    queryKey: [...categoryQueryKey(sessionVersion), "picker", type, search],
     initialPageParam: 1,
-    queryFn: ({ pageParam, signal }) => listCategories(type, search, pageParam, signal),
+    queryFn: ({ pageParam, signal }) => listCategories({ type, search: search || undefined, page: pageParam, limit: 10 }, signal),
+    networkMode: "always",
     getNextPageParam: ({ pagination }) => pagination.hasNextPage ? pagination.page + 1 : undefined,
     enabled: open && searchReady,
   });
@@ -47,10 +49,14 @@ export function SearchableCategorySelect({ id, type, value, onValueChange }: Sea
     if (!searchReady || !query.data) return [];
     const unique = new Map<string, CategoryTypesResponse>();
     for (const page of query.data.pages) {
-      for (const category of page.categories) unique.set(category.value, category);
+      for (const { children } of page.folders) {
+        for (const category of children) {
+          if (category.type === type) unique.set(category.id, { value: category.id, label: category.name });
+        }
+      }
     }
     return Array.from(unique.values());
-  }, [query.data, searchReady]);
+  }, [query.data, searchReady, type]);
 
   const loading = !searchReady || query.isPending;
   const loadFailed = searchReady && query.isError && !query.data;

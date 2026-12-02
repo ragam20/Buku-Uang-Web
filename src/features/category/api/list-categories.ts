@@ -1,36 +1,51 @@
 import * as z from "zod";
 import { privateApi } from "@/lib/axios";
-import type { CategoryTypesResponse } from "@/types/response";
+import { categoryFolderSchema, type CategoryType } from "./category-schemas";
 
-const categoryTypeSchema = z.enum(["income", "expense"]);
-const categoryNameSchema = z.object({ id: z.string(), name: z.string() });
+export const categoryQueryKey = (sessionVersion: number) => ["categories", sessionVersion] as const;
+
 const categoryPageSchema = z.object({
   success: z.literal(true),
-  data: z.array(categoryNameSchema.extend({
-    children: z.array(categoryNameSchema.extend({ type: categoryTypeSchema })),
-  })),
+  data: z.array(categoryFolderSchema),
   meta: z.object({
     pagination: z.object({
       page: z.int().positive(),
       limit: z.int().positive(),
-      totalItems: z.int().nonnegative(),
+      total: z.int().nonnegative(),
       totalPages: z.int().nonnegative(),
       hasNextPage: z.boolean(),
     }),
   }),
 });
 
-export type CategoryType = z.infer<typeof categoryTypeSchema>;
+type CategoryListParams = {
+  page: number;
+  limit: number;
+  type?: CategoryType;
+  search?: string;
+};
 
-export async function listCategories(type: CategoryType, search: string, page: number, signal: AbortSignal) {
-  const { data } = await privateApi.get<unknown>("/categories", {
-    params: { page, limit: 10, type, search: search || undefined },
-    signal,
-  });
+/**
+ * Fetches one page of category folders and their child categories.
+ *
+ * @param signal - Lets TanStack Query cancel the Axios request when it is
+ * no longer needed, such as when the picker switches to a new search.
+ */
+export async function listCategories(params: CategoryListParams, signal: AbortSignal) {
+  const { data } = await privateApi.get<unknown>("/categories", { params, signal });
   const result = categoryPageSchema.parse(data);
-  const categories = result.data.flatMap(({ children }) => children
-    .filter((category) => category.type === type)
-    .map(({ id, name }): CategoryTypesResponse => ({ value: id, label: name })));
+  return { folders: result.data, pagination: result.meta.pagination };
+}
 
-  return { categories, pagination: result.meta.pagination };
+export async function listCategoryFolders(signal: AbortSignal) {
+  const folders = new Map<string, { value: string; label: string }>();
+  let page = 1;
+  let hasNextPage: boolean;
+  do {
+    const result = await listCategories({ page, limit: 100 }, signal);
+    for (const { id, name } of result.folders) folders.set(id, { value: id, label: name });
+    hasNextPage = result.pagination.hasNextPage;
+    page++;
+  } while (hasNextPage);
+  return Array.from(folders.values());
 }
