@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Typography } from "@/components/ui/typography";
 import { categoryErrorMessage } from "../api/category-error";
-import type { CategoryRecord } from "../api/category-schemas";
+import type { CategoryRecord } from "@/types/entity";
 import { removeCategory } from "../api/remove-category";
 
 type DeleteCategoryProps = {

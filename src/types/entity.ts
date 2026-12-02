@@ -1,12 +1,23 @@
 import type { z } from "zod";
 import type { CurrencyCode } from "@/config/currencies";
-import type { getMeSchema } from "./response";
+import type { accountSchema, categoryFolderSchema, categoryTypeSchema, childCategorySchema, getMeSchema } from "./response";
 
 type BaseEntity = {
   id: number | string;
 }
 
 export type User = z.infer<typeof getMeSchema>;
+
+export type AccountRecord = z.infer<typeof accountSchema>;
+
+export type CategoryType = z.infer<typeof categoryTypeSchema>;
+export type CategoryFolder = z.infer<typeof categoryFolderSchema>;
+export type CategoryRecord = CategoryFolder | z.infer<typeof childCategorySchema>;
+
+export type CategoryOption = {
+  value: string;
+  label: string;
+}
 
 export type Category = BaseEntity & {
   parentId: string | null;

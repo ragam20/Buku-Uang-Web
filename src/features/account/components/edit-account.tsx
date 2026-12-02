@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { accountErrorMessage } from "../api/account-error";
-import { accountFieldsSchema, type AccountRecord } from "../api/account-schemas";
+import type { AccountRecord } from "@/types/entity";
+import { accountFieldsSchema } from "../api/account-schemas";
 import { updateAccount } from "../api/update-account";
 
 interface EditAccountProps {

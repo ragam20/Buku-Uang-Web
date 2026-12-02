@@ -1,22 +1,8 @@
-import * as z from "zod";
 import { privateApi } from "@/lib/axios";
-import { categoryFolderSchema, type CategoryType } from "./category-schemas";
+import type { CategoryOption, CategoryType } from "@/types/entity";
+import { categoryPageSchema, type ListCategoriesResponse } from "@/types/response";
 
 export const categoryQueryKey = (sessionVersion: number) => ["categories", sessionVersion] as const;
-
-const categoryPageSchema = z.object({
-  success: z.literal(true),
-  data: z.array(categoryFolderSchema),
-  meta: z.object({
-    pagination: z.object({
-      page: z.int().positive(),
-      limit: z.int().positive(),
-      total: z.int().nonnegative(),
-      totalPages: z.int().nonnegative(),
-      hasNextPage: z.boolean(),
-    }),
-  }),
-});
 
 type CategoryListParams = {
   page: number;
@@ -32,13 +18,13 @@ type CategoryListParams = {
  * no longer needed, such as when the picker switches to a new search.
  */
 export async function listCategories(params: CategoryListParams, signal: AbortSignal) {
-  const { data } = await privateApi.get<unknown>("/categories", { params, signal });
+  const { data } = await privateApi.get<ListCategoriesResponse>("/categories", { params, signal });
   const result = categoryPageSchema.parse(data);
   return { folders: result.data, pagination: result.meta.pagination };
 }
 
 export async function listCategoryFolders(signal: AbortSignal) {
-  const folders = new Map<string, { value: string; label: string }>();
+  const folders = new Map<string, CategoryOption>();
   let page = 1;
   let hasNextPage: boolean;
   do {

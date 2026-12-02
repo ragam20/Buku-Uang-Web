@@ -1,7 +1,7 @@
 import * as z from "zod"
 
 import { publicApi, waitForRefresh, withAuthCookieLock } from "@/lib/axios"
-import { accessTokenSchema, type ApiResponse } from "@/types/response"
+import { accessTokenSchema, type AccessTokenResponse } from "@/types/response"
 
 const encoder = new TextEncoder()
 
@@ -21,7 +21,7 @@ export type RegisterRequest = z.output<typeof registerRequestSchema>
 export async function register(request: RegisterRequest) {
   await waitForRefresh()
   const { data } = await withAuthCookieLock(() =>
-    publicApi.post<ApiResponse<unknown>>("/auth/register", request),
+    publicApi.post<AccessTokenResponse>("/auth/register", request),
   )
 
   if (!data?.success) {
