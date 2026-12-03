@@ -86,7 +86,7 @@ export const ListAccount = () => {
           <Typography as="h2" variant="heading-sm">List</Typography>
 
           <div className="flex gap-2">
-            <SortBy options={sortOptions} value={sortBy} onChange={setSortBy} />
+            <SortBy options={sortOptions} value={sortBy} onChange={changeSort} />
             <FilterBox onApply={applyFilters} onReset={resetFilters}></FilterBox>
           </div>
         </div>
