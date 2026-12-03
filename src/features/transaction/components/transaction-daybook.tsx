@@ -10,7 +10,7 @@ import { ListTransaction } from "./list-transaction";
 import { DateInput } from "@/components/date-input";
 import { isSupportedCurrencyCode } from "@/config/currencies";
 import { accountErrorMessage } from "@/features/account/api/account-error";
-import { accountQueryKey, listAccounts } from "@/features/account/api/list-accounts";
+import { accountQueryKey, getListAccounts } from "@/features/account/api/list-accounts";
 import { loadDummyAccounts, loadDummyTransactions } from "@/lib/dummy";
 import { useAuthStore } from "@/lib/stores/auth.store";
 import type { AccountRecord, Transaction } from "@/types/entity";
@@ -42,7 +42,7 @@ export function TransactionDaybook() {
       let totalPages: number;
       do {
         signal.throwIfAborted();
-        const result = await listAccounts(page, signal);
+        const result = await getListAccounts({ page, limit: 5 }, signal);
         for (const account of result.accounts) {
           if (isSupportedCurrencyCode(account.currency.code)) accounts.set(account.id, account);
         }

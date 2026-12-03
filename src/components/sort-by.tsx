@@ -26,7 +26,7 @@ export function SortBy<Value extends string>({
   value,
   onChange,
   label = "Sort by",
-  className = "w-full",
+  className = "w-full border-2",
 }: SortByProps<Value>) {
   const triggerId = useId();
   const items = options.map((option) => ({

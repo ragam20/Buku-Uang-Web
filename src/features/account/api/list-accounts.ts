@@ -1,12 +1,17 @@
 import { privateApi } from "@/lib/axios";
 import { accountPageSchema, type ListAccountsResponse } from "@/types/response";
 
-const accountPageSize = 5;
 export const accountQueryKey = (sessionVersion: number) => ["accounts", sessionVersion] as const;
 
-export async function listAccounts(page: number, signal: AbortSignal) {
+type AccountListParams = {
+  page: number;
+  limit: number;
+  search?: string;
+};
+
+export async function getListAccounts(params: AccountListParams, signal: AbortSignal) {
   const { data } = await privateApi.get<ListAccountsResponse>("/accounts", {
-    params: { page, limit: accountPageSize },
+    params: params,
     signal,
   });
   const result = accountPageSchema.parse(data);
