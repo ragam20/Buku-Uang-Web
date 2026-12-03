@@ -42,7 +42,7 @@ export function TransactionDaybook() {
       let totalPages: number;
       do {
         signal.throwIfAborted();
-        const result = await getListAccounts(page, signal);
+        const result = await getListAccounts({ page, limit: 5 }, signal);
         for (const account of result.accounts) {
           if (isSupportedCurrencyCode(account.currency.code)) accounts.set(account.id, account);
         }
