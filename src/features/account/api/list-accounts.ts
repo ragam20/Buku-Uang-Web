@@ -7,11 +7,12 @@ type AccountListParams = {
   page: number;
   limit: number;
   search?: string;
+  sortOrder?: "asc" | "desc";
 };
 
 export async function getListAccounts(params: AccountListParams, signal: AbortSignal) {
   const { data } = await privateApi.get<ListAccountsResponse>("/accounts", {
-    params: params,
+    params: { ...params, sortBy: params.sortOrder ? "name" : undefined },
     signal,
   });
   const result = accountPageSchema.parse(data);
