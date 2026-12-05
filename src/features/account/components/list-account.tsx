@@ -32,11 +32,11 @@ export const ListAccount = () => {
   const [page, setPage] = useState(1);
   const [editingAccount, setEditingAccount] = useState<AccountRecord | null>(null);
   const [removingAccount, setRemovingAccount] = useState<AccountRecord | null>(null);
-  const [sortBy, setSortBy] = useState<SortOption>("asc");
+  const [sortOrder, setSortOrder] = useState<SortOption>("asc");
   const [filters, setFilters] = useState<{ search?: string }>({});
   const [currentPage, setCurrentPage] = useState(1);
 
-  const listParams = { page: currentPage, limit: pageSize, sortBy, ...filters };
+  const listParams = { page: currentPage, limit: pageSize, sortOrder, ...filters };
   const queryClient = useQueryClient();
   const queryKey = accountQueryKey(sessionVersion);
   const query = useQuery({
@@ -72,7 +72,7 @@ export const ListAccount = () => {
   };
 
   const changeSort = (v: SortOption) => {
-    setSortBy(v);
+    setSortOrder(v);
     setCurrentPage(1);
   };
 
@@ -86,7 +86,7 @@ export const ListAccount = () => {
           <Typography as="h2" variant="heading-sm">List</Typography>
 
           <div className="flex gap-2">
-            <SortBy options={sortOptions} value={sortBy} onChange={changeSort} />
+            <SortBy options={sortOptions} value={sortOrder} onChange={changeSort} />
             <FilterBox onApply={applyFilters} onReset={resetFilters}></FilterBox>
           </div>
         </div>
