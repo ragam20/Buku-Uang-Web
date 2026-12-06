@@ -107,3 +107,22 @@ export type ListCategoryTypesResponse = z.infer<typeof categoryTypesSchema>
 export type CreateCategoryResponse = ApiResponse<unknown>
 export type UpdateCategoryResponse = ApiResponse<unknown>
 export type RemoveCategoryResponse = ApiResponse<null>
+
+export const createdTransactionSchema = z.object({
+  success: z.literal(true),
+  data: z.object({
+    type: z.enum(["income", "expense", "transfer"]),
+    transactionId: z.uuid(),
+  }),
+})
+
+export type CreateTransactionResponse = z.infer<typeof createdTransactionSchema>
+
+export type GetExchangeRateResponse = ApiResponse<{
+  base: "IDR" | "USD"
+  quote: "IDR" | "USD"
+  rate: string
+  rateDate: string | null
+  provider: string
+  updatedAt: string
+}>

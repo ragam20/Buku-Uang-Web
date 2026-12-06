@@ -1,4 +1,4 @@
-import type { Account, Category, Currency, NewTransaction, Transaction } from "@/types/entity";
+import type { Category, Currency, Transaction } from "@/types/entity";
 import { isSupportedCurrencyCode, supportedCurrencies } from "@/config/currencies";
 
 const rupiah: Currency = {
@@ -12,58 +12,6 @@ const usDollar: Currency = {
 };
 
 export const currencies: Currency[] = [rupiah, usDollar];
-
-export const initialAccounts: Account[] = [
-  { id: 1, name: "BCA", balance: 4000000, currency: rupiah },
-  { id: 2, name: "BRI", balance: 4200000, currency: rupiah },
-  { id: 3, name: "Dana", balance: 3040000, currency: rupiah },
-  { id: 4, name: "Gopay", balance: 1200000, currency: rupiah },
-];
-
-const accountsStorageKey = "buku-uang:accounts";
-
-export function loadDummyAccounts(): Account[] {
-  if (typeof window === "undefined") return initialAccounts;
-
-  try {
-    const storedAccounts = window.localStorage.getItem(accountsStorageKey);
-    if (storedAccounts === null) return initialAccounts;
-
-    const parsedAccounts: unknown = JSON.parse(storedAccounts);
-    if (!Array.isArray(parsedAccounts)) return initialAccounts;
-
-    const restoredAccounts = parsedAccounts.flatMap((value): Account[] => {
-      if (typeof value !== "object" || value === null) return [];
-
-      const candidate = value as Partial<Account>;
-      if (
-        (typeof candidate.id !== "string" && typeof candidate.id !== "number") ||
-        typeof candidate.name !== "string" ||
-        typeof candidate.balance !== "number" ||
-        !Number.isFinite(candidate.balance)
-      ) return [];
-
-      const storedCurrencyCode = candidate.currency?.code;
-      const currency = storedCurrencyCode
-        ? currencies.find((item) => item.code === storedCurrencyCode)
-        : rupiah;
-      if (!currency) return [];
-
-      return [{
-        id: candidate.id,
-        name: candidate.name,
-        balance: candidate.balance,
-        currency,
-      }];
-    });
-
-    return parsedAccounts.length > 0 && restoredAccounts.length === 0
-      ? initialAccounts
-      : restoredAccounts;
-  } catch {
-    return initialAccounts;
-  }
-}
 
 const transactionsStorageKey = "buku-uang:transactions";
 
@@ -129,29 +77,6 @@ export function loadDummyTransactions(): Transaction[] {
   } catch {
     return [];
   }
-}
-
-function saveDummyTransactions(transactions: Transaction[]): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(transactionsStorageKey, JSON.stringify(transactions));
-}
-
-export function addDummyTransaction(transactions: Transaction[], values: NewTransaction): Transaction[] {
-  const nextTransactions = [{ ...values, id: window.crypto.randomUUID() }, ...transactions];
-  saveDummyTransactions(nextTransactions);
-  return nextTransactions;
-}
-
-export function editDummyTransaction(transactions: Transaction[], id: Transaction["id"], values: NewTransaction): Transaction[] {
-  const nextTransactions = transactions.map((transaction) => transaction.id === id ? { ...values, id } : transaction);
-  saveDummyTransactions(nextTransactions);
-  return nextTransactions;
-}
-
-export function deleteDummyTransaction(transactions: Transaction[], id: Transaction["id"]): Transaction[] {
-  const nextTransactions = transactions.filter((transaction) => transaction.id !== id);
-  saveDummyTransactions(nextTransactions);
-  return nextTransactions;
 }
 
 export const categories: Category[] = [

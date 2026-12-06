@@ -26,12 +26,6 @@ export type Category = BaseEntity & {
   children?: Category[];
 }
 
-export type Account = BaseEntity & {
-  name: string;
-  balance: number;
-  currency: Currency
-}
-
 export type Currency = BaseEntity & {
   name: string;
   symbol: string;
@@ -57,9 +51,3 @@ export type Transaction = TransactionBase & (
   | { type: "income" | "expense"; accountId: string; categoryId: string; categoryName?: string }
   | { type: "transfer"; sourceAccountId: string; destinationAccountId: string; conversion?: TransferConversion }
 )
-
-export type NewTransaction = Transaction extends infer T
-  ? T extends BaseEntity
-  ? Omit<T, "id" | "name"> & { name: string }
-  : never
-  : never;
