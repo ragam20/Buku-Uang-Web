@@ -20,6 +20,8 @@ import { categories } from "@/lib/dummy";
 import type { Account, Category, NewTransaction, Transaction } from "@/types/entity";
 import { DateInput } from "@/components/date-input";
 import { supportedCurrencies, type CurrencyCode } from "@/config/currencies";
+import { formatTransactionAmount } from "../format-transaction-amount";
+import { calculateReceivedAmount, getDummyExchangeRate, parseExchangeRate } from "../transfer-conversion";
 
 type TransactionAccount = Pick<Account, "id" | "name"> & {
   currency: Pick<Account["currency"], "code" | "name">;
@@ -82,10 +84,15 @@ function TransactionForm({ accountOptions, activeDate, transaction, onSave, onCa
   const savedAccountId = transaction && transaction.type !== "transfer" ? transaction.accountId : null;
   const savedSourceAccountId = transaction?.type === "transfer" ? transaction.sourceAccountId : null;
   const savedDestinationAccountId = transaction?.type === "transfer" ? transaction.destinationAccountId : null;
+  const savedConversion = transaction?.type === "transfer" ? transaction.conversion : undefined;
   const firstAccountId = accounts[0] && String(accounts[0].id);
   const [accountId, setAccountId] = useState(() => transaction ? savedAccountId : firstAccountId ?? null);
   const [sourceAccountId, setSourceAccountId] = useState(() => transaction ? savedSourceAccountId : firstAccountId ?? null);
   const [destinationAccountId, setDestinationAccountId] = useState(savedDestinationAccountId);
+  const [rateDraft, setRateDraft] = useState(() => savedConversion && transaction ? {
+    pair: `${transaction.currencyCode}/${savedConversion.destinationCurrencyCode}`,
+    value: savedConversion.exchangeRate,
+  } : null);
   const [category, setCategory] = useState(() => {
     if (!transaction || transaction.type === "transfer") return null;
     const name = transaction.categoryName ?? getCategoriesForType(categories, transaction.type)
@@ -105,11 +112,11 @@ function TransactionForm({ accountOptions, activeDate, transaction, onSave, onCa
     if (sourceAccountId === null) setSourceAccountId(firstAccountId);
   }
 
-  const savedCurrency = supportedCurrencies.find(({ code }) => code === transaction?.currencyCode);
-  const findAccount = (id: string | null, savedId: string | null) => {
+  const findAccount = (id: string | null, savedId: string | null, savedCurrencyCode = transaction?.currencyCode) => {
     if (id === null) return null;
     const account = accounts.find((item) => String(item.id) === id);
     if (account) return account;
+    const savedCurrency = supportedCurrencies.find(({ code }) => code === savedCurrencyCode);
     if (id !== savedId || !savedCurrency) return null;
     const legacyAccount = legacyAccounts.find((item) => String(item.id) === id);
     return {
@@ -120,7 +127,7 @@ function TransactionForm({ accountOptions, activeDate, transaction, onSave, onCa
   };
   const selectedAccount = findAccount(accountId, savedAccountId);
   const sourceAccount = findAccount(sourceAccountId, savedSourceAccountId);
-  const destinationAccount = findAccount(destinationAccountId, savedDestinationAccountId);
+  const destinationAccount = findAccount(destinationAccountId, savedDestinationAccountId, savedConversion?.destinationCurrencyCode);
   const currency = supportedCurrencies.find(({ code }) => code === (transactionType === "transfer"
     ? sourceAccount : selectedAccount)?.currency.code);
   if (currency && currency.code !== amountCurrencyCode) {
@@ -128,8 +135,9 @@ function TransactionForm({ accountOptions, activeDate, transaction, onSave, onCa
     if (amountCurrencyCode) setAmount("");
   }
 
+  const destinationCurrency = supportedCurrencies.find(({ code }) => code === destinationAccount?.currency.code);
   const validTransfer = sourceAccountId && destinationAccountId && sourceAccountId !== destinationAccountId
-    && sourceAccount && destinationAccount?.currency.code === sourceAccount.currency.code;
+    && sourceAccount && destinationCurrency;
   const selection = transactionType === "transfer"
     ? validTransfer && { type: transactionType, sourceAccountId, destinationAccountId }
     : accountId && category?.value && selectedAccount && {
@@ -141,6 +149,28 @@ function TransactionForm({ accountOptions, activeDate, transaction, onSave, onCa
   const today = localDateString(new Date());
   const trimmedName = name.trim();
   const nameError = showNameError && !trimmedName;
+  const [, fraction] = amount.split(".");
+  const numericAmount = Number(amount);
+  const validAmount = currency && (fraction?.length ?? 0) <= currency.decimalPlaces && numericAmount > 0
+    && Number.isSafeInteger(Math.round(numericAmount * 10 ** currency.decimalPlaces));
+
+  const ratePair = transactionType === "transfer" && validTransfer && currency && destinationCurrency
+    && currency.code !== destinationCurrency.code ? `${currency.code}/${destinationCurrency.code}` : null;
+  if (rateDraft && rateDraft.pair !== ratePair) setRateDraft(null);
+
+  const referenceRate = ratePair && currency && destinationCurrency
+    ? getDummyExchangeRate(currency.code, destinationCurrency.code) : null;
+  const rateValue = rateDraft && rateDraft.pair === ratePair ? rateDraft.value : referenceRate ?? "";
+  const exchangeRate = ratePair ? parseExchangeRate(rateValue) : null;
+  const receivedAmount = exchangeRate && validAmount && destinationCurrency
+    ? calculateReceivedAmount(amount, exchangeRate, destinationCurrency.decimalPlaces) : null;
+  const conversion = exchangeRate && destinationCurrency && receivedAmount !== null ? {
+    exchangeRate,
+    destinationCurrencyCode: destinationCurrency.code,
+    destinationAmount: receivedAmount,
+  } : undefined;
+  const rateError = ratePair && (!exchangeRate ? "Enter a positive decimal exchange rate."
+    : validAmount && !conversion ? "The amount received is too small or too large." : null);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -148,11 +178,7 @@ function TransactionForm({ accountOptions, activeDate, transaction, onSave, onCa
       setShowNameError(true);
       return;
     }
-    if (!selection || !currency || !date || date > today) return;
-    const [, fraction] = amount.split(".");
-    const numericAmount = Number(amount);
-    if ((fraction?.length ?? 0) > currency.decimalPlaces || numericAmount <= 0
-      || !Number.isSafeInteger(Math.round(numericAmount * 10 ** currency.decimalPlaces))) return;
+    if (!selection || !currency || !date || date > today || !validAmount || (ratePair && !conversion)) return;
 
     const trimmedDescription = description.trim();
     try {
@@ -162,6 +188,7 @@ function TransactionForm({ accountOptions, activeDate, transaction, onSave, onCa
         amount: numericAmount,
         currencyCode: currency.code,
         date,
+        ...(conversion ? { conversion } : {}),
         ...(trimmedDescription ? { description: trimmedDescription } : {}),
       });
     } catch {
@@ -205,10 +232,30 @@ function TransactionForm({ accountOptions, activeDate, transaction, onSave, onCa
       {transactionType === "transfer" ? <>
         <AccountSelect key="source" label="Source account" placeholder="Choose source account" accountOptions={accountOptions} value={sourceAccount} onChange={(value) => {
           setSourceAccountId(value);
-          const nextCurrency = findAccount(value, savedSourceAccountId)?.currency.code;
-          if (value === destinationAccountId || destinationAccount?.currency.code !== nextCurrency) setDestinationAccountId(null);
+          if (value === destinationAccountId) setDestinationAccountId(null);
         }} />
-        <AccountSelect label="Destination account" placeholder="Choose destination account" accountOptions={accountOptions} excludedId={sourceAccountId} currencyCode={sourceAccount?.currency.code ?? null} value={destinationAccount} onChange={setDestinationAccountId} />
+        <AccountSelect label="Destination account" placeholder="Choose destination account" accountOptions={accountOptions} excludedId={sourceAccountId} value={destinationAccount} onChange={setDestinationAccountId} />
+        {ratePair && currency && destinationCurrency && <div className="flex flex-col gap-2">
+          <Typography as="label" variant="label-md" htmlFor={formId + "-exchange-rate"}>Exchange rate</Typography>
+          <div className="flex items-center gap-2">
+            <Input
+              id={formId + "-exchange-rate"}
+              className="min-w-0 tabular-nums"
+              inputMode="decimal"
+              value={rateValue}
+              onChange={(event) => setRateDraft({ pair: ratePair, value: event.target.value })}
+              aria-required="true"
+              aria-invalid={Boolean(rateError)}
+              aria-describedby={`${formId}-rate-reference${rateError ? ` ${formId}-rate-error` : ""}`}
+            />
+            <Button type="button" variant="outline" disabled={referenceRate === null} onClick={() => setRateDraft(null)}>Reset</Button>
+          </div>
+          <Typography id={formId + "-rate-reference"} variant="body-sm" className="text-muted-foreground">
+            {currency.code} → {destinationCurrency.code}
+            {referenceRate && ` · Sample rate · 1 ${currency.code} ${currency.code === "IDR" ? "≈" : "="} ${referenceRate} ${destinationCurrency.code}`}
+          </Typography>
+          {rateError && <Typography id={formId + "-rate-error"} variant="body-sm" role="alert" className="text-destructive">{rateError}</Typography>}
+        </div>}
       </> : <>
         <AccountSelect key="account" label="Account" placeholder="Choose an account" accountOptions={accountOptions} value={selectedAccount} onChange={setAccountId} />
         <div className="flex flex-col gap-2">
@@ -233,6 +280,9 @@ function TransactionForm({ accountOptions, activeDate, transaction, onSave, onCa
           pattern="[0-9.,]*[1-9][0-9.,]*"
           required
         />
+        {conversion && <Typography variant="body-sm" className="text-muted-foreground">
+          Amount received · {formatTransactionAmount(conversion.destinationAmount, conversion.destinationCurrencyCode)}
+        </Typography>}
       </div>
       <Typography as="label" variant="label-md" htmlFor={formId + "-date"} className="flex flex-col gap-2">Date
         <DateInput id={formId + "-date"} label="Choose transaction date" value={date} onChange={setDate} />
@@ -245,7 +295,7 @@ function TransactionForm({ accountOptions, activeDate, transaction, onSave, onCa
         {onDelete && <Button type="button" variant="destructive" className="mr-auto" onClick={(event) => onDelete(event.currentTarget)}>Delete</Button>}
         <div className="ml-auto flex flex-wrap justify-end gap-3">
           <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
-          <Button type="submit" disabled={!selection}>{transaction ? "Save changes" : "Add transaction"}</Button>
+          <Button type="submit" disabled={!selection || Boolean(rateError)}>{transaction ? "Save changes" : "Add transaction"}</Button>
         </div>
       </div>
     </form>
@@ -261,7 +311,6 @@ function AccountSelect({
   placeholder,
   accountOptions: { accounts, loading, loadError, retry },
   excludedId,
-  currencyCode,
   value,
   onChange,
 }: {
@@ -269,7 +318,6 @@ function AccountSelect({
   placeholder: string;
   accountOptions: TransactionAccountOptions;
   excludedId?: string | null;
-  currencyCode?: string | null;
   value: TransactionAccount | null;
   onChange: (value: string) => void;
 }) {
@@ -278,7 +326,6 @@ function AccountSelect({
   const [inputValue, setInputValue] = useState("");
   const search = inputValue.trim().toLowerCase();
   const items = accounts.filter((account) => String(account.id) !== excludedId
-    && (currencyCode === undefined || account.currency.code === currencyCode)
     && accountLabel(account).toLowerCase().includes(search));
 
   return <div className="flex flex-col gap-2">

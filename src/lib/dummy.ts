@@ -109,6 +109,14 @@ export function loadDummyTransactions(): Transaction[] {
       if (!hasBaseFields) return false;
 
       if (candidate.type === "transfer") {
+        const conversion = candidate.conversion;
+        if (conversion !== undefined) {
+          if (typeof conversion !== "object" || conversion === null) return false;
+          const { exchangeRate, destinationCurrencyCode, destinationAmount } = conversion as Record<string, unknown>;
+          if (typeof exchangeRate !== "string" || !Number.isFinite(Number(exchangeRate)) || Number(exchangeRate) <= 0 ||
+            !isSupportedCurrencyCode(destinationCurrencyCode) || destinationCurrencyCode === candidate.currencyCode ||
+            typeof destinationAmount !== "number" || !Number.isFinite(destinationAmount) || destinationAmount <= 0) return false;
+        }
         return typeof candidate.sourceAccountId === "string" &&
           typeof candidate.destinationAccountId === "string" &&
           candidate.sourceAccountId !== candidate.destinationAccountId;

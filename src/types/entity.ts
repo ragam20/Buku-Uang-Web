@@ -47,9 +47,15 @@ type TransactionBase = BaseEntity & {
   description?: string;
 }
 
+export type TransferConversion = {
+  exchangeRate: string;
+  destinationCurrencyCode: CurrencyCode;
+  destinationAmount: number;
+};
+
 export type Transaction = TransactionBase & (
   | { type: "income" | "expense"; accountId: string; categoryId: string; categoryName?: string }
-  | { type: "transfer"; sourceAccountId: string; destinationAccountId: string }
+  | { type: "transfer"; sourceAccountId: string; destinationAccountId: string; conversion?: TransferConversion }
 )
 
 export type NewTransaction = Transaction extends infer T
