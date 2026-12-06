@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { SpacerY } from "@/components/space";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,6 @@ import { DateInput } from "@/components/date-input";
 import { isSupportedCurrencyCode } from "@/config/currencies";
 import { accountErrorMessage } from "@/features/account/api/account-error";
 import { accountQueryKey, getListAccounts } from "@/features/account/api/list-accounts";
-import { loadDummyAccounts, loadDummyTransactions } from "@/lib/dummy";
 import { useAuthStore } from "@/lib/stores/auth.store";
 import type { AccountRecord, Transaction } from "@/types/entity";
 import type { TransactionAccountOptions } from "./transaction-form";
@@ -34,8 +33,16 @@ function formatActiveDate(value: string): string {
 
 export function TransactionDaybook() {
   const sessionVersion = useAuthStore((state) => state.sessionVersion);
+  const queryClient = useQueryClient();
+  const accountKey = accountQueryKey(sessionVersion);
+  const recentTransactionsKey = ["recent-transactions", sessionVersion] as const;
+  const { data: transactions = [] } = useQuery<Transaction[]>({
+    queryKey: recentTransactionsKey,
+    queryFn: skipToken,
+    gcTime: Infinity,
+  });
   const accountQuery = useQuery({
-    queryKey: [...accountQueryKey(sessionVersion), "transaction-options"],
+    queryKey: [...accountKey, "transaction-options"],
     queryFn: async ({ signal }) => {
       const accounts = new Map<string, AccountRecord>();
       let page = 1;
@@ -53,13 +60,10 @@ export function TransactionDaybook() {
     },
     networkMode: "always",
   });
-  const [legacyAccounts] = useState(loadDummyAccounts);
-  const [transactions, setTransactions] = useState<Transaction[]>(loadDummyTransactions);
   const [activeDate, setActiveDate] = useState(() => localDateString(new Date()));
   const loadingAccounts = accountQuery.isPending || (accountQuery.isFetching && !accountQuery.data);
   const accountOptions: TransactionAccountOptions = {
     accounts: accountQuery.data ?? [],
-    legacyAccounts,
     loading: loadingAccounts,
     loadError: accountQuery.isError && !loadingAccounts
       ? accountErrorMessage(accountQuery.error, "Could not load accounts.")
@@ -67,9 +71,14 @@ export function TransactionDaybook() {
     retry: () => { void accountQuery.refetch(); },
   };
 
-  const handleTransactionsChange = (nextTransactions: Transaction[], date?: string) => {
-    setTransactions(nextTransactions);
-    if (date !== undefined) setActiveDate(date);
+  const handleCreated = (transaction: Transaction) => {
+    queryClient.setQueryData<Transaction[]>(recentTransactionsKey, (previous = []) => [
+      transaction,
+      ...previous.filter(({ id }) => id !== transaction.id),
+    ]);
+    setActiveDate(transaction.date);
+    void queryClient.cancelQueries({ queryKey: accountKey })
+      .then(() => queryClient.invalidateQueries({ queryKey: accountKey }));
   };
 
   const shiftDate = (amount: number) => {
@@ -80,7 +89,7 @@ export function TransactionDaybook() {
 
   return <>
     <div className="mt-4">
-      <AddTransaction key={sessionVersion} accountOptions={accountOptions} activeDate={activeDate} transactions={transactions} onTransactionsChange={handleTransactionsChange} />
+      <AddTransaction key={sessionVersion} sessionVersion={sessionVersion} accountOptions={accountOptions} activeDate={activeDate} onCreated={handleCreated} />
     </div>
 
     <SpacerY space={4} />
@@ -96,10 +105,12 @@ export function TransactionDaybook() {
       <Button variant="outline" size="icon-sm" aria-label="Next day" disabled={activeDate >= localDateString(new Date())} onClick={() => shiftDate(1)}><ChevronRight /></Button>
     </section>
 
-    <SpacerY space={4} />
+    <Typography variant="body-sm" className="my-4 text-muted-foreground">
+      The summary and list show transactions added in this tab since it was opened or reloaded.
+    </Typography>
     <DailySummary transactions={transactions} date={activeDate} />
 
     <SpacerY space={4} />
-    <ListTransaction key={`${sessionVersion}-${activeDate}`} transactions={transactions} accountOptions={accountOptions} date={activeDate} onTransactionsChange={handleTransactionsChange} />
+    <ListTransaction key={`${sessionVersion}-${activeDate}-${transactions[0]?.id ?? ""}`} transactions={transactions} accounts={accountOptions.accounts} date={activeDate} />
   </>;
 }

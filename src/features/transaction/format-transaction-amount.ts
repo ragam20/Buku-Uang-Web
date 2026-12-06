@@ -5,6 +5,6 @@ const formatters: Record<CurrencyCode, Intl.NumberFormat> = {
   USD: new Intl.NumberFormat("id-ID", { style: "currency", currency: "USD" }),
 };
 
-export function formatTransactionAmount(amount: number, currencyCode: CurrencyCode): string {
+export function formatTransactionAmount(amount: number | `${number}`, currencyCode: CurrencyCode): string {
   return formatters[currencyCode].format(amount);
 }

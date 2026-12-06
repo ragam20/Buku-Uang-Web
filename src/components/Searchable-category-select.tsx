@@ -17,11 +17,12 @@ import type { CategoryOption, CategoryType } from "@/types/entity";
 type SearchableCategorySelectProps = {
   id: string;
   type: CategoryType;
+  disabled?: boolean;
   value: CategoryOption | null;
   onValueChange: (value: CategoryOption | null) => void;
 };
 
-export function SearchableCategorySelect({ id, type, value, onValueChange }: SearchableCategorySelectProps) {
+export function SearchableCategorySelect({ id, type, disabled, value, onValueChange }: SearchableCategorySelectProps) {
   const sessionVersion = useAuthStore((state) => state.sessionVersion);
   const searchInput = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
@@ -63,6 +64,7 @@ export function SearchableCategorySelect({ id, type, value, onValueChange }: Sea
 
   return (
     <Combobox
+      disabled={disabled}
       items={items}
       value={value}
       onValueChange={onValueChange}
