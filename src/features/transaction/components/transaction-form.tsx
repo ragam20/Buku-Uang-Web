@@ -12,6 +12,7 @@ import {
   ComboboxTrigger,
 } from "@/components/ui/combobox";
 import { DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Typography } from "@/components/ui/typography";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -76,6 +77,8 @@ function TransactionForm({ accountOptions, activeDate, transaction, onSave, onCa
   const formId = useId();
   const { accounts, legacyAccounts } = accountOptions;
   const [transactionType, setTransactionType] = useState<Transaction["type"]>(transaction?.type ?? "expense");
+  const [name, setName] = useState(transaction?.name ?? "");
+  const [showNameError, setShowNameError] = useState(false);
   const savedAccountId = transaction && transaction.type !== "transfer" ? transaction.accountId : null;
   const savedSourceAccountId = transaction?.type === "transfer" ? transaction.sourceAccountId : null;
   const savedDestinationAccountId = transaction?.type === "transfer" ? transaction.destinationAccountId : null;
@@ -136,9 +139,15 @@ function TransactionForm({ accountOptions, activeDate, transaction, onSave, onCa
       ...(category.label ? { categoryName: category.label } : {}),
     };
   const today = localDateString(new Date());
+  const trimmedName = name.trim();
+  const nameError = showNameError && !trimmedName;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!trimmedName) {
+      setShowNameError(true);
+      return;
+    }
     if (!selection || !currency || !date || date > today) return;
     const [, fraction] = amount.split(".");
     const numericAmount = Number(amount);
@@ -149,6 +158,7 @@ function TransactionForm({ accountOptions, activeDate, transaction, onSave, onCa
     try {
       onSave({
         ...selection,
+        name: trimmedName,
         amount: numericAmount,
         currencyCode: currency.code,
         date,
@@ -174,6 +184,24 @@ function TransactionForm({ accountOptions, activeDate, transaction, onSave, onCa
           </SelectContent>
         </Select>
       </Typography>
+      <div className="flex flex-col gap-2">
+        <Typography as="label" variant="label-md" htmlFor={formId + "-name"}>Transaction name</Typography>
+        <Input
+          id={formId + "-name"}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          required
+          pattern="\s*\S[\s\S]*"
+          aria-invalid={nameError}
+          aria-describedby={nameError ? formId + "-name-error" : undefined}
+          onInvalid={(event) => {
+            event.preventDefault();
+            setShowNameError(true);
+            event.currentTarget.focus();
+          }}
+        />
+        {nameError && <Typography id={formId + "-name-error"} variant="body-sm" role="alert" className="text-destructive">Enter a transaction name</Typography>}
+      </div>
       {transactionType === "transfer" ? <>
         <AccountSelect key="source" label="Source account" placeholder="Choose source account" accountOptions={accountOptions} value={sourceAccount} onChange={(value) => {
           setSourceAccountId(value);

@@ -40,6 +40,7 @@ export type Currency = BaseEntity & {
 }
 
 type TransactionBase = BaseEntity & {
+  name?: string;
   amount: number;
   currencyCode: CurrencyCode;
   date: string;
@@ -53,6 +54,6 @@ export type Transaction = TransactionBase & (
 
 export type NewTransaction = Transaction extends infer T
   ? T extends BaseEntity
-  ? Omit<T, "id">
+  ? Omit<T, "id" | "name"> & { name: string }
   : never
   : never;

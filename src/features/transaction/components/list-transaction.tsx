@@ -90,7 +90,7 @@ export function ListTransaction({ transactions, accountOptions, date, onTransact
           const categoryName = !isTransfer ? transaction.categoryName
             ?? getCategoriesForType(categories, transaction.type).find((item) => String(item.id) === transaction.categoryId)?.name
             : undefined;
-          const title = transaction.description || categoryName || "Transaction";
+          const title = transaction.name || transaction.description || categoryName || "Transaction";
           const selection = { transaction, title };
           return <li key={transaction.id} className="flex items-center gap-2">
             <button

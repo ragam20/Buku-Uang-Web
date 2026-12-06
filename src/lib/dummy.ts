@@ -103,6 +103,7 @@ export function loadDummyTransactions(): Transaction[] {
       const candidate = value as Record<string, unknown>;
       const hasBaseFields =
         (typeof candidate.id === "string" || typeof candidate.id === "number") &&
+        (candidate.name === undefined || typeof candidate.name === "string") &&
         typeof candidate.amount === "number" && Number.isFinite(candidate.amount) &&
         isSupportedCurrencyCode(candidate.currencyCode) && typeof candidate.date === "string";
       if (!hasBaseFields) return false;
