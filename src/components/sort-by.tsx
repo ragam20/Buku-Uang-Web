@@ -15,7 +15,7 @@ export type SortByOption<Value extends string = string> = {
 
 type SortByProps<Value extends string> = {
   options: readonly SortByOption<Value>[];
-  value: Value;
+  value: Value | null;
   onChange: (value: Value) => void;
   label?: string;
   className?: string;

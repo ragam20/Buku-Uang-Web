@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import type { CurrencyCode } from "@/config/currencies";
-import type { accountSchema, categoryFolderSchema, categoryTypeSchema, childCategorySchema, getMeSchema } from "./response";
+import type { accountSchema, categoryFolderSchema, categoryTypeSchema, childCategorySchema, getMeSchema, ledgerEntrySchema, ledgerEntryTypeSchema } from "./response";
 
 type BaseEntity = {
   id: number | string;
@@ -9,6 +9,9 @@ type BaseEntity = {
 export type User = z.infer<typeof getMeSchema>;
 
 export type AccountRecord = z.infer<typeof accountSchema>;
+
+export type LedgerEntry = z.infer<typeof ledgerEntrySchema>;
+export type LedgerEntryType = z.infer<typeof ledgerEntryTypeSchema>;
 
 export type CategoryType = z.infer<typeof categoryTypeSchema>;
 export type CategoryFolder = z.infer<typeof categoryFolderSchema>;

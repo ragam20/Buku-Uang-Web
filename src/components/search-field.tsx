@@ -17,6 +17,7 @@ const SearchButton = ({ className, ...props }: React.ComponentProps<typeof Butto
 
 interface SearchFieldProps {
   className?: string;
+  label?: string;
   value?: string;
   showSearchButton?: boolean;
   onChange?: (query: string) => void;
@@ -24,6 +25,7 @@ interface SearchFieldProps {
 }
 export const SearchField = ({
   className,
+  label,
   value,
   showSearchButton = true,
   onChange,
@@ -48,7 +50,8 @@ export const SearchField = ({
       <InputGroupInput
         value={query}
         onChange={handleChange}
-        placeholder="Search..."
+        aria-label={label}
+        placeholder={label ?? "Search..."}
       />
       {showSearchButton && (
         <InputGroupAddon align="inline-end" className="py-0">
