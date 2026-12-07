@@ -1,25 +1,26 @@
 import { Typography } from "@/components/ui/typography";
-import { supportedCurrencies } from "@/config/currencies";
-import type { Transaction } from "@/types/entity";
+import { isSupportedCurrencyCode, supportedCurrencies } from "@/config/currencies";
+import type { ListedTransaction } from "@/types/response";
 import { formatTransactionAmount } from "../format-transaction-amount";
 
 type DailySummaryProps = {
-  transactions: Transaction[];
-  date: string;
+  transactions: ListedTransaction[];
 };
 
-export function DailySummary({ transactions, date }: DailySummaryProps) {
-  const dailyTransactions = transactions.filter((transaction) => transaction.date === date);
+export function DailySummary({ transactions }: DailySummaryProps) {
+  const hasExcludedAmounts = transactions.some((transaction) =>
+    transaction.type !== "transfer" && !isSupportedCurrencyCode(transaction.account?.currencyCode));
   const summaries = supportedCurrencies.flatMap(({ code, name, decimalPlaces }) => {
-    const matching = dailyTransactions.filter((transaction) => transaction.currencyCode === code);
-    if (matching.length === 0 && (dailyTransactions.length > 0 || code !== "IDR")) return [];
+    const matching = transactions.filter((transaction) =>
+      (transaction.type === "transfer" ? transaction.sourceAccount : transaction.account)?.currencyCode === code);
+    if (matching.length === 0 && (transactions.length > 0 || code !== "IDR")) return [];
 
     const scale = 10 ** decimalPlaces;
     let income = 0;
     let expense = 0;
     for (const transaction of matching) {
-      if (transaction.type === "income") income += Math.round(transaction.amount * scale);
-      if (transaction.type === "expense") expense += Math.round(transaction.amount * scale);
+      if (transaction.type === "income") income += Math.round(Number(transaction.amount) * scale);
+      if (transaction.type === "expense") expense += Math.round(Number(transaction.amount) * scale);
     }
     return [{ code, name, income: income / scale, expense: expense / scale, net: (income - expense) / scale }];
   });
@@ -27,6 +28,14 @@ export function DailySummary({ transactions, date }: DailySummaryProps) {
   return (
     <section aria-labelledby="transaction-summary-heading" className="border-2 border-ink bg-white px-4 py-2">
       <Typography as="h2" variant="heading-sm" id="transaction-summary-heading">Daily summary</Typography>
+      {hasExcludedAmounts && (
+        <Typography as="p" variant="body-sm" className="mt-2 text-muted-foreground">
+          Totals exclude income and expenses with missing or unsupported currencies.
+        </Typography>
+      )}
+      {summaries.length === 0 && !hasExcludedAmounts && (
+        <Typography as="p" variant="body-sm" className="mt-2 text-muted-foreground">No income or expenses for this date.</Typography>
+      )}
       {summaries.map(({ code, name, income, expense, net }, index) => (
         <div key={code} className={index > 0 ? "mt-3 border-t-2 border-ink pt-3" : "mt-3"}>
           {summaries.length > 1 && <Typography as="h3" variant="label-md" className="mb-2">{name} ({code})</Typography>}

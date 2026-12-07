@@ -2,34 +2,36 @@ import { useState } from "react";
 import { PaginationControls } from "@/components/pagination-controls";
 import { SpacerY } from "@/components/space";
 import { Typography } from "@/components/ui/typography";
-import type { AccountRecord, Transaction } from "@/types/entity";
+import { isSupportedCurrencyCode } from "@/config/currencies";
+import type { ListedTransaction } from "@/types/response";
 import { formatTransactionAmount } from "../format-transaction-amount";
 
 const pageSize = 5;
 
 type ListTransactionProps = {
-  transactions: Transaction[];
-  accounts: Pick<AccountRecord, "id" | "name">[];
-  date: string;
+  transactions: ListedTransaction[];
 };
 
-export function ListTransaction({ transactions, accounts, date }: ListTransactionProps) {
-  const [currentPage, setCurrentPage] = useState(1);
-  const dailyTransactions = transactions.filter((transaction) => transaction.date === date);
-  const totalPages = Math.ceil(dailyTransactions.length / pageSize);
-  const paginatedTransactions = dailyTransactions.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-  const accountName = (id: string) => accounts.find((account) => account.id === id)?.name ?? "Account";
+export function ListTransaction({ transactions }: ListTransactionProps) {
+  const [page, setPage] = useState(1);
+  const totalPages = Math.ceil(transactions.length / pageSize);
+  const currentPage = Math.min(page, Math.max(1, totalPages));
+  const paginatedTransactions = transactions.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   return (
     <section className="border-2 border-ink bg-white px-4 py-2" aria-labelledby="transaction-list-heading">
       <div className="mb-3 flex items-center justify-between">
         <Typography as="h2" variant="heading-sm" id="transaction-list-heading">Transaction list</Typography>
       </div>
-      {dailyTransactions.length ? <ul className="divide-y-2 divide-ink border-y-2 border-ink">
+      {transactions.length ? <ul className="divide-y-2 divide-ink border-y-2 border-ink">
         {paginatedTransactions.map((transaction) => {
           const details = transaction.type === "transfer"
-            ? `${accountName(transaction.sourceAccountId)} → ${accountName(transaction.destinationAccountId)}`
-            : `${transaction.categoryName ?? "Category"} · ${accountName(transaction.accountId)}`;
+            ? `${transaction.sourceAccount?.name ?? "Account"} → ${transaction.destinationAccount?.name ?? "Account"}`
+            : `${transaction.category?.name ?? "Category"} · ${transaction.account?.name ?? "Account"}`;
+          const currencyCode = (transaction.type === "transfer" ? transaction.sourceAccount : transaction.account)?.currencyCode;
+          const amount = isSupportedCurrencyCode(currencyCode)
+            ? formatTransactionAmount(transaction.amount, currencyCode)
+            : [transaction.amount, currencyCode].filter(Boolean).join(" ");
           return <li key={transaction.id} className="flex items-center justify-between gap-4 py-4">
             <span className="min-w-0">
               <Typography as="span" variant="title-md" className="block truncate">{transaction.name}</Typography>
@@ -39,7 +41,7 @@ export function ListTransaction({ transactions, accounts, date }: ListTransactio
               </Typography>}
             </span>
             <Typography as="span" variant="label-lg" className={`shrink-0 tabular-nums ${transaction.type === "income" ? "text-success" : transaction.type === "expense" ? "text-destructive" : "text-ink"}`}>
-              {transaction.type === "income" ? "+" : transaction.type === "expense" ? "−" : "↔"}{formatTransactionAmount(transaction.amount, transaction.currencyCode)}
+              {transaction.type === "income" ? "+" : transaction.type === "expense" ? "−" : "↔"}{amount}
             </Typography>
           </li>;
         })}
@@ -47,7 +49,7 @@ export function ListTransaction({ transactions, accounts, date }: ListTransactio
         <Typography as="p" variant="label-lg">No transactions added for this date</Typography>
       </div>}
       {totalPages > 1 && <SpacerY space={4} />}
-      <PaginationControls currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
+      <PaginationControls currentPage={currentPage} totalPages={totalPages} onPageChange={setPage} />
     </section>
   );
 }

@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { useAuthStore } from "@/lib/stores/auth.store";
 import { ApiErrorResponse } from "@/types/api-response";
-import type { Transaction } from "@/types/entity";
 import { createTransaction } from "../api/create-transaction";
 import { TransactionDialogContent, type TransactionAccountOptions, type TransactionSubmission } from "./transaction-form";
 
@@ -13,7 +12,7 @@ type AddTransactionProps = {
   accountOptions: TransactionAccountOptions;
   activeDate: string;
   sessionVersion: number;
-  onCreated: (transaction: Transaction) => void;
+  onCreated: (date: string) => void;
 };
 
 export function AddTransaction({ accountOptions, activeDate, sessionVersion, onCreated }: AddTransactionProps) {
@@ -26,25 +25,10 @@ export function AddTransaction({ accountOptions, activeDate, sessionVersion, onC
     mutationFn: ({ input }: TransactionSubmission) => createTransaction(input),
     networkMode: "always",
     retry: false,
-    onSuccess: ({ transactionId }, { input, currencyCode, categoryName }) => {
+    onSuccess: (_result, { input }) => {
       if (useAuthStore.getState().sessionVersion !== sessionVersion) return;
 
-      const common = {
-        id: transactionId,
-        name: input.name,
-        date: input.date,
-        description: input.description,
-        currencyCode,
-      };
-      onCreated(input.type === "transfer"
-        ? {
-          ...common,
-          type: input.type,
-          amount: Number(input.amount),
-          sourceAccountId: input.sourceAccountId,
-          destinationAccountId: input.destinationAccountId,
-        }
-        : { ...common, type: input.type, amount: input.amount, accountId: input.accountId, categoryId: input.categoryId, categoryName });
+      onCreated(input.date);
       setOpen(false);
     },
   });

@@ -108,6 +108,36 @@ export type CreateCategoryResponse = ApiResponse<unknown>
 export type UpdateCategoryResponse = ApiResponse<unknown>
 export type RemoveCategoryResponse = ApiResponse<null>
 
+const transactionAccountSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  currencyCode: z.string(),
+})
+
+const listedTransactionSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  description: z.string().nullable(),
+  amount: z.custom<`${number}`>((value) =>
+    typeof value === "string" && /^-?\d{1,17}(?:\.\d{1,4})?$/.test(value),
+  ),
+  type: z.enum(["income", "expense", "transfer"]),
+  transactionDate: z.iso.date(),
+  category: categorySchema.nullable(),
+  account: transactionAccountSchema.nullable(),
+  sourceAccount: transactionAccountSchema.nullable(),
+  destinationAccount: transactionAccountSchema.nullable(),
+})
+
+export const transactionPageSchema = z.object({
+  success: z.literal(true),
+  data: z.array(listedTransactionSchema),
+  meta: z.object({ pagination: paginationSchema }),
+})
+
+export type ListedTransaction = z.infer<typeof listedTransactionSchema>
+export type ListTransactionsResponse = z.infer<typeof transactionPageSchema>
+
 export const createdTransactionSchema = z.object({
   success: z.literal(true),
   data: z.object({
