@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { cn } from "cn";
 import {
   Select,
   SelectContent,
@@ -15,7 +16,7 @@ export type SortByOption<Value extends string = string> = {
 
 type SortByProps<Value extends string> = {
   options: readonly SortByOption<Value>[];
-  value: Value;
+  value: Value | null;
   onChange: (value: Value) => void;
   label?: string;
   className?: string;
@@ -44,7 +45,7 @@ export function SortBy<Value extends string>({
           if (nextValue !== null) onChange(nextValue as Value);
         }}
       >
-        <SelectTrigger id={triggerId} className={className}>
+        <SelectTrigger id={triggerId} className={cn("shadow-[3px_3px_0px_var(--ink)]", className)}>
           <SelectValue placeholder={label} />
         </SelectTrigger>
         <SelectContent>

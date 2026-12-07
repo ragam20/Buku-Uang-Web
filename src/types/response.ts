@@ -118,6 +118,28 @@ export const createdTransactionSchema = z.object({
 
 export type CreateTransactionResponse = z.infer<typeof createdTransactionSchema>
 
+export const ledgerEntryTypeSchema = z.enum(["income", "expense", "transfer", "balance_adjustment"])
+
+export const ledgerEntrySchema = z.object({
+  id: z.uuid(),
+  amount: z.string().regex(/^-?\d+(?:\.\d+)?$/),
+  account: accountSchema.pick({ name: true }).extend({
+    currency: accountSchema.shape.currency.pick({ code: true, decimalPlaces: true }),
+  }),
+  transaction: z.object({
+    type: ledgerEntryTypeSchema,
+    transactionDate: z.iso.date(),
+  }),
+})
+
+export const ledgerEntryPageSchema = z.object({
+  success: z.literal(true),
+  data: z.array(ledgerEntrySchema),
+  meta: z.object({ pagination: paginationSchema }),
+})
+
+export type ListLedgerEntriesResponse = z.infer<typeof ledgerEntryPageSchema>
+
 export type GetExchangeRateResponse = ApiResponse<{
   base: "IDR" | "USD"
   quote: "IDR" | "USD"

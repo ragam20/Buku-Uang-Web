@@ -15,9 +15,18 @@ interface FilterBoxProps {
   onApply?: (query: string) => void
   onReset?: () => void
   triggerClassName?: string
+  showTriggerIcon?: boolean
+  searchLabel?: string
 }
 
-export const FilterBox = ({ children, onApply, onReset, triggerClassName = "w-full" }: FilterBoxProps) => {
+export const FilterBox = ({
+  children,
+  onApply,
+  onReset,
+  triggerClassName = "w-full",
+  showTriggerIcon = false,
+  searchLabel,
+}: FilterBoxProps) => {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
 
@@ -35,7 +44,7 @@ export const FilterBox = ({ children, onApply, onReset, triggerClassName = "w-fu
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button variant="outline" aria-label="Filter" className={triggerClassName} />}>
-        <CiFilter aria-hidden="true" className="size-5 sm:hidden" />
+        <CiFilter aria-hidden="true" className={showTriggerIcon ? "size-5" : "size-5 sm:hidden"} />
         <span className="sr-only sm:not-sr-only">Filter</span>
       </DialogTrigger>
       <DialogContent>
@@ -43,6 +52,7 @@ export const FilterBox = ({ children, onApply, onReset, triggerClassName = "w-fu
           <DialogTitle><Typography as="span" variant="title-md">Filters</Typography></DialogTitle>
           <div className="mt-4 flex flex-col gap-4">
             <SearchField
+              label={searchLabel}
               value={query}
               showSearchButton={false}
               onChange={setQuery}

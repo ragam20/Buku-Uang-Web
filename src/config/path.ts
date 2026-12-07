@@ -39,6 +39,10 @@ export const paths = {
       path: "/dashboard/category",
       getHref: () => paths.app.category.path,
     },
+    balanceHistory: {
+      path: "/dashboard/balance-history",
+      getHref: () => paths.app.balanceHistory.path,
+    },
     analytics: {
       path: "/dashboard/analytics",
       getHref: () => paths.app.analytics.path,
