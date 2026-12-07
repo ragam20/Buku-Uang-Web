@@ -36,8 +36,6 @@ export type TransactionAccountOptions = {
 
 export type TransactionSubmission = {
   input: CreateTransactionInput;
-  currencyCode: CurrencyCode;
-  categoryName?: string;
 };
 
 type TransactionFormProps = {
@@ -162,13 +160,10 @@ function TransactionForm({ accountOptions, activeDate, sessionVersion, pending, 
           amount: decimalAmount,
           ...(exchangeRate ? { exchangeRate } : {}),
         },
-        currencyCode: currency.code,
       });
     } else if (selectedAccount && category) {
       onSave({
         input: { ...common, type: transactionType, accountId: selectedAccount.id, categoryId: category.value, amount: numericAmount },
-        currencyCode: currency.code,
-        categoryName: category.label,
       });
     }
   };

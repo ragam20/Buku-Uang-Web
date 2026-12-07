@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { SpacerY } from "@/components/space";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,8 @@ import { isSupportedCurrencyCode } from "@/config/currencies";
 import { accountErrorMessage } from "@/features/account/api/account-error";
 import { accountQueryKey, getListAccounts } from "@/features/account/api/list-accounts";
 import { useAuthStore } from "@/lib/stores/auth.store";
-import type { AccountRecord, Transaction } from "@/types/entity";
+import type { AccountRecord } from "@/types/entity";
+import { getListTransactions, transactionQueryKey } from "../api/list-transactions";
 import type { TransactionAccountOptions } from "./transaction-form";
 
 function localDateString(date: Date): string {
@@ -35,11 +36,11 @@ export function TransactionDaybook() {
   const sessionVersion = useAuthStore((state) => state.sessionVersion);
   const queryClient = useQueryClient();
   const accountKey = accountQueryKey(sessionVersion);
-  const recentTransactionsKey = ["recent-transactions", sessionVersion] as const;
-  const { data: transactions = [] } = useQuery<Transaction[]>({
-    queryKey: recentTransactionsKey,
-    queryFn: skipToken,
-    gcTime: Infinity,
+  const [activeDate, setActiveDate] = useState(() => localDateString(new Date()));
+  const transactionQuery = useQuery({
+    queryKey: transactionQueryKey(sessionVersion, activeDate),
+    queryFn: ({ signal }) => getListTransactions(activeDate, signal),
+    networkMode: "always",
   });
   const accountQuery = useQuery({
     queryKey: [...accountKey, "transaction-options"],
@@ -60,7 +61,6 @@ export function TransactionDaybook() {
     },
     networkMode: "always",
   });
-  const [activeDate, setActiveDate] = useState(() => localDateString(new Date()));
   const loadingAccounts = accountQuery.isPending || (accountQuery.isFetching && !accountQuery.data);
   const accountOptions: TransactionAccountOptions = {
     accounts: accountQuery.data ?? [],
@@ -71,12 +71,11 @@ export function TransactionDaybook() {
     retry: () => { void accountQuery.refetch(); },
   };
 
-  const handleCreated = (transaction: Transaction) => {
-    queryClient.setQueryData<Transaction[]>(recentTransactionsKey, (previous = []) => [
-      transaction,
-      ...previous.filter(({ id }) => id !== transaction.id),
-    ]);
-    setActiveDate(transaction.date);
+  const handleCreated = (date: string) => {
+    setActiveDate(date);
+    const key = transactionQueryKey(sessionVersion, date);
+    void queryClient.cancelQueries({ queryKey: key })
+      .then(() => queryClient.invalidateQueries({ queryKey: key }));
     void queryClient.cancelQueries({ queryKey: accountKey })
       .then(() => queryClient.invalidateQueries({ queryKey: accountKey }));
   };
@@ -105,12 +104,20 @@ export function TransactionDaybook() {
       <Button variant="outline" size="icon-sm" aria-label="Next day" disabled={activeDate >= localDateString(new Date())} onClick={() => shiftDate(1)}><ChevronRight /></Button>
     </section>
 
-    <Typography variant="body-sm" className="my-4 text-muted-foreground">
-      The summary and list show transactions added in this tab since it was opened or reloaded.
-    </Typography>
-    <DailySummary transactions={transactions} date={activeDate} />
-
     <SpacerY space={4} />
-    <ListTransaction key={`${sessionVersion}-${activeDate}-${transactions[0]?.id ?? ""}`} transactions={transactions} accounts={accountOptions.accounts} date={activeDate} />
+    {transactionQuery.isPending && (
+      <Typography as="p" variant="body-md" role="status">Loading transactions…</Typography>
+    )}
+    {transactionQuery.isError && (
+      <div className="space-y-2">
+        <Typography as="p" variant="body-md" role="alert">Could not load transactions.</Typography>
+        <Button variant="outline" onClick={() => void transactionQuery.refetch()} disabled={transactionQuery.isFetching}>Try again</Button>
+      </div>
+    )}
+    {transactionQuery.data && <>
+      <DailySummary transactions={transactionQuery.data} />
+      <SpacerY space={4} />
+      <ListTransaction key={`${sessionVersion}-${activeDate}`} transactions={transactionQuery.data} />
+    </>}
   </>;
 }
