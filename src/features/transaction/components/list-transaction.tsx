@@ -50,19 +50,26 @@ function TransactionRow({ transaction }: { transaction: ListedTransaction }) {
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const openedFromMenu = useRef(false);
-  const details = transaction.type === "transfer"
-    ? `${transaction.sourceAccount?.name ?? "Account"} → ${transaction.destinationAccount?.name ?? "Account"}`
-    : `${transaction.category?.name ?? "Category"} · ${transaction.account?.name ?? "Account"}`;
-  const currencyCode = (transaction.type === "transfer" ? transaction.sourceAccount : transaction.account)?.currencyCode;
+  const isTransfer = transaction.type === "transfer";
+  const isBalanceAdjustment = transaction.type === "balance_adjustment";
+  const accountName = transaction.account?.name;
+  const typeLabel = isBalanceAdjustment ? "Balance adjustment" : transaction.type;
+  const details = isBalanceAdjustment
+    ? [typeLabel, accountName].filter(Boolean).join(" · ")
+    : isTransfer
+      ? `${transaction.sourceAccount?.name ?? "Account"} → ${transaction.destinationAccount?.name ?? "Account"}`
+      : `${transaction.category?.name ?? "Category"} · ${accountName ?? "Account"}`;
+  const currencyCode = (isTransfer ? transaction.sourceAccount : transaction.account)?.currencyCode;
   const amount = isSupportedCurrencyCode(currencyCode)
     ? formatTransactionAmount(transaction.amount, currencyCode)
     : [transaction.amount, currencyCode].filter(Boolean).join(" ");
   const amountColor = transaction.type === "income" ? "text-success"
     : transaction.type === "expense" ? "text-destructive" : "text-ink";
-  const amountPrefix = transaction.type === "income" ? "+" : transaction.type === "expense" ? "−" : "↔\u00a0";
-  const accountFields = transaction.type === "transfer"
+  const amountPrefix = transaction.type === "income" ? "+" : transaction.type === "expense" ? "−" : isTransfer ? "↔\u00a0" : "";
+  const accountFields = isTransfer
     ? [["Source account", transaction.sourceAccount?.name], ["Destination account", transaction.destinationAccount?.name]]
-    : [["Account", transaction.account?.name], ["Category", transaction.category?.name]];
+    : [["Account", accountName]];
+  if (!isTransfer && !isBalanceAdjustment) accountFields.push(["Category", transaction.category?.name]);
 
   return (
     <li className="flex items-center gap-2">
@@ -110,7 +117,7 @@ function TransactionRow({ transaction }: { transaction: ListedTransaction }) {
             <Typography as="span" variant="heading-sm">{transaction.name}</Typography>
           </DialogTitle>
           <div className="grid min-w-0 gap-1 border-2 border-ink bg-background p-4">
-            <Typography as="p" variant="label-lg" className="capitalize">{transaction.type}</Typography>
+            <Typography as="p" variant="label-lg" className={isBalanceAdjustment ? undefined : "capitalize"}>{typeLabel}</Typography>
             <Typography as="p" variant="numeric-md" className={`wrap-anywhere ${amountColor}`}>
               {amountPrefix}{amount}
             </Typography>

@@ -121,7 +121,7 @@ const listedTransactionSchema = z.object({
   amount: z.custom<`${number}`>((value) =>
     typeof value === "string" && /^-?\d{1,17}(?:\.\d{1,4})?$/.test(value),
   ),
-  type: z.enum(["income", "expense", "transfer"]),
+  type: z.enum(["income", "expense", "transfer", "balance_adjustment"]),
   transactionDate: z.iso.date(),
   category: categorySchema.nullable(),
   account: transactionAccountSchema.nullable(),
