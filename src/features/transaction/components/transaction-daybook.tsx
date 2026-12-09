@@ -37,7 +37,12 @@ export function TransactionDaybook() {
   const sessionVersion = useAuthStore((state) => state.sessionVersion);
   const queryClient = useQueryClient();
   const accountKey = accountQueryKey(sessionVersion);
-  const [activeDate, setActiveDate] = useState(() => localDateString(new Date()));
+  const now = new Date();
+  const localToday = localDateString(now);
+  const utcToday = now.toISOString().slice(0, 10);
+  const lastDate = localToday > utcToday ? localToday : utcToday;
+  const [activeDate, setActiveDate] = useState(localToday);
+  const [revealedTransaction, setRevealedTransaction] = useState<{ id: string; sessionVersion: number }>();
   const transactionQuery = useQuery({
     queryKey: transactionQueryKey(sessionVersion, activeDate),
     queryFn: ({ signal }) => getListTransactions(activeDate, signal),
@@ -72,8 +77,13 @@ export function TransactionDaybook() {
     retry: () => { void accountQuery.refetch(); },
   };
 
-  const handleCreated = (date: string) => {
+  const changeActiveDate = (date: string) => {
+    setRevealedTransaction(undefined);
     setActiveDate(date);
+  };
+
+  const handleCreated = (date: string) => {
+    changeActiveDate(date);
     const key = transactionQueryKey(sessionVersion, date);
     void queryClient.cancelQueries({ queryKey: key })
       .then(() => queryClient.invalidateQueries({ queryKey: key }));
@@ -93,15 +103,38 @@ export function TransactionDaybook() {
     void Promise.all(affectedQueries.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
   };
 
+  const handleUpdated = async (id: string, previousDate: string, date: string) => {
+    const previousKey = transactionQueryKey(sessionVersion, previousDate);
+    const affectedQueries = [previousKey, accountKey, ["ledger-entries", sessionVersion] as const];
+    if (date !== previousDate) affectedQueries.push(transactionQueryKey(sessionVersion, date));
+
+    await Promise.all(affectedQueries.map((queryKey) => queryClient.cancelQueries({ queryKey })));
+    if (useAuthStore.getState().sessionVersion !== sessionVersion) return;
+
+    if (date !== previousDate) {
+      queryClient.setQueryData<ListedTransaction[]>(previousKey, (transactions) =>
+        transactions?.filter((transaction) => transaction.id !== id));
+    }
+    void Promise.all(affectedQueries.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+    setRevealedTransaction({ id, sessionVersion });
+    setActiveDate(date);
+  };
+
   const shiftDate = (amount: number) => {
     const next = new Date(`${activeDate}T00:00:00`);
     next.setDate(next.getDate() + amount);
-    setActiveDate(localDateString(next));
+    changeActiveDate(localDateString(next));
   };
 
   return <>
     <div className="mt-4">
-      <AddTransaction key={sessionVersion} sessionVersion={sessionVersion} accountOptions={accountOptions} activeDate={activeDate} onCreated={handleCreated} />
+      <AddTransaction
+        key={sessionVersion}
+        sessionVersion={sessionVersion}
+        accountOptions={accountOptions}
+        activeDate={activeDate > localToday ? localToday : activeDate}
+        onCreated={handleCreated}
+      />
     </div>
 
     <SpacerY space={4} />
@@ -111,10 +144,10 @@ export function TransactionDaybook() {
       <Typography as="label" variant="label-lg" className="flex items-center gap-3">
         <span className="hidden sm:inline">Active date</span>
         <span className="sm:hidden">Date</span>
-        <DateInput label="Choose active date" value={activeDate} onChange={(date) => { if (date) setActiveDate(date); }} className="w-auto" />
+        <DateInput label="Choose active date" value={activeDate} onChange={(date) => { if (date) changeActiveDate(date); }} maxDate={lastDate} className="w-auto" />
         <Typography as="span" variant="body-sm" className="hidden md:inline">{formatActiveDate(activeDate)}</Typography>
       </Typography>
-      <Button variant="outline" size="icon-sm" aria-label="Next day" disabled={activeDate >= localDateString(new Date())} onClick={() => shiftDate(1)}><ChevronRight /></Button>
+      <Button variant="outline" size="icon-sm" aria-label="Next day" disabled={activeDate >= lastDate} onClick={() => shiftDate(1)}><ChevronRight /></Button>
     </section>
 
     <SpacerY space={4} />
@@ -133,8 +166,12 @@ export function TransactionDaybook() {
       <ListTransaction
         key={`${sessionVersion}-${activeDate}`}
         transactions={transactionQuery.data}
+        accountOptions={accountOptions}
         sessionVersion={sessionVersion}
+        revealedTransactionId={revealedTransaction?.sessionVersion === sessionVersion ? revealedTransaction.id : undefined}
+        onPageChange={() => setRevealedTransaction(undefined)}
         onDeleted={(date, id) => { void handleDeleted(date, id); }}
+        onUpdated={(id, previousDate, date) => { void handleUpdated(id, previousDate, date); }}
       />
     </>}
   </>;

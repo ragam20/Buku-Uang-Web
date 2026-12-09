@@ -13,6 +13,8 @@ import { ApiErrorResponse } from "@/types/api-response";
 import type { ListedTransaction } from "@/types/response";
 import { deleteTransaction } from "../api/delete-transaction";
 import { formatTransactionAmount } from "../format-transaction-amount";
+import { EditTransaction } from "./edit-transaction";
+import type { TransactionAccountOptions } from "./transaction-form";
 
 const pageSize = 5;
 const transactionDateFormatter = new Intl.DateTimeFormat("en-GB", {
@@ -25,17 +27,24 @@ const exchangeRateWholeFormatter = new Intl.NumberFormat("id-ID");
 
 type ListTransactionProps = {
   transactions: ListedTransaction[];
+  accountOptions: TransactionAccountOptions;
   sessionVersion: number;
+  revealedTransactionId?: string;
+  onPageChange: () => void;
   onDeleted: (date: string, id: string) => void;
+  onUpdated: (id: string, previousDate: string, date: string) => void;
 };
 
-export function ListTransaction({ transactions, sessionVersion, onDeleted }: ListTransactionProps) {
+export function ListTransaction({ transactions, accountOptions, sessionVersion, revealedTransactionId, onPageChange, onDeleted, onUpdated }: ListTransactionProps) {
   const [page, setPage] = useState(1);
+  const [editTarget, setEditTarget] = useState<{ transaction: ListedTransaction; draftKey: number } | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<ListedTransaction | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const cancelButton = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef<HTMLButtonElement | null>(null);
+  const editReturnFocus = useRef<HTMLButtonElement | null>(null);
   const submitting = useRef(false);
   const deletion = useMutation({
     mutationFn: (transaction: ListedTransaction) => deleteTransaction(transaction.id),
@@ -52,8 +61,15 @@ export function ListTransaction({ transactions, sessionVersion, onDeleted }: Lis
     onError: () => { submitting.current = false; },
   });
   const totalPages = Math.ceil(transactions.length / pageSize);
-  const currentPage = Math.min(page, Math.max(1, totalPages));
+  const revealedIndex = revealedTransactionId ? transactions.findIndex(({ id }) => id === revealedTransactionId) : -1;
+  const currentPage = revealedIndex >= 0 ? Math.floor(revealedIndex / pageSize) + 1 : Math.min(page, Math.max(1, totalPages));
   const paginatedTransactions = transactions.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  const openEdit = (transaction: ListedTransaction, trigger: HTMLButtonElement | null) => {
+    editReturnFocus.current = trigger;
+    setEditTarget((previous) => ({ transaction, draftKey: (previous?.draftKey ?? 0) + 1 }));
+    setEditOpen(true);
+  };
 
   const openDelete = (transaction: ListedTransaction, trigger: HTMLButtonElement | null) => {
     deletion.reset();
@@ -83,13 +99,26 @@ export function ListTransaction({ transactions, sessionVersion, onDeleted }: Lis
       </div>
       {transactions.length ? <ul className="divide-y-2 divide-ink border-y-2 border-ink">
         {paginatedTransactions.map((transaction) => (
-          <TransactionRow key={transaction.id} transaction={transaction} onDelete={openDelete} />
+          <TransactionRow key={transaction.id} transaction={transaction} onEdit={openEdit} onDelete={openDelete} />
         ))}
       </ul> : <div className="border-y-2 border-ink py-10 text-center">
         <Typography as="p" variant="label-lg">No transactions added for this date</Typography>
       </div>}
       {totalPages > 1 && <SpacerY space={4} />}
-      <PaginationControls currentPage={currentPage} totalPages={totalPages} onPageChange={setPage} />
+      <PaginationControls currentPage={currentPage} totalPages={totalPages} onPageChange={(nextPage) => {
+        onPageChange();
+        setPage(nextPage);
+      }} />
+      {editTarget && <EditTransaction
+        key={editTarget.draftKey}
+        transaction={editTarget.transaction}
+        accountOptions={accountOptions}
+        sessionVersion={sessionVersion}
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        onUpdated={onUpdated}
+        finalFocus={() => editReturnFocus.current?.isConnected ? editReturnFocus.current : heading.current}
+      />}
       <Dialog open={deleteOpen} onOpenChange={(open) => { if (!open) closeDelete(); }}>
         <DialogContent
           initialFocus={cancelButton}
@@ -116,8 +145,9 @@ export function ListTransaction({ transactions, sessionVersion, onDeleted }: Lis
   );
 }
 
-function TransactionRow({ transaction, onDelete }: {
+function TransactionRow({ transaction, onEdit, onDelete }: {
   transaction: ListedTransaction;
+  onEdit: (transaction: ListedTransaction, trigger: HTMLButtonElement | null) => void;
   onDelete: (transaction: ListedTransaction, trigger: HTMLButtonElement | null) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -139,6 +169,12 @@ function TransactionRow({ transaction, onDelete }: {
   const amountColor = transaction.type === "income" ? "text-success"
     : transaction.type === "expense" ? "text-destructive" : "text-ink";
   const amountPrefix = transaction.type === "income" ? "+" : transaction.type === "expense" ? "−" : isTransfer ? "↔\u00a0" : "";
+  const detailRowClassName = isBalanceAdjustment
+    ? "grid gap-1 py-3 sm:grid-cols-[auto_1fr] sm:items-baseline sm:gap-4"
+    : "grid grid-cols-2 items-baseline gap-3 py-3";
+  const detailLabelClassName = isBalanceAdjustment ? "text-ink" : "text-muted-foreground";
+  const detailValueVariant = isBalanceAdjustment ? "body-lg" : "body-md";
+  const detailValueAlignment = isBalanceAdjustment ? "sm:text-right" : "text-right";
   const detailFields = isTransfer
     ? [["Source account", transaction.sourceAccount?.name], ["Destination account", transaction.destinationAccount?.name]]
     : [["Account", accountName]];
@@ -200,12 +236,14 @@ function TransactionRow({ transaction, onDelete }: {
             <DropdownMenuItem onClick={() => { openedFromMenu.current = true; setOpen(true); }}>
               Details
             </DropdownMenuItem>
-            <DropdownMenuItem disabled>Edit</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => {
+              openedFromMenu.current = true;
+              onEdit(transaction, menuButton.current);
+            }}>Edit</DropdownMenuItem>
             <DropdownMenuItem variant="destructive" onClick={() => {
               openedFromMenu.current = true;
               onDelete(transaction, menuButton.current);
             }}>Delete</DropdownMenuItem>
-            <p className="px-1.5 py-1 text-xs text-muted-foreground">Editing is currently unavailable.</p>
           </DropdownMenuContent>
         </DropdownMenu>
         <DialogContent finalFocus={() => {
@@ -214,32 +252,32 @@ function TransactionRow({ transaction, onDelete }: {
           return menuButton.current;
         }}>
           <DialogTitle className="min-w-0 wrap-anywhere pr-8">
-            <Typography as="span" variant="heading-sm">{transaction.name}</Typography>
+            <Typography as="span" variant={isBalanceAdjustment ? "heading-md" : "heading-sm"}>{transaction.name}</Typography>
           </DialogTitle>
           <div className="grid min-w-0 gap-1 border-2 border-ink bg-background p-4">
-            <Typography as="p" variant="label-lg" className={isBalanceAdjustment ? undefined : "capitalize"}>{typeLabel}</Typography>
-            <Typography as="p" variant="numeric-md" className={`wrap-anywhere ${amountColor}`}>
+            <Typography as="p" variant={isBalanceAdjustment ? "title-sm" : "label-lg"} className={isBalanceAdjustment ? "text-ink" : "capitalize"}>{typeLabel}</Typography>
+            <Typography as="p" variant={isBalanceAdjustment ? "numeric-lg" : "numeric-md"} className={`wrap-anywhere ${amountColor}`}>
               {amountPrefix}{amount}
             </Typography>
           </div>
           <dl className="-mt-2 divide-y divide-border">
-            <div className="grid grid-cols-2 items-baseline gap-3 py-3">
-              <Typography as="dt" variant="label-lg" className="text-muted-foreground">Date</Typography>
-              <Typography as="dd" variant="body-md" className="text-right">
+            <div className={detailRowClassName}>
+              <Typography as="dt" variant="label-lg" className={detailLabelClassName}>Date</Typography>
+              <Typography as="dd" variant={detailValueVariant} className={detailValueAlignment}>
                 <time dateTime={transaction.transactionDate}>
                   {transactionDateFormatter.format(new Date(transaction.transactionDate))}
                 </time>
               </Typography>
             </div>
             {detailFields.map(([label, value]) => (
-              <div key={label} className="grid grid-cols-2 items-baseline gap-3 py-3">
-                <Typography as="dt" variant="label-lg" className="text-muted-foreground">{label}</Typography>
-                <Typography as="dd" variant="body-md" className="wrap-anywhere text-right tabular-nums">{value ?? "—"}</Typography>
+              <div key={label} className={detailRowClassName}>
+                <Typography as="dt" variant="label-lg" className={detailLabelClassName}>{label}</Typography>
+                <Typography as="dd" variant={detailValueVariant} className={`wrap-anywhere tabular-nums ${detailValueAlignment}`}>{value ?? "—"}</Typography>
               </div>
             ))}
             <div className="grid gap-1 pt-3">
-              <Typography as="dt" variant="label-lg" className="text-muted-foreground">Description</Typography>
-              <Typography as="dd" variant="body-md" className="whitespace-pre-wrap wrap-anywhere">
+              <Typography as="dt" variant="label-lg" className={detailLabelClassName}>Description</Typography>
+              <Typography as="dd" variant={detailValueVariant} className="whitespace-pre-wrap wrap-anywhere">
                 {transaction.description?.trim() ? transaction.description : "-"}
               </Typography>
             </div>
