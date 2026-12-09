@@ -1,9 +1,18 @@
 import { privateApi } from "@/lib/axios";
+import type { LedgerEntryType } from "@/types/entity";
 import { ledgerEntryPageSchema, type ListLedgerEntriesResponse } from "@/types/response";
 
-type LedgerListParams = {
+export type LedgerFilters = {
+  fromDate?: string;
+  toDate?: string;
+  type?: LedgerEntryType;
+  search?: string;
+};
+
+type LedgerListParams = LedgerFilters & {
   page: number;
   limit: number;
+  sortBy: "asc" | "desc";
 };
 
 export async function listLedgerEntries(params: LedgerListParams, signal: AbortSignal) {
