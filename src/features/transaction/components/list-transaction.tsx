@@ -1,13 +1,17 @@
 import { useRef, useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { EllipsisVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { PaginationControls } from "@/components/pagination-controls";
 import { SpacerY } from "@/components/space";
 import { Typography } from "@/components/ui/typography";
 import { isSupportedCurrencyCode } from "@/config/currencies";
+import { useAuthStore } from "@/lib/stores/auth.store";
+import { ApiErrorResponse } from "@/types/api-response";
 import type { ListedTransaction } from "@/types/response";
+import { deleteTransaction } from "../api/delete-transaction";
 import { formatTransactionAmount } from "../format-transaction-amount";
 
 const pageSize = 5;
@@ -20,49 +24,124 @@ const transactionDateFormatter = new Intl.DateTimeFormat("en-GB", {
 
 type ListTransactionProps = {
   transactions: ListedTransaction[];
+  sessionVersion: number;
+  onDeleted: (date: string, id: string) => void;
 };
 
-export function ListTransaction({ transactions }: ListTransactionProps) {
+export function ListTransaction({ transactions, sessionVersion, onDeleted }: ListTransactionProps) {
   const [page, setPage] = useState(1);
+  const [deleteTarget, setDeleteTarget] = useState<ListedTransaction | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const cancelButton = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef<HTMLButtonElement | null>(null);
+  const submitting = useRef(false);
+  const deletion = useMutation({
+    mutationFn: (transaction: ListedTransaction) => deleteTransaction(transaction.id),
+    networkMode: "always",
+    retry: false,
+    onSuccess: ({ id }, transaction) => {
+      submitting.current = false;
+      if (useAuthStore.getState().sessionVersion !== sessionVersion) return;
+
+      returnFocus.current = null;
+      setDeleteOpen(false);
+      onDeleted(transaction.transactionDate, id);
+    },
+    onError: () => { submitting.current = false; },
+  });
   const totalPages = Math.ceil(transactions.length / pageSize);
   const currentPage = Math.min(page, Math.max(1, totalPages));
   const paginatedTransactions = transactions.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
+  const openDelete = (transaction: ListedTransaction, trigger: HTMLButtonElement | null) => {
+    deletion.reset();
+    returnFocus.current = trigger;
+    setDeleteTarget(transaction);
+    setDeleteOpen(true);
+  };
+
+  const closeDelete = () => {
+    if (!submitting.current) setDeleteOpen(false);
+  };
+
+  const confirmDelete = () => {
+    if (!deleteTarget || submitting.current || useAuthStore.getState().sessionVersion !== sessionVersion) return;
+    submitting.current = true;
+    deletion.mutate(deleteTarget);
+  };
+
+  const deleteError = deletion.error instanceof ApiErrorResponse && deletion.error.httpStatus !== undefined
+    ? deletion.error.message || "Could not delete the transaction. Try again."
+    : "Could not confirm whether the transaction was deleted. Refresh the list before trying again.";
+
   return (
     <section className="border-2 border-ink bg-white px-4 py-2" aria-labelledby="transaction-list-heading">
       <div className="mb-3 flex items-center justify-between">
-        <Typography as="h2" variant="heading-sm" id="transaction-list-heading">Transaction list</Typography>
+        <Typography as="h2" variant="heading-sm" id="transaction-list-heading" ref={heading} tabIndex={-1}>Transaction list</Typography>
       </div>
       {transactions.length ? <ul className="divide-y-2 divide-ink border-y-2 border-ink">
         {paginatedTransactions.map((transaction) => (
-          <TransactionRow key={transaction.id} transaction={transaction} />
+          <TransactionRow key={transaction.id} transaction={transaction} onDelete={openDelete} />
         ))}
       </ul> : <div className="border-y-2 border-ink py-10 text-center">
         <Typography as="p" variant="label-lg">No transactions added for this date</Typography>
       </div>}
       {totalPages > 1 && <SpacerY space={4} />}
       <PaginationControls currentPage={currentPage} totalPages={totalPages} onPageChange={setPage} />
+      <Dialog open={deleteOpen} onOpenChange={(open) => { if (!open) closeDelete(); }}>
+        <DialogContent
+          initialFocus={cancelButton}
+          finalFocus={() => returnFocus.current?.isConnected ? returnFocus.current : heading.current}
+          showCloseButton={!deletion.isPending}
+          aria-busy={deletion.isPending}
+        >
+          <DialogTitle><Typography as="span" variant="title-md">Delete transaction?</Typography></DialogTitle>
+          <DialogDescription className="wrap-break-word">
+            Permanently delete <strong>{deleteTarget?.name}</strong>? This reverses its effect on any linked accounts that are still active.
+          </DialogDescription>
+          {deletion.isError && (
+            <Typography as="p" variant="body-sm" role="alert" className="text-destructive">{deleteError}</Typography>
+          )}
+          <div className="flex flex-wrap justify-end gap-3">
+            <Button ref={cancelButton} type="button" variant="outline" onClick={closeDelete} disabled={deletion.isPending}>Cancel</Button>
+            <Button type="button" variant="destructive" onClick={confirmDelete} disabled={deletion.isPending}>
+              {deletion.isPending ? "Deleting…" : "Delete"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
 
-function TransactionRow({ transaction }: { transaction: ListedTransaction }) {
+function TransactionRow({ transaction, onDelete }: {
+  transaction: ListedTransaction;
+  onDelete: (transaction: ListedTransaction, trigger: HTMLButtonElement | null) => void;
+}) {
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const openedFromMenu = useRef(false);
-  const details = transaction.type === "transfer"
-    ? `${transaction.sourceAccount?.name ?? "Account"} → ${transaction.destinationAccount?.name ?? "Account"}`
-    : `${transaction.category?.name ?? "Category"} · ${transaction.account?.name ?? "Account"}`;
-  const currencyCode = (transaction.type === "transfer" ? transaction.sourceAccount : transaction.account)?.currencyCode;
+  const isTransfer = transaction.type === "transfer";
+  const isBalanceAdjustment = transaction.type === "balance_adjustment";
+  const accountName = transaction.account?.name;
+  const typeLabel = isBalanceAdjustment ? "Balance adjustment" : transaction.type;
+  const details = isBalanceAdjustment
+    ? [typeLabel, accountName].filter(Boolean).join(" · ")
+    : isTransfer
+      ? `${transaction.sourceAccount?.name ?? "Account"} → ${transaction.destinationAccount?.name ?? "Account"}`
+      : `${transaction.category?.name ?? "Category"} · ${accountName ?? "Account"}`;
+  const currencyCode = (isTransfer ? transaction.sourceAccount : transaction.account)?.currencyCode;
   const amount = isSupportedCurrencyCode(currencyCode)
     ? formatTransactionAmount(transaction.amount, currencyCode)
     : [transaction.amount, currencyCode].filter(Boolean).join(" ");
   const amountColor = transaction.type === "income" ? "text-success"
     : transaction.type === "expense" ? "text-destructive" : "text-ink";
-  const amountPrefix = transaction.type === "income" ? "+" : transaction.type === "expense" ? "−" : "↔\u00a0";
-  const accountFields = transaction.type === "transfer"
+  const amountPrefix = transaction.type === "income" ? "+" : transaction.type === "expense" ? "−" : isTransfer ? "↔\u00a0" : "";
+  const accountFields = isTransfer
     ? [["Source account", transaction.sourceAccount?.name], ["Destination account", transaction.destinationAccount?.name]]
-    : [["Account", transaction.account?.name], ["Category", transaction.category?.name]];
+    : [["Account", accountName]];
+  if (!isTransfer && !isBalanceAdjustment) accountFields.push(["Category", transaction.category?.name]);
 
   return (
     <li className="flex items-center gap-2">
@@ -82,7 +161,7 @@ function TransactionRow({ transaction }: { transaction: ListedTransaction }) {
             {amountPrefix}{amount}
           </Typography>
         </DialogTrigger>
-        <DropdownMenu>
+        <DropdownMenu onOpenChange={(open) => { if (open) openedFromMenu.current = false; }}>
           <DropdownMenuTrigger
             ref={menuButton}
             render={<Button variant="ghost" size="icon-sm" />}
@@ -96,9 +175,12 @@ function TransactionRow({ transaction }: { transaction: ListedTransaction }) {
             <DropdownMenuItem onClick={() => { openedFromMenu.current = true; setOpen(true); }}>
               Details
             </DropdownMenuItem>
-            <DropdownMenuItem>Edit</DropdownMenuItem>
-            <DropdownMenuItem variant="destructive">Delete</DropdownMenuItem>
-            <p className="px-1.5 py-1 text-xs text-muted-foreground">Editing and deletion are currently unavailable.</p>
+            <DropdownMenuItem disabled>Edit</DropdownMenuItem>
+            <DropdownMenuItem variant="destructive" onClick={() => {
+              openedFromMenu.current = true;
+              onDelete(transaction, menuButton.current);
+            }}>Delete</DropdownMenuItem>
+            <p className="px-1.5 py-1 text-xs text-muted-foreground">Editing is currently unavailable.</p>
           </DropdownMenuContent>
         </DropdownMenu>
         <DialogContent finalFocus={() => {
@@ -110,7 +192,7 @@ function TransactionRow({ transaction }: { transaction: ListedTransaction }) {
             <Typography as="span" variant="heading-sm">{transaction.name}</Typography>
           </DialogTitle>
           <div className="grid min-w-0 gap-1 border-2 border-ink bg-background p-4">
-            <Typography as="p" variant="label-lg" className="capitalize">{transaction.type}</Typography>
+            <Typography as="p" variant="label-lg" className={isBalanceAdjustment ? undefined : "capitalize"}>{typeLabel}</Typography>
             <Typography as="p" variant="numeric-md" className={`wrap-anywhere ${amountColor}`}>
               {amountPrefix}{amount}
             </Typography>
