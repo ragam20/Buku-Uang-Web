@@ -121,6 +121,10 @@ const listedTransactionSchema = z.object({
   amount: z.custom<`${number}`>((value) =>
     typeof value === "string" && /^-?\d{1,17}(?:\.\d{1,4})?$/.test(value),
   ),
+  appliedExchangeRate: z.string().regex(/^\d{1,15}(?:\.\d{1,18})?$/).nullish(),
+  destinationAmount: z.custom<`${number}`>((value) =>
+    typeof value === "string" && /^\d{1,16}(?:\.\d{1,4})?$/.test(value),
+  ).nullish(),
   type: z.enum(["income", "expense", "transfer", "balance_adjustment"]),
   transactionDate: z.iso.date(),
   category: categorySchema.nullable(),

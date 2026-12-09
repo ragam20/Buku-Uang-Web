@@ -11,11 +11,12 @@ type DateInputProps = {
   value: string;
   onChange: (value: string) => void;
   className?: string;
+  maxDate?: string;
 };
 
-export function DateInput({ id, label, value, onChange, className }: DateInputProps) {
+export function DateInput({ id, label, value, onChange, className, maxDate }: DateInputProps) {
   const [open, setOpen] = useState(false);
-  const today = new Date();
+  const lastDate = maxDate ? new Date(`${maxDate}T00:00:00`) : new Date();
   const selected = value ? new Date(`${value}T00:00:00`) : undefined;
   const displayDate = selected ? format(selected, "dd MMM yyyy") : undefined;
 
@@ -37,8 +38,8 @@ export function DateInput({ id, label, value, onChange, className }: DateInputPr
           required
           selected={selected}
           defaultMonth={selected}
-          endMonth={today}
-          disabled={{ after: today }}
+          endMonth={lastDate}
+          disabled={{ after: lastDate }}
           onSelect={(date) => {
             onChange(format(date, "yyyy-MM-dd"));
             setOpen(false);
