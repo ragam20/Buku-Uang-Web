@@ -12,7 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Typography } from "@/components/ui/typography";
 import type { LedgerEntry, LedgerEntryType } from "@/types/entity";
 import { ledgerEntryTypeSchema } from "@/types/response";
-import { listLedgerEntries } from "../api/list-ledger-entries";
+import { listLedgerEntries, type LedgerFilters } from "../api/list-ledger-entries";
 
 const pageSize = 15;
 
@@ -35,24 +35,40 @@ const sortOptions = [
 
 type SortOrder = (typeof sortOptions)[number]["value"];
 
-function LedgerControls() {
+function LedgerControls({
+  sortBy,
+  onSortChange,
+  onFiltersChange,
+}: {
+  sortBy: SortOrder;
+  onSortChange: (value: SortOrder) => void;
+  onFiltersChange: (filters: LedgerFilters) => void;
+}) {
   const id = useId();
-  const [sortOrder, setSortOrder] = useState<SortOrder | null>(null);
   const [type, setType] = useState<LedgerEntryType | "all">("all");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const invalidRange = Boolean(from && to && from > to);
+
+  const applyFilters = (query: string) => onFiltersChange({
+    search: query.trim() || undefined,
+    fromDate: from || undefined,
+    toDate: to || undefined,
+    type: type === "all" ? undefined : type,
+  });
 
   const resetFilters = () => {
     setType("all");
     setFrom("");
     setTo("");
+    onFiltersChange({});
   };
 
   return <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
     <SortBy
       options={sortOptions}
-      value={sortOrder}
-      onChange={setSortOrder}
+      value={sortBy}
+      onChange={onSortChange}
       label="Sort by date"
       className={buttonVariants({ variant: "outline", className: "w-full data-placeholder:text-ink sm:min-w-40" })}
     />
@@ -60,7 +76,9 @@ function LedgerControls() {
       showTriggerIcon
       triggerClassName="w-full sm:w-auto"
       searchLabel="Search by account name"
+      onApply={applyFilters}
       onReset={resetFilters}
+      applyDisabled={invalidRange}
     >
       <div className="grid gap-2 sm:grid-cols-2">
         <div className="grid gap-1">
@@ -72,6 +90,9 @@ function LedgerControls() {
           <DateInput id={`${id}-to`} label="Choose end date" value={to} onChange={setTo} />
         </div>
       </div>
+      {invalidRange && <Typography as="p" variant="body-sm" role="alert" className="text-destructive">
+        To date must be on or after From date.
+      </Typography>}
       <div className="grid gap-1">
         <Typography as="label" variant="label-md" htmlFor={`${id}-type`}>Type</Typography>
         <Select items={typeOptions} value={type} onValueChange={(value) => {
@@ -89,8 +110,9 @@ function LedgerControls() {
 
 export function ListLedgerEntries({ sessionVersion }: { sessionVersion: number }) {
   const [page, setPage] = useState(1);
-  // Connect the search, filter, and sort selections here once the endpoint supports them.
-  const params = { page, limit: pageSize };
+  const [sortBy, setSortBy] = useState<SortOrder>("desc");
+  const [filters, setFilters] = useState<LedgerFilters>({});
+  const params = { ...filters, sortBy, page, limit: pageSize };
   const query = useQuery({
     queryKey: ["ledger-entries", sessionVersion, params],
     queryFn: ({ signal }) => listLedgerEntries(params, signal),
@@ -110,7 +132,17 @@ export function ListLedgerEntries({ sessionVersion }: { sessionVersion: number }
     <section aria-label="Ledger entries" className="min-w-0 border-2 bg-white px-4 py-2">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Typography as="h2" variant="heading-sm">List</Typography>
-        <LedgerControls />
+        <LedgerControls
+          sortBy={sortBy}
+          onSortChange={(value) => {
+            setSortBy(value);
+            setPage(1);
+          }}
+          onFiltersChange={(value) => {
+            setFilters(value);
+            setPage(1);
+          }}
+        />
       </div>
 
       <SpacerY />
