@@ -21,6 +21,7 @@ const transactionDateFormatter = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
   timeZone: "UTC",
 });
+const exchangeRateWholeFormatter = new Intl.NumberFormat("id-ID");
 
 type ListTransactionProps = {
   transactions: ListedTransaction[];
@@ -138,10 +139,34 @@ function TransactionRow({ transaction, onDelete }: {
   const amountColor = transaction.type === "income" ? "text-success"
     : transaction.type === "expense" ? "text-destructive" : "text-ink";
   const amountPrefix = transaction.type === "income" ? "+" : transaction.type === "expense" ? "−" : isTransfer ? "↔\u00a0" : "";
-  const accountFields = isTransfer
+  const detailFields = isTransfer
     ? [["Source account", transaction.sourceAccount?.name], ["Destination account", transaction.destinationAccount?.name]]
     : [["Account", accountName]];
-  if (!isTransfer && !isBalanceAdjustment) accountFields.push(["Category", transaction.category?.name]);
+  if (!isTransfer && !isBalanceAdjustment) detailFields.push(["Category", transaction.category?.name]);
+
+  if (isTransfer) {
+    const destinationCurrency = transaction.destinationAccount?.currencyCode;
+    const { appliedExchangeRate, destinationAmount } = transaction;
+    if (destinationAmount != null) {
+      const received = isSupportedCurrencyCode(destinationCurrency)
+        ? formatTransactionAmount(destinationAmount, destinationCurrency)
+        : [destinationAmount, destinationCurrency].filter(Boolean).join(" ");
+      detailFields.push(["Amount received", received]);
+    }
+    if (appliedExchangeRate != null) {
+      const [whole, fraction = ""] = appliedExchangeRate.split(".");
+      const decimals = fraction.replace(/0+$/, "");
+      const formattedWhole = exchangeRateWholeFormatter.format(BigInt(whole));
+      const rate = decimals ? `${formattedWhole},${decimals}` : formattedWhole;
+      if (currencyCode && destinationCurrency) {
+        if (currencyCode !== destinationCurrency) {
+          detailFields.push(["Exchange rate", `1 ${currencyCode} = ${rate} ${destinationCurrency}`]);
+        }
+      } else if (rate !== "1") {
+        detailFields.push(["Exchange rate", rate]);
+      }
+    }
+  }
 
   return (
     <li className="flex items-center gap-2">
@@ -206,10 +231,10 @@ function TransactionRow({ transaction, onDelete }: {
                 </time>
               </Typography>
             </div>
-            {accountFields.map(([label, value]) => (
+            {detailFields.map(([label, value]) => (
               <div key={label} className="grid grid-cols-2 items-baseline gap-3 py-3">
                 <Typography as="dt" variant="label-lg" className="text-muted-foreground">{label}</Typography>
-                <Typography as="dd" variant="body-md" className="wrap-anywhere text-right">{value ?? "—"}</Typography>
+                <Typography as="dd" variant="body-md" className="wrap-anywhere text-right tabular-nums">{value ?? "—"}</Typography>
               </div>
             ))}
             <div className="grid gap-1 pt-3">
