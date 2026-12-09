@@ -148,6 +148,13 @@ export const createdTransactionSchema = z.object({
 
 export type CreateTransactionResponse = z.infer<typeof createdTransactionSchema>
 
+export const deletedTransactionSchema = z.object({
+  success: z.literal(true),
+  data: z.object({ id: z.uuid() }),
+})
+
+export type DeleteTransactionResponse = z.infer<typeof deletedTransactionSchema>
+
 export const ledgerEntryTypeSchema = z.enum(["income", "expense", "transfer", "balance_adjustment"])
 
 export const ledgerEntrySchema = z.object({

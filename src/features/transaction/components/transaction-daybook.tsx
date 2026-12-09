@@ -13,6 +13,7 @@ import { accountErrorMessage } from "@/features/account/api/account-error";
 import { accountQueryKey, getListAccounts } from "@/features/account/api/list-accounts";
 import { useAuthStore } from "@/lib/stores/auth.store";
 import type { AccountRecord } from "@/types/entity";
+import type { ListedTransaction } from "@/types/response";
 import { getListTransactions, transactionQueryKey } from "../api/list-transactions";
 import type { TransactionAccountOptions } from "./transaction-form";
 
@@ -80,6 +81,18 @@ export function TransactionDaybook() {
       .then(() => queryClient.invalidateQueries({ queryKey: accountKey }));
   };
 
+  const handleDeleted = async (date: string, id: string) => {
+    const transactionKey = transactionQueryKey(sessionVersion, date);
+    const ledgerKey = ["ledger-entries", sessionVersion] as const;
+    const affectedQueries = [transactionKey, accountKey, ledgerKey];
+    await Promise.all(affectedQueries.map((queryKey) => queryClient.cancelQueries({ queryKey })));
+    if (useAuthStore.getState().sessionVersion !== sessionVersion) return;
+
+    queryClient.setQueryData<ListedTransaction[]>(transactionKey, (transactions) =>
+      transactions?.filter((transaction) => transaction.id !== id));
+    void Promise.all(affectedQueries.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+  };
+
   const shiftDate = (amount: number) => {
     const next = new Date(`${activeDate}T00:00:00`);
     next.setDate(next.getDate() + amount);
@@ -117,7 +130,12 @@ export function TransactionDaybook() {
     {transactionQuery.data && <>
       <DailySummary transactions={transactionQuery.data} />
       <SpacerY space={4} />
-      <ListTransaction key={`${sessionVersion}-${activeDate}`} transactions={transactionQuery.data} />
+      <ListTransaction
+        key={`${sessionVersion}-${activeDate}`}
+        transactions={transactionQuery.data}
+        sessionVersion={sessionVersion}
+        onDeleted={(date, id) => { void handleDeleted(date, id); }}
+      />
     </>}
   </>;
 }
