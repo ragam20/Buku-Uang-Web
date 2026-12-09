@@ -62,6 +62,20 @@ export const ListAccount = () => {
     void queryClient.cancelQueries({ queryKey }).then(() => queryClient.invalidateQueries({ queryKey }));
   };
 
+  const handleAccountSaved = (balanceChanged: boolean) => {
+    refreshAccounts();
+    if (!balanceChanged || useAuthStore.getState().sessionVersion !== sessionVersion) return;
+
+    const affectedKeys = [["transactions", sessionVersion], ["ledger-entries", sessionVersion]] as const;
+    for (const affectedKey of affectedKeys) {
+      void queryClient.cancelQueries({ queryKey: affectedKey }).then(() => {
+        if (useAuthStore.getState().sessionVersion === sessionVersion) {
+          return queryClient.invalidateQueries({ queryKey: affectedKey });
+        }
+      });
+    }
+  };
+
   const applyFilters = (query: string) => {
     const search = query.trim() || undefined;
     setFilters({ search });
@@ -136,7 +150,7 @@ export const ListAccount = () => {
         key={editingAccount.id}
         account={editingAccount}
         onClose={() => setEditingAccount(null)}
-        onSaved={refreshAccounts}
+        onSaved={handleAccountSaved}
       />
     )}
     {removingAccount && (

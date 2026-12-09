@@ -14,7 +14,7 @@ import { updateAccount } from "../api/update-account";
 interface EditAccountProps {
   account: AccountRecord;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (balanceChanged: boolean) => void;
 }
 
 function toBalanceUnits(balance: string) {
@@ -34,7 +34,7 @@ export const EditAccount = ({ account, onClose, onSaved }: EditAccountProps) => 
   const [validationError, setValidationError] = useState("");
   const mutation = useMutation({
     mutationFn: (changes: Parameters<typeof updateAccount>[1]) => updateAccount(account.id, changes),
-    onSuccess: onSaved,
+    onSuccess: (_result, changes) => onSaved(changes.balance !== undefined),
     networkMode: "always",
   });
 
