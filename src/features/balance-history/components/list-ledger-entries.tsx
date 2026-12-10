@@ -57,7 +57,6 @@ function LedgerControls() {
       className={buttonVariants({ variant: "outline", className: "w-full data-placeholder:text-ink sm:min-w-40" })}
     />
     <FilterBox
-      showTriggerIcon
       triggerClassName="w-full sm:w-auto"
       searchLabel="Search by account name"
       onReset={resetFilters}

@@ -46,7 +46,7 @@ export const ListAccount = () => {
   });
 
   const accounts = query.data?.accounts ?? [];
-  const isFiltered = filters.search;
+  const isFiltered = Boolean(filters.search);
   const totalPages = query.data?.pagination.totalPages ?? 0;
   const lastPage = Math.max(1, totalPages);
   const isPageOutOfRange = !!query.data && currentPage > lastPage;
@@ -101,7 +101,7 @@ export const ListAccount = () => {
 
           <div className="flex gap-2">
             <SortBy options={sortOptions} value={sortOrder} onChange={changeSort} />
-            <FilterBox onApply={applyFilters} onReset={resetFilters}></FilterBox>
+            <FilterBox active={isFiltered} onApply={applyFilters} onReset={resetFilters} />
           </div>
         </div>
 
