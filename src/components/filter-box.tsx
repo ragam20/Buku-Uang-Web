@@ -32,6 +32,7 @@ export const FilterBox = ({
   const [query, setQuery] = useState("")
 
   const handleApply = (nextQuery = query) => {
+    if (applyDisabled) return
     setQuery(nextQuery)
     onApply?.(nextQuery)
     setOpen(false)
@@ -66,7 +67,7 @@ export const FilterBox = ({
             <Button type="button" variant="outline" onClick={handleReset}>
               Reset
             </Button>
-            <Button type="button" onClick={() => handleApply()}>
+            <Button type="button" disabled={applyDisabled} onClick={() => handleApply()}>
               Apply
             </Button>
           </div>
