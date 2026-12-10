@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { EllipsisVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -29,19 +29,20 @@ type ListTransactionProps = {
   transactions: ListedTransaction[];
   accountOptions: TransactionAccountOptions;
   sessionVersion: number;
+  isFiltered: boolean;
+  heading: RefObject<HTMLHeadingElement | null>;
   revealedTransactionId?: string;
   onPageChange: () => void;
   onDeleted: (date: string, id: string) => void;
   onUpdated: (id: string, previousDate: string, date: string) => void;
 };
 
-export function ListTransaction({ transactions, accountOptions, sessionVersion, revealedTransactionId, onPageChange, onDeleted, onUpdated }: ListTransactionProps) {
+export function ListTransaction({ transactions, accountOptions, sessionVersion, isFiltered, heading, revealedTransactionId, onPageChange, onDeleted, onUpdated }: ListTransactionProps) {
   const [page, setPage] = useState(1);
   const [editTarget, setEditTarget] = useState<{ transaction: ListedTransaction; draftKey: number } | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<ListedTransaction | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const heading = useRef<HTMLHeadingElement>(null);
   const cancelButton = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef<HTMLButtonElement | null>(null);
   const editReturnFocus = useRef<HTMLButtonElement | null>(null);
@@ -93,16 +94,15 @@ export function ListTransaction({ transactions, accountOptions, sessionVersion, 
     : "Could not confirm whether the transaction was deleted. Refresh the list before trying again.";
 
   return (
-    <section className="border-2 border-ink bg-white px-4 py-2" aria-labelledby="transaction-list-heading">
-      <div className="mb-3 flex items-center justify-between">
-        <Typography as="h2" variant="heading-sm" id="transaction-list-heading" ref={heading} tabIndex={-1}>Transaction list</Typography>
-      </div>
+    <>
       {transactions.length ? <ul className="divide-y-2 divide-ink border-y-2 border-ink">
         {paginatedTransactions.map((transaction) => (
           <TransactionRow key={transaction.id} transaction={transaction} onEdit={openEdit} onDelete={openDelete} />
         ))}
       </ul> : <div className="border-y-2 border-ink py-10 text-center">
-        <Typography as="p" variant="label-lg">No transactions added for this date</Typography>
+        <Typography as="p" variant="label-lg">
+          {isFiltered ? "No transactions match your filters" : "No transactions added for this date"}
+        </Typography>
       </div>}
       {totalPages > 1 && <SpacerY space={4} />}
       <PaginationControls currentPage={currentPage} totalPages={totalPages} onPageChange={(nextPage) => {
@@ -141,7 +141,7 @@ export function ListTransaction({ transactions, accountOptions, sessionVersion, 
           </div>
         </DialogContent>
       </Dialog>
-    </section>
+    </>
   );
 }
 

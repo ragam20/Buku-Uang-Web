@@ -118,7 +118,7 @@ export const ListCategory = ({ sessionVersion }: { sessionVersion: number }) => 
             <div className="min-w-0 flex-1 sm:flex-initial">
               <SortBy options={sortOptions} value={sortBy} onChange={changeSort} className="w-full sm:w-52" />
             </div>
-            <FilterBox onApply={applyFilters} onReset={resetFilters} triggerClassName="w-12 shrink-0 px-0 sm:w-28">
+            <FilterBox active={isFiltered} onApply={applyFilters} onReset={resetFilters} triggerClassName="w-12 shrink-0 px-0 sm:w-28">
               <div className="flex flex-col gap-2">
                 <Typography as="label" variant="label-md" htmlFor={typeId}>Category type</Typography>
                 <Select items={typeOptions} value={draftType} onValueChange={(value) => {

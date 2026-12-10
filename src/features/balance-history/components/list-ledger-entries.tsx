@@ -73,12 +73,10 @@ function LedgerControls({
       className={buttonVariants({ variant: "outline", className: "w-full data-placeholder:text-ink sm:min-w-40" })}
     />
     <FilterBox
-      showTriggerIcon
       triggerClassName="w-full sm:w-auto"
       searchLabel="Search by account name"
       onApply={applyFilters}
       onReset={resetFilters}
-      applyDisabled={invalidRange}
     >
       <div className="grid gap-2 sm:grid-cols-2">
         <div className="grid gap-1">
