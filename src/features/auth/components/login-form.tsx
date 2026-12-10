@@ -1,21 +1,55 @@
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import bklogo from "@/assets/book-header.svg"
-import googleIcon from "@/assets/google.svg"
 import { Form, FormField, PasswordFormField } from "@/components/form"
 import * as z from "zod"
 import { Input } from "@/components/ui/input"
-import { useState } from "react"
+import { useRef, useState } from "react"
+import { Link, useNavigate } from "react-router"
 import { Button } from "@/components/ui/button"
 import { Typography } from "@/components/ui/typography"
+import { paths } from "@/config/path"
+import { login } from "@/features/auth/api/login"
+import { loginByGoogle } from "@/features/auth/api/login-with-google"
+import { startAuthSession } from "@/features/auth/session"
+import { ApiErrorResponse } from "@/types/api-response"
+import { GoogleLoginButton } from "@/components/google-login-btn"
 
 const loginFormSchema = z.object({
-  identifier: z.string().nonempty("field is required"),
-  password: z.string(),
+  identifier: z.string().trim().min(1, "Enter your email or username"),
+  password: z.string().min(1, "Enter your password"),
 })
 export const LoginForm = () => {
-  const [showPassword, setShowPassword] = useState(false);
+  const navigate = useNavigate()
+  const [showPassword, setShowPassword] = useState(false)
+  const submitting = useRef(false)
+  const [signInMethod, setSignInMethod] = useState<"password" | "google" | null>(null)
+  const [requestError, setRequestError] = useState<string | null>(null)
 
-  const onSubmit = () => { };
+  const submit = async (method: "password" | "google", authenticate: () => Promise<{ accessToken: string }>) => {
+    if (submitting.current) return
+    submitting.current = true
+    setSignInMethod(method)
+    setRequestError(null)
+
+    try {
+      const { accessToken } = await authenticate()
+      await startAuthSession(accessToken)
+      navigate(paths.app.root.path, { replace: true })
+    } catch (error) {
+      const apiError = error instanceof ApiErrorResponse ? error : undefined
+      if (method === "google") {
+        setRequestError("Google sign-in failed. Try again.")
+      } else if (apiError?.httpStatus === 401) {
+        setRequestError("Invalid email, username, or password.")
+      } else {
+        const message = apiError?.httpStatus === 400 ? apiError.error?.message : undefined
+        setRequestError(message || "Login is currently unavailable. Try again later.")
+      }
+    } finally {
+      submitting.current = false
+      setSignInMethod(null)
+    }
+  }
 
   return <Card className="w-full min-w-0">
     <CardHeader>
@@ -28,29 +62,38 @@ export const LoginForm = () => {
     </CardHeader>
 
     <CardContent>
-      <Form id="login-form" schema={loginFormSchema} onSubmit={onSubmit}>
+      <Form id="login-form" schema={loginFormSchema} onSubmit={(request) => submit("password", () => login(request))} defaultValues={{ identifier: "", password: "" }}>
         {({ register, errors }) => (
           <>
             <FormField label="Email or Username" error={errors.identifier}>
-              <Input placeholder="example@mail.com or username" type="text" {...register("identifier")} />
+              <Input id="login-identifier" autoComplete="username" placeholder="example@mail.com or username" type="text" {...register("identifier")} />
             </FormField>
 
             <PasswordFormField label="Password" error={errors.password} showPassword={showPassword} setShowPassword={setShowPassword}>
-              <Input id="login-password" placeholder="password" type={showPassword ? "text" : "password"} {...register("password")} />
+              <Input id="login-password" autoComplete="current-password" placeholder="password" type={showPassword ? "text" : "password"} {...register("password")} />
             </PasswordFormField>
           </>
         )}
       </Form>
+      {requestError && (
+        <Typography variant="body-md" role="alert" className="text-destructive">
+          {requestError}
+        </Typography>
+      )}
     </CardContent>
 
     <CardFooter className="flex-col gap-3">
-      <Button type="submit" form="register-form" className="w-full">Login</Button>
-      <Button type="button" variant="outline" className="w-full">
-        <img src={googleIcon} alt="" className="size-5" />
-        Login with Google
+      <Button type="submit" form="login-form" className="w-full" disabled={signInMethod !== null}>
+        {signInMethod === "password" ? "Signing in…" : "Login"}
       </Button>
-
-      <Typography variant="body-sm">Don't have account? <Typography as="span" variant="label-md" className="cursor-pointer border-b">Sign up</Typography></Typography>
+      <GoogleLoginButton
+        disabled={signInMethod !== null}
+        isSubmitting={signInMethod === "google"}
+        onSuccess={(code) => submit("google", () => loginByGoogle({ code }))}
+      />
+      <Typography variant="body-sm">
+        Don't have an account? <Link className="border-b font-medium" to={paths.auth.register.path}>Sign up</Link>
+      </Typography>
     </CardFooter>
 
   </Card>

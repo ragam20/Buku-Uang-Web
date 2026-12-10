@@ -1,115 +1,17 @@
-import type { Account, Category, Currency, NewTransaction, Transaction } from "./entity";
+import type { Category, Currency, Transaction } from "@/types/entity";
+import { isSupportedCurrencyCode, supportedCurrencies } from "@/config/currencies";
 
 const rupiah: Currency = {
   id: "1",
-  name: "Indonesian Rupiah",
-  symbol: "Rp",
-  decimalPlaces: 0,
-  code: "IDR",
+  ...supportedCurrencies[0],
 };
 
 const usDollar: Currency = {
   id: "2",
-  name: "US Dollar",
-  symbol: "$",
-  decimalPlaces: 2,
-  code: "USD",
+  ...supportedCurrencies[1],
 };
 
 export const currencies: Currency[] = [rupiah, usDollar];
-
-export type DummyProfile = {
-  firstName: string;
-  lastName?: string | null;
-  username?: string | null;
-  email?: string | null;
-  imgUrl?: string | null;
-  isEmailVerified?: boolean;
-  currency: Currency;
-};
-
-let dummyProfile: DummyProfile | null = null;
-const profileListeners = new Set<() => void>();
-
-export function loadDummyProfile(): DummyProfile | null {
-  return dummyProfile;
-}
-
-export function saveDummyProfile(profile: DummyProfile): void {
-  dummyProfile = profile;
-  profileListeners.forEach((listener) => listener());
-}
-
-export function clearDummyProfile(): void {
-  dummyProfile = null;
-  profileListeners.forEach((listener) => listener());
-}
-
-export function subscribeToDummyProfile(listener: () => void): () => void {
-  profileListeners.add(listener);
-  return () => profileListeners.delete(listener);
-}
-
-export const initialAccounts: Account[] = [
-  { id: 1, name: "BCA", balance: 4000000, currency: rupiah },
-  { id: 2, name: "BRI", balance: 4200000, currency: rupiah },
-  { id: 3, name: "Dana", balance: 3040000, currency: rupiah },
-  { id: 4, name: "Gopay", balance: 1200000, currency: rupiah },
-];
-
-const accountsStorageKey = "buku-uang:accounts";
-
-export function loadDummyAccounts(): Account[] {
-  if (typeof window === "undefined") return initialAccounts;
-
-  try {
-    const storedAccounts = window.localStorage.getItem(accountsStorageKey);
-    if (storedAccounts === null) return initialAccounts;
-
-    const parsedAccounts: unknown = JSON.parse(storedAccounts);
-    if (!Array.isArray(parsedAccounts)) return initialAccounts;
-
-    const restoredAccounts = parsedAccounts.flatMap((value): Account[] => {
-      if (typeof value !== "object" || value === null) return [];
-
-      const candidate = value as Partial<Account>;
-      if (
-        (typeof candidate.id !== "string" && typeof candidate.id !== "number") ||
-        typeof candidate.name !== "string" ||
-        typeof candidate.balance !== "number" ||
-        !Number.isFinite(candidate.balance)
-      ) return [];
-
-      const storedCurrencyCode = candidate.currency?.code;
-      const currency = storedCurrencyCode
-        ? currencies.find((item) => item.code === storedCurrencyCode)
-        : rupiah;
-      if (!currency) return [];
-
-      return [{
-        id: candidate.id,
-        name: candidate.name,
-        balance: candidate.balance,
-        currency,
-      }];
-    });
-
-    return parsedAccounts.length > 0 && restoredAccounts.length === 0
-      ? initialAccounts
-      : restoredAccounts;
-  } catch {
-    return initialAccounts;
-  }
-}
-
-export function createDummyAccount(account: Omit<Account, "id">): Account {
-  return { ...account, id: window.crypto.randomUUID() };
-}
-
-export function saveDummyAccounts(accounts: Account[]): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(accountsStorageKey, JSON.stringify(accounts));
-}
 
 const transactionsStorageKey = "buku-uang:transactions";
 
@@ -149,31 +51,32 @@ export function loadDummyTransactions(): Transaction[] {
       const candidate = value as Record<string, unknown>;
       const hasBaseFields =
         (typeof candidate.id === "string" || typeof candidate.id === "number") &&
+        (candidate.name === undefined || typeof candidate.name === "string") &&
         typeof candidate.amount === "number" && Number.isFinite(candidate.amount) &&
-        candidate.currencyCode === "IDR" && typeof candidate.date === "string";
+        isSupportedCurrencyCode(candidate.currencyCode) && typeof candidate.date === "string";
       if (!hasBaseFields) return false;
 
       if (candidate.type === "transfer") {
+        const conversion = candidate.conversion;
+        if (conversion !== undefined) {
+          if (typeof conversion !== "object" || conversion === null) return false;
+          const { exchangeRate, destinationCurrencyCode, destinationAmount } = conversion as Record<string, unknown>;
+          if (typeof exchangeRate !== "string" || !Number.isFinite(Number(exchangeRate)) || Number(exchangeRate) <= 0 ||
+            !isSupportedCurrencyCode(destinationCurrencyCode) || destinationCurrencyCode === candidate.currencyCode ||
+            typeof destinationAmount !== "number" || !Number.isFinite(destinationAmount) || destinationAmount <= 0) return false;
+        }
         return typeof candidate.sourceAccountId === "string" &&
           typeof candidate.destinationAccountId === "string" &&
           candidate.sourceAccountId !== candidate.destinationAccountId;
       }
 
       return (candidate.type === "income" || candidate.type === "expense") &&
-        typeof candidate.accountId === "string" && typeof candidate.categoryId === "string";
+        typeof candidate.accountId === "string" && typeof candidate.categoryId === "string" &&
+        (candidate.categoryName === undefined || typeof candidate.categoryName === "string");
     });
   } catch {
     return [];
   }
-}
-
-export function createDummyTransaction(transaction: NewTransaction): Transaction {
-  return { ...transaction, id: window.crypto.randomUUID() };
-}
-
-export function saveDummyTransactions(transactions: Transaction[]): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(transactionsStorageKey, JSON.stringify(transactions));
 }
 
 export const categories: Category[] = [
@@ -429,3 +332,63 @@ export const categories: Category[] = [
   },
 ];
 
+
+export type BudgetExample = {
+  id: string;
+  category: string;
+  amount: number;
+  spent: number;
+  startDate: string;
+  endDate: string;
+};
+
+export const budgetExamples: BudgetExample[] = [
+  {
+    id: "food-november-2026",
+    category: "Food & Groceries",
+    amount: 2_000_000,
+    spent: 1_250_000,
+    startDate: "2026-11-01",
+    endDate: "2026-11-30",
+  },
+  {
+    id: "transportation-november-2026",
+    category: "Transportation",
+    amount: 900_000,
+    spent: 450_000,
+    startDate: "2026-11-01",
+    endDate: "2026-11-30",
+  },
+  {
+    id: "dining-out-november-2026",
+    category: "Dining Out",
+    amount: 500_000,
+    spent: 625_000,
+    startDate: "2026-11-01",
+    endDate: "2026-11-30",
+  },
+  {
+    id: "housing-november-2026",
+    category: "Housing",
+    amount: 5_000_000,
+    spent: 4_000_000,
+    startDate: "2026-11-01",
+    endDate: "2026-11-30",
+  },
+  {
+    id: "shopping-november-2026",
+    category: "Shopping",
+    amount: 1_000_000,
+    spent: 350_000,
+    startDate: "2026-11-01",
+    endDate: "2026-11-30",
+  },
+  {
+    id: "travel-november-2026",
+    category: "Travel",
+    amount: 3_000_000,
+    spent: 1_200_000,
+    startDate: "2026-11-01",
+    endDate: "2026-11-30",
+  },
+];

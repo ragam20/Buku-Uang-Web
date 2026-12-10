@@ -9,7 +9,7 @@ import { PaginationControls } from "@/components/pagination-controls";
 import { Progress, ProgressLabel } from "@/components/ui/progress";
 import { SortBy } from "@/components/sort-by";
 import { paths } from "@/config/path";
-import { budgetExamples, type BudgetExample } from "@/features/budget/data";
+import { budgetExamples, type BudgetExample } from "@/lib/dummy";
 
 const pageSize = 5;
 
@@ -56,8 +56,9 @@ export function ListBudget() {
   const [currentPage, setCurrentPage] = useState(1);
   const [sortBy, setSortBy] = useState<SortOption>("start-newest");
   const [categoryQuery, setCategoryQuery] = useState("");
+  const search = categoryQuery.trim().toLocaleLowerCase();
   const matchingBudgets = budgetExamples.filter((budget) =>
-    budget.category.toLocaleLowerCase().includes(categoryQuery.trim().toLocaleLowerCase()),
+    budget.category.toLocaleLowerCase().includes(search),
   );
   const sortedBudgets = sortBudgets(matchingBudgets, sortBy);
   const totalPages = Math.ceil(sortedBudgets.length / pageSize);
@@ -97,9 +98,10 @@ export function ListBudget() {
           </div>
           <div className="shrink-0">
             <FilterBox
+              active={Boolean(search)}
               onApply={handleFilterApply}
               onReset={handleFilterReset}
-              triggerClassName="w-12 shrink-0 px-0 sm:w-28 sm:px-[18px]"
+              triggerClassName="w-12 shrink-0 px-0 sm:w-28"
             />
           </div>
         </div>

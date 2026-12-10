@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { Sidebar, SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "../components/ui/sidebar";
 import { AppTitle } from "./apptitle";
 import { NavLink, useNavigate } from "react-router";
-import { useSyncExternalStore } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { UserAvatar } from "./user-avatar";
 import {
   DropdownMenu,
@@ -11,7 +11,8 @@ import {
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 import { LogOut, UserRound } from "lucide-react";
-import { clearDummyProfile, loadDummyProfile, subscribeToDummyProfile } from "@/types/dummy";
+import { useUser } from "@/hooks/use-user";
+import { revokeAuthSession } from "@/lib/axios";
 import { paths } from "@/config/path";
 import { truncateText } from "@/lib/utils";
 import { Typography } from "./ui/typography";
@@ -28,7 +29,12 @@ type AppSidebarProps = {
 };
 export const AppSidebar = ({ sidebarMenu }: AppSidebarProps) => {
   const navigate = useNavigate();
-  const profile = useSyncExternalStore(subscribeToDummyProfile, loadDummyProfile, () => null);
+  const { data: profile } = useUser();
+  const logout = useMutation({
+    mutationFn: revokeAuthSession,
+    networkMode: "always",
+    onSuccess: () => navigate(paths.auth.login.path, { replace: true, state: { loggedOut: true } }),
+  });
   const activeButtonStyle = "focus-visible:ring-0 cursor-pointer inline-flex h-10 gap-2 rounded-none border-2 border-solid text-primary! shadow-[3px_3px_0px_var(--ink)]";
   const baseButtonStyle = "focus-visible:outline-2 focus-visible:ring-[var(--ink)] focus-visible:outline-offset-2 focus-visible:ring-2 rounded-none cursor-pointer h-10 hover:border hover:border-solid hover:rounded-none group-data-[collapsible=icon]:p-0.5!";
   return (
@@ -55,16 +61,19 @@ export const AppSidebar = ({ sidebarMenu }: AppSidebarProps) => {
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   variant="destructive"
-                  onClick={() => {
-                    clearDummyProfile();
-                    navigate(paths.auth.login.path, { replace: true, state: { loggedOut: true } });
-                  }}
+                  disabled={logout.isPending}
+                  onClick={() => logout.mutate()}
                 >
                   <LogOut />
-                  Logout
+                  {logout.isPending ? "Logging out…" : "Logout"}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+            {logout.isError && (
+              <Typography as="p" variant="body-sm" role="alert" className="text-destructive">
+                Could not log out. Try again.
+              </Typography>
+            )}
             <div className="h-0.5 mt-2 w-full bg-border" />
           </>
         )}

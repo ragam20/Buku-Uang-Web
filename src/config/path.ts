@@ -13,6 +13,12 @@ export const paths = {
     register: {
       path: "/auth/register",
       getHref: () => paths.auth.register.path,
+    },
+    otp: {
+      path: "/auth/otp",
+    },
+    onboarding: {
+      path: "/auth/onboarding",
     }
   },
 
@@ -32,6 +38,10 @@ export const paths = {
     category: {
       path: "/dashboard/category",
       getHref: () => paths.app.category.path,
+    },
+    balanceHistory: {
+      path: "/dashboard/balance-history",
+      getHref: () => paths.app.balanceHistory.path,
     },
     analytics: {
       path: "/dashboard/analytics",

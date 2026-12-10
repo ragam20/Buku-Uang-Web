@@ -1,78 +1,119 @@
+import { useRef, useState, type FormEvent } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Typography } from "@/components/ui/typography";
-import { SpacerY } from "@/components/space"
+import { SpacerY } from "@/components/space";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import type { Category } from "@/types/entity";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { categoryErrorMessage } from "../api/category-error";
+import type { CategoryType } from "@/types/entity";
+import { categoryNameSchema } from "../api/category-schemas";
+import { createCategory } from "../api/create-category";
+import { categoryQueryKey, listCategoryFolders } from "../api/list-categories";
+import { categoryTypesQueryKey, listCategoryTypes } from "../api/list-category-types";
+import { CategoryTypeField } from "./category-type-field";
 
 type AddCategoryProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  parents: Category[];
   initialParentId: string | null;
+  sessionVersion: number;
+  onClose: () => void;
+  onCreated: () => void;
 };
 
-const types = [
-  { label: "Expense", value: "expense" },
-  { label: "Income", value: "income" },
-];
+export const AddCategory = ({ initialParentId, sessionVersion, onClose, onCreated }: AddCategoryProps) => {
+  const [name, setName] = useState("");
+  const [parentId, setParentId] = useState(initialParentId);
+  const [type, setType] = useState<CategoryType>("expense");
+  const [validationError, setValidationError] = useState("");
+  const submitting = useRef(false);
+  const folders = useQuery({
+    queryKey: [...categoryQueryKey(sessionVersion), "folder-options"],
+    queryFn: ({ signal }) => listCategoryFolders(signal),
+    networkMode: "always",
+  });
+  const types = useQuery({
+    queryKey: categoryTypesQueryKey(sessionVersion),
+    queryFn: ({ signal }) => listCategoryTypes(signal),
+    networkMode: "always",
+  });
+  const mutation = useMutation({
+    mutationFn: createCategory,
+    onSuccess: onCreated,
+    onError: () => { submitting.current = false; },
+    networkMode: "always",
+  });
+  const parentOptions = folders.data ?? [];
+  const selectedParent = parentOptions.find(({ value }) => value === parentId);
+  const selectedType = types.data?.some(({ value }) => value === type);
 
-export const AddCategory = ({ open, onOpenChange, parents, initialParentId }: AddCategoryProps) => {
-  return <Dialog open={open} onOpenChange={onOpenChange}>
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (submitting.current || !selectedParent || !selectedType) return;
+
+    mutation.reset();
+    const result = categoryNameSchema.safeParse(name);
+    if (!result.success) {
+      setValidationError(result.error.issues[0].message);
+      return;
+    }
+
+    setValidationError("");
+    submitting.current = true;
+    mutation.mutate({ name: result.data, parentId: selectedParent.value, type }, { onSuccess: onClose });
+  };
+
+  const error = validationError || (mutation.isError && categoryErrorMessage(mutation.error, "Could not add the category. Try again."));
+
+  return <Dialog open onOpenChange={(open) => !open && !submitting.current && onClose()}>
     <DialogContent>
-      <div className="pt-2">
+      <form className="pt-2" onSubmit={handleSubmit}>
         <DialogTitle><Typography as="span" variant="title-md">Add new category</Typography></DialogTitle>
 
-        <div className="mt-4">
-          <div className="flex flex-col gap-2">
-            <Typography as="label" variant="label-md" htmlFor="category-name">Name</Typography>
-            <Input id="category-name" placeholder="example: education" />
-          </div>
-
-          <SpacerY />
-
-          <div className="flex flex-col gap-2">
-            <Typography as="label" variant="label-md" htmlFor="category-parent">Parent folder</Typography>
-            <Select items={parents.map((parent) => ({ label: parent.name, value: String(parent.id) }))} defaultValue={initialParentId ?? undefined}>
-              <SelectTrigger id="category-parent" className="w-full">
-                <SelectValue placeholder="Choose a parent folder" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  {parents.map((parent) => (
-                    <SelectItem key={parent.id} value={String(parent.id)}>{parent.name}</SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <SpacerY />
-
-          <div className="flex flex-col gap-2">
-            <Typography as="label" variant="label-md" htmlFor="category-type">Type</Typography>
-            <Select items={types} defaultValue="expense">
-              <SelectTrigger id="category-type" className="w-full">
-                <SelectValue placeholder="Choose a type" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  {types.map((type) => (
-                    <SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
+        <div className="mt-4 flex flex-col gap-2">
+          <Typography as="label" variant="label-md" htmlFor="category-name">Name</Typography>
+          <Input id="category-name" placeholder="example: education" value={name} onChange={(event) => setName(event.target.value)} disabled={mutation.isPending} required />
         </div>
 
         <SpacerY />
 
-        <div className="w-full flex items-center justify-end">
-          <Button type="button" onClick={() => onOpenChange(false)}>Add</Button>
+        <div className="flex flex-col gap-2">
+          <Typography as="label" variant="label-md" htmlFor="category-parent">Parent folder</Typography>
+          <Select items={parentOptions} value={selectedParent?.value ?? null} onValueChange={setParentId} disabled={mutation.isPending || parentOptions.length === 0}>
+            <SelectTrigger id="category-parent" className="w-full">
+              <SelectValue placeholder="Choose a parent folder" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {parentOptions.map(({ value, label }) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+          {folders.isPending && <Typography as="p" variant="body-sm" role="status">Loading folders…</Typography>}
+          {folders.isError && (
+            <div className="flex items-center gap-2">
+              <Typography as="p" variant="body-sm" role="alert" className="text-destructive">
+                {categoryErrorMessage(folders.error, "Could not load folders.")}
+              </Typography>
+              <Button type="button" variant="outline" size="sm" disabled={folders.isFetching} onClick={() => void folders.refetch()}>Retry</Button>
+            </div>
+          )}
+          {folders.isSuccess && parentOptions.length === 0 && (
+            <Typography as="p" variant="body-sm">Create a folder before adding a category.</Typography>
+          )}
         </div>
-      </div>
+
+        <SpacerY />
+
+        <CategoryTypeField id="category-type" value={type} onChange={setType} disabled={mutation.isPending} query={types} />
+
+        <SpacerY />
+
+        {error && <Typography as="p" variant="body-sm" role="alert" className="mb-2 text-destructive">{error}</Typography>}
+        <div className="flex w-full items-center justify-end">
+          <Button type="submit" disabled={mutation.isPending || !selectedParent || !selectedType}>{mutation.isPending ? "Adding…" : "Add"}</Button>
+        </div>
+      </form>
     </DialogContent>
-  </Dialog>
-}
+  </Dialog>;
+};

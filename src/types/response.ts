@@ -1,0 +1,191 @@
+import * as z from "zod"
+
+export type ApiResponse<Data> = {
+  success: boolean
+  data: Data
+  timestamp: string
+}
+
+export const accessTokenSchema = z.object({
+  accessToken: z.string().min(1),
+})
+
+export type AccessTokenResponse = ApiResponse<z.infer<typeof accessTokenSchema>>
+
+const userSettingsSchema = z.object({
+  id: z.string(),
+  baseCurrency: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+})
+
+export const getMeSchema = z.object({
+  id: z.string(),
+  firstName: z.string(),
+  lastName: z.string().nullable(),
+  username: z.string().nullable(),
+  email: z.string().nullable(),
+  imgUrl: z.string().nullable(),
+  emailVerifiedAt: z.string().nullable(),
+  onboardingAt: z.iso.datetime().nullable(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  settings: z.array(userSettingsSchema),
+})
+
+export const onboardingResponseSchema = z.object({
+  user: getMeSchema.omit({ settings: true }),
+  userSettings: getMeSchema.shape.settings,
+})
+
+export type GetMeResponse = ApiResponse<z.infer<typeof getMeSchema>>
+export type OnboardingResponse = ApiResponse<z.infer<typeof onboardingResponseSchema>>
+
+const paginationSchema = z.object({
+  page: z.int().positive(),
+  limit: z.int().positive(),
+  total: z.int().nonnegative(),
+  totalPages: z.int().nonnegative(),
+})
+
+export const accountBalanceSchema = z.string().trim().regex(/^-?\d{1,16}(?:\.\d{1,4})?$/,
+  "Enter a balance with up to 16 whole digits and four fractional digits")
+
+export const accountSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  balance: accountBalanceSchema,
+  currency: z.object({
+    id: z.string(),
+    code: z.string(),
+    name: z.string(),
+    symbol: z.string(),
+    decimalPlaces: z.int().min(0).max(100),
+  }),
+})
+
+export const accountPageSchema = z.object({
+  success: z.literal(true),
+  data: z.array(accountSchema),
+  meta: z.object({ pagination: paginationSchema }),
+})
+
+export type ListAccountsResponse = z.infer<typeof accountPageSchema>
+export type CreateAccountResponse = ApiResponse<unknown>
+export type UpdateAccountResponse = ApiResponse<unknown>
+export type RemoveAccountResponse = ApiResponse<null>
+
+export const categoryTypeSchema = z.enum(["income", "expense"])
+
+const categorySchema = z.object({ id: z.uuid(), name: z.string() })
+
+export const childCategorySchema = categorySchema.extend({
+  parentId: z.uuid(),
+  type: categoryTypeSchema,
+})
+
+export const categoryFolderSchema = categorySchema.extend({
+  parentId: z.null(),
+  children: z.array(childCategorySchema),
+})
+
+export const categoryPageSchema = z.object({
+  success: z.literal(true),
+  data: z.array(categoryFolderSchema),
+  meta: z.object({
+    pagination: paginationSchema.extend({ hasNextPage: z.boolean() }),
+  }),
+})
+
+export const categoryTypesSchema = z.object({
+  success: z.literal(true),
+  data: z.array(z.object({ value: categoryTypeSchema, label: z.string() })),
+})
+
+export type ListCategoriesResponse = z.infer<typeof categoryPageSchema>
+export type ListCategoryTypesResponse = z.infer<typeof categoryTypesSchema>
+export type CreateCategoryResponse = ApiResponse<unknown>
+export type UpdateCategoryResponse = ApiResponse<unknown>
+export type RemoveCategoryResponse = ApiResponse<null>
+
+const transactionAccountSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  currencyCode: z.string(),
+})
+
+const listedTransactionSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  description: z.string().nullable(),
+  amount: z.custom<`${number}`>((value) =>
+    typeof value === "string" && /^-?\d{1,17}(?:\.\d{1,4})?$/.test(value),
+  ),
+  appliedExchangeRate: z.string().regex(/^\d{1,15}(?:\.\d{1,18})?$/).nullish(),
+  destinationAmount: z.custom<`${number}`>((value) =>
+    typeof value === "string" && /^\d{1,16}(?:\.\d{1,4})?$/.test(value),
+  ).nullish(),
+  type: z.enum(["income", "expense", "transfer", "balance_adjustment"]),
+  transactionDate: z.iso.date(),
+  category: categorySchema.nullable(),
+  account: transactionAccountSchema.nullable(),
+  sourceAccount: transactionAccountSchema.nullable(),
+  destinationAccount: transactionAccountSchema.nullable(),
+})
+
+export const transactionPageSchema = z.object({
+  success: z.literal(true),
+  data: z.array(listedTransactionSchema),
+  meta: z.object({ pagination: paginationSchema }),
+})
+
+export type ListedTransaction = z.infer<typeof listedTransactionSchema>
+export type ListTransactionsResponse = z.infer<typeof transactionPageSchema>
+
+export const createdTransactionSchema = z.object({
+  success: z.literal(true),
+  data: z.object({
+    type: z.enum(["income", "expense", "transfer"]),
+    transactionId: z.uuid(),
+  }),
+})
+
+export type CreateTransactionResponse = z.infer<typeof createdTransactionSchema>
+
+export const deletedTransactionSchema = z.object({
+  success: z.literal(true),
+  data: z.object({ id: z.uuid() }),
+})
+
+export type DeleteTransactionResponse = z.infer<typeof deletedTransactionSchema>
+
+export const ledgerEntryTypeSchema = z.enum(["income", "expense", "transfer", "balance_adjustment"])
+
+export const ledgerEntrySchema = z.object({
+  id: z.uuid(),
+  amount: z.string().regex(/^-?\d+(?:\.\d+)?$/),
+  account: accountSchema.pick({ name: true }).extend({
+    currency: accountSchema.shape.currency.pick({ code: true, decimalPlaces: true }),
+  }),
+  transaction: z.object({
+    type: ledgerEntryTypeSchema,
+    transactionDate: z.iso.date(),
+  }),
+})
+
+export const ledgerEntryPageSchema = z.object({
+  success: z.literal(true),
+  data: z.array(ledgerEntrySchema),
+  meta: z.object({ pagination: paginationSchema }),
+})
+
+export type ListLedgerEntriesResponse = z.infer<typeof ledgerEntryPageSchema>
+
+export type GetExchangeRateResponse = ApiResponse<{
+  base: "IDR" | "USD"
+  quote: "IDR" | "USD"
+  rate: string
+  rateDate: string | null
+  provider: string
+  updatedAt: string
+}>

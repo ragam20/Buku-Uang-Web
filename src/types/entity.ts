@@ -1,15 +1,25 @@
+import type { z } from "zod";
+import type { CurrencyCode } from "@/config/currencies";
+import type { accountSchema, categoryFolderSchema, categoryTypeSchema, childCategorySchema, getMeSchema, ledgerEntrySchema, ledgerEntryTypeSchema } from "./response";
+
 type BaseEntity = {
   id: number | string;
 }
 
-export type User = BaseEntity & {
-  username: string | null;
-  firstName: string;
-  imgUrl: string | null;
-  lastName?: string | null;
-  email?: string | null;
-  isEmailVerified: boolean;
-  onBoarding: boolean;
+export type User = z.infer<typeof getMeSchema>;
+
+export type AccountRecord = z.infer<typeof accountSchema>;
+
+export type LedgerEntry = z.infer<typeof ledgerEntrySchema>;
+export type LedgerEntryType = z.infer<typeof ledgerEntryTypeSchema>;
+
+export type CategoryType = z.infer<typeof categoryTypeSchema>;
+export type CategoryFolder = z.infer<typeof categoryFolderSchema>;
+export type CategoryRecord = CategoryFolder | z.infer<typeof childCategorySchema>;
+
+export type CategoryOption = {
+  value: string;
+  label: string;
 }
 
 export type Category = BaseEntity & {
@@ -17,12 +27,6 @@ export type Category = BaseEntity & {
   name: string;
   type?: string;
   children?: Category[];
-}
-
-export type Account = BaseEntity & {
-  name: string;
-  balance: number;
-  currency: Currency
 }
 
 export type Currency = BaseEntity & {
@@ -33,19 +37,20 @@ export type Currency = BaseEntity & {
 }
 
 type TransactionBase = BaseEntity & {
+  name?: string;
   amount: number;
-  currencyCode: "IDR";
+  currencyCode: CurrencyCode;
   date: string;
   description?: string;
 }
 
-export type Transaction = TransactionBase & (
-  | { type: "income" | "expense"; accountId: string; categoryId: string }
-  | { type: "transfer"; sourceAccountId: string; destinationAccountId: string }
-)
+export type TransferConversion = {
+  exchangeRate: string;
+  destinationCurrencyCode: CurrencyCode;
+  destinationAmount: number;
+};
 
-export type NewTransaction = Transaction extends infer T
-  ? T extends BaseEntity
-  ? Omit<T, "id">
-  : never
-  : never;
+export type Transaction = TransactionBase & (
+  | { type: "income" | "expense"; accountId: string; categoryId: string; categoryName?: string }
+  | { type: "transfer"; sourceAccountId: string; destinationAccountId: string; conversion?: TransferConversion }
+)

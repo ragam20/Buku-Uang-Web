@@ -49,7 +49,7 @@ export function buildAnalytics(transactions: Transaction[], categories: Category
 
   for (const transaction of transactions) {
     const { type, date, amount } = transaction;
-    if (type === "transfer" || date > range.end) continue;
+    if (transaction.currencyCode !== "IDR" || type === "transfer" || date > range.end) continue;
     const month = months.get(date.slice(0, 7));
     if (month) {
       month.net += type === "income" ? amount : -amount;

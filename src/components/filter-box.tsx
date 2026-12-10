@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react"
+import { Check } from "lucide-react"
 import { CiFilter } from "react-icons/ci"
 import { SearchField } from "./search-field"
 import { Button } from "./ui/button"
@@ -15,9 +16,18 @@ interface FilterBoxProps {
   onApply?: (query: string) => void
   onReset?: () => void
   triggerClassName?: string
+  searchLabel?: string
+  active?: boolean
 }
 
-export const FilterBox = ({ children, onApply, onReset, triggerClassName = "w-full" }: FilterBoxProps) => {
+export const FilterBox = ({
+  children,
+  onApply,
+  onReset,
+  triggerClassName = "w-full",
+  searchLabel,
+  active = false,
+}: FilterBoxProps) => {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
 
@@ -34,15 +44,17 @@ export const FilterBox = ({ children, onApply, onReset, triggerClassName = "w-fu
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" aria-label="Filter" className={triggerClassName} />}>
-        <CiFilter aria-hidden="true" className="size-5 sm:hidden" />
+      <DialogTrigger render={<Button variant="outline" aria-label={active ? "Filter, filters active" : "Filter"} className={triggerClassName} />}>
+        <CiFilter aria-hidden="true" className="size-5 shrink-0" />
         <span className="sr-only sm:not-sr-only">Filter</span>
+        {active && <Check aria-hidden="true" className="size-3.5 shrink-0 text-success" />}
       </DialogTrigger>
       <DialogContent>
         <div className="pt-2">
           <DialogTitle><Typography as="span" variant="title-md">Filters</Typography></DialogTitle>
           <div className="mt-4 flex flex-col gap-4">
             <SearchField
+              label={searchLabel}
               value={query}
               showSearchButton={false}
               onChange={setQuery}

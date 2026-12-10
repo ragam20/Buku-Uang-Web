@@ -1,18 +1,20 @@
 import { Typography } from "@/components/ui/typography";
-import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Camera } from "lucide-react";
 import { UserAvatar } from "@/components/user-avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { queryClient, userQueryKey } from "@/lib/react-query";
+import { useAuthStore } from "@/lib/stores/auth.store";
+import type { User } from "@/types/entity";
 
 type ProfilePhotoEditorProps = {
-  user: ComponentProps<typeof UserAvatar>["user"];
-  onSavePhoto: (file: File | null) => Promise<void>;
+  user: User;
 };
 
 type SelectedPhoto = { file: File; url: string };
 
-export function ProfilePhotoEditor({ user, onSavePhoto }: ProfilePhotoEditorProps) {
+export function ProfilePhotoEditor({ user }: ProfilePhotoEditorProps) {
   const [open, setOpen] = useState(false);
   // undefined keeps the current photo; null stages its removal.
   const [selection, setSelection] = useState<SelectedPhoto | null>();
@@ -76,8 +78,23 @@ export function ProfilePhotoEditor({ user, onSavePhoto }: ProfilePhotoEditorProp
     setIsSaving(true);
     setError("");
 
+    const { sessionVersion } = useAuthStore.getState();
     try {
-      await onSavePhoto(selection ? selection.file : null);
+      const imgUrl = selection ? await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === "string") resolve(reader.result);
+          else reject(new Error("The photo could not be read."));
+        };
+        reader.onerror = () => reject(new Error("The photo could not be read."));
+        reader.onabort = () => reject(new Error("Reading the photo was interrupted."));
+        reader.readAsDataURL(selection.file);
+      }) : null;
+      if (useAuthStore.getState().sessionVersion !== sessionVersion) return;
+
+      queryClient.setQueryData<User | null>(userQueryKey, (profile) =>
+        profile?.id === user.id ? { ...profile, imgUrl } : profile,
+      );
       setAnnouncement(selection === null ? "Profile photo removed." : "Profile photo updated.");
       setOpen(false);
       resetDraft();

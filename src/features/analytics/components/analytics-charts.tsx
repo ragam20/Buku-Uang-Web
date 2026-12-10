@@ -4,7 +4,7 @@ import {
 } from "recharts";
 import { format, parseISO } from "date-fns";
 import { Typography } from "@/components/ui/typography";
-import type { AnalyticsReport, DateRange } from "./data";
+import type { AnalyticsReport, DateRange } from "../report";
 
 const rupiah = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
 const compact = new Intl.NumberFormat("id-ID", { notation: "compact", maximumFractionDigits: 1 });
@@ -32,7 +32,7 @@ export function AnalyticsCharts({ report, range }: { report: AnalyticsReport; ra
           <div>
             <Typography id="income-expense-title" as="h2" variant="heading-sm">Income vs Expense</Typography>
             <Typography variant="body-sm" className="text-muted-foreground">
-              {report.interval} · {periodLabel}
+              {report.interval} · {periodLabel} · IDR
             </Typography>
           </div>
           <dl className="flex min-w-0 flex-wrap gap-x-6 gap-y-2 text-sm">
@@ -63,7 +63,7 @@ export function AnalyticsCharts({ report, range }: { report: AnalyticsReport; ra
       </section>
 
       <section className={panel} aria-labelledby="spending-title">
-        <Typography id="spending-title" as="h2" variant="heading-sm">Spending Breakdown</Typography>
+        <Typography id="spending-title" as="h2" variant="heading-sm">Spending Breakdown (IDR)</Typography>
         {spending.length ? <>
           <div className="h-48">
             <ResponsiveContainer width="100%" height="100%">

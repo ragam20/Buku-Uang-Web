@@ -1,4 +1,4 @@
-import { createBrowserRouter, RouterProvider } from "react-router"
+import { createBrowserRouter, Navigate, RouterProvider } from "react-router"
 import { paths } from "../config/path"
 import LandingPage from "./pages/landing"
 import { ProtectedLayout } from "../lib/protected-layout"
@@ -8,10 +8,12 @@ import BudgetPage from "./pages/dashboard/budget/page"
 import BudgetDetailPage from "./pages/dashboard/budget/detail"
 import AccountPage from "./pages/dashboard/account/page"
 import CategoryPage from "./pages/dashboard/category/page"
+import BalanceHistoryPage from "./pages/dashboard/balance-history/page"
 import SettingPage from "./pages/dashboard/setting/page"
 import ProfilePage from "./pages/dashboard/user/profile"
 import LoginPage from "./pages/auth/login"
 import RegisterPage from "./pages/auth/register"
+import OnboardingPage from "./pages/auth/onboarding"
 
 const createRouter = createBrowserRouter([
   {
@@ -25,6 +27,14 @@ const createRouter = createBrowserRouter([
   {
     path: paths.auth.register.path,
     Component: RegisterPage,
+  },
+  {
+    path: paths.auth.otp.path,
+    element: <Navigate to={paths.auth.login.path} replace />,
+  },
+  {
+    path: paths.auth.onboarding.path,
+    Component: OnboardingPage,
   },
   {
     path: paths.app.profile.path,
@@ -67,6 +77,10 @@ const createRouter = createBrowserRouter([
       {
         path: paths.app.category.path,
         Component: CategoryPage,
+      },
+      {
+        path: paths.app.balanceHistory.path,
+        Component: BalanceHistoryPage,
       },
       {
         path: paths.app.setting.path,

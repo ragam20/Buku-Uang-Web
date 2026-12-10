@@ -1,35 +1,65 @@
-import { useId, useState, type ComponentProps, type FormEvent } from "react";
+import { useId, useRef, useState, type ComponentProps, type FormEvent } from "react";
+import { skipToken, useQuery } from "@tanstack/react-query";
+import { CurrencyInput } from "@/components/currency-input";
+import { SearchableCategorySelect } from "@/components/Searchable-category-select";
 import { Button } from "@/components/ui/button";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxTrigger,
+} from "@/components/ui/combobox";
 import { DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Typography } from "@/components/ui/typography";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { categories } from "@/types/dummy";
-import type { Account, Category, NewTransaction, Transaction } from "@/types/entity";
+import type { AccountRecord, CategoryOption } from "@/types/entity";
+import type { ListedTransaction } from "@/types/response";
 import { DateInput } from "@/components/date-input";
+import { isSupportedCurrencyCode, supportedCurrencies, type CurrencyCode } from "@/config/currencies";
+import type { CreateTransactionInput } from "../api/create-transaction";
+import type { UpdateTransactionInput } from "../api/update-transaction";
+import { getExchangeRate } from "../api/get-exchange-rate";
+import { formatTransactionAmount } from "../format-transaction-amount";
+import { calculateReceivedAmount, parseExchangeRate } from "../transfer-conversion";
+
+type TransactionAccount = Pick<AccountRecord, "id" | "name" | "currency">;
+
+export type TransactionAccountOptions = {
+  accounts: TransactionAccount[];
+  loading: boolean;
+  loadError: string | null;
+  retry: () => void;
+};
+
+export type TransactionSubmission = {
+  input: CreateTransactionInput;
+};
 
 type TransactionFormProps = {
-  accounts: Account[];
-  activeDate: string;
-  transaction?: Transaction;
-  onSave: (values: NewTransaction) => void;
+  accountOptions: TransactionAccountOptions;
+  sessionVersion: number;
+  pending: boolean;
+  saveError: string | null;
   onCancel: () => void;
-  onDelete?: (trigger: HTMLButtonElement) => void;
-};
+} & (
+  | { transaction?: undefined; activeDate: string; onSave: (submission: TransactionSubmission) => void }
+  | { transaction: ListedTransaction; onSave: (input: UpdateTransactionInput) => void }
+);
+
+const maxAmount = 1_000_000_000;
+const maxNameLength = 100;
+const maxDescriptionLength = 255;
 
 const transactionTypes = [
   { value: "income", label: "Income" },
   { value: "expense", label: "Expense" },
   { value: "transfer", label: "Transfer" },
 ];
-
-function getCategoriesForType(items: Category[], type: "income" | "expense"): Category[] {
-  return items.flatMap((item) => [
-    ...(item.type === type ? [item] : []),
-    ...(item.children ? getCategoriesForType(item.children, type) : []),
-  ]);
-}
 
 function localDateString(date: Date): string {
   const year = date.getFullYear();
@@ -38,134 +68,431 @@ function localDateString(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-export function TransactionDialogContent({
-  finalFocus,
-  ...formProps
-}: TransactionFormProps & Pick<ComponentProps<typeof DialogContent>, "finalFocus">) {
+function normalizeAmount(amount: string) {
+  const [whole, fraction = ""] = amount.split(".");
+  const integer = whole.replace(/^0+/, "") || "0";
+  const decimals = fraction.replace(/0+$/, "");
+  return decimals ? `${integer}.${decimals}` : integer;
+}
+
+export function TransactionDialogContent({ finalFocus, ...props }: TransactionFormProps & {
+  finalFocus?: ComponentProps<typeof DialogContent>["finalFocus"];
+}) {
   return (
-    <DialogContent finalFocus={finalFocus}>
-      <TransactionForm {...formProps} />
+    <DialogContent showCloseButton={!props.pending} finalFocus={finalFocus}>
+      <TransactionForm {...props} />
     </DialogContent>
   );
 }
 
-function TransactionForm({ accounts, activeDate, transaction, onSave, onCancel, onDelete }: TransactionFormProps) {
+function TransactionForm(props: TransactionFormProps) {
+  const { accountOptions, sessionVersion, pending, saveError, onCancel, transaction } = props;
   const formId = useId();
-  const [transactionType, setTransactionType] = useState<Transaction["type"]>(transaction?.type ?? "expense");
-  const [accountId, setAccountId] = useState(transaction && transaction.type !== "transfer" ? transaction.accountId : null);
-  const [sourceAccountId, setSourceAccountId] = useState(transaction?.type === "transfer" ? transaction.sourceAccountId : null);
-  const [destinationAccountId, setDestinationAccountId] = useState(transaction?.type === "transfer" ? transaction.destinationAccountId : null);
-  const [categoryId, setCategoryId] = useState(transaction && transaction.type !== "transfer" ? transaction.categoryId : null);
-  const [amount, setAmount] = useState(transaction ? String(transaction.amount) : "");
-  const [date, setDate] = useState(transaction?.date ?? activeDate);
+  const { accounts } = accountOptions;
+  const firstAccountId = accounts[0]?.id ?? null;
+  const [createType, setCreateType] = useState<CreateTransactionInput["type"]>("expense");
+  const transactionType = transaction?.type ?? createType;
+  const [name, setName] = useState(transaction?.name ?? "");
+  const [showNameError, setShowNameError] = useState(false);
+  const [accountId, setAccountId] = useState(transaction ? transaction.account?.id ?? null : firstAccountId);
+  const [sourceAccountId, setSourceAccountId] = useState(transaction ? transaction.sourceAccount?.id ?? null : firstAccountId);
+  const [destinationAccountId, setDestinationAccountId] = useState(transaction?.destinationAccount?.id ?? null);
+  const [rateDraft, setRateDraft] = useState<{ pair: string; value: string } | null>(null);
+  const [category, setCategory] = useState<CategoryOption | null>(() => transaction?.category
+    ? { value: transaction.category.id, label: transaction.category.name } : null);
+  const originalAmount = transaction ? normalizeAmount(transaction.amount) : "";
+  const [amount, setAmount] = useState(originalAmount);
+  const [showCreateAmountError, setShowCreateAmountError] = useState(false);
+  const [amountCurrencyCode, setAmountCurrencyCode] = useState<CurrencyCode>();
+  const [date, setDate] = useState(props.transaction ? props.transaction.transactionDate : props.activeDate);
   const [description, setDescription] = useState(transaction?.description ?? "");
-  const [saveError, setSaveError] = useState(false);
 
-  const availableCategories = transactionType === "transfer" ? [] : getCategoriesForType(categories, transactionType);
-  const categoryItems = availableCategories.map((category) => ({ label: category.name, value: String(category.id) }));
-  const selectedCategoryId = categoryItems.some((item) => item.value === categoryId) ? categoryId : null;
-  const hasAccount = (id: string | null) => accounts.some((account) => String(account.id) === id);
-  const validTransfer = sourceAccountId && destinationAccountId && sourceAccountId !== destinationAccountId
-    && hasAccount(sourceAccountId) && hasAccount(destinationAccountId);
-  const validAccountCategory = accountId && selectedCategoryId && hasAccount(accountId);
-  const selection = transactionType === "transfer"
-    ? validTransfer && { type: transactionType, sourceAccountId, destinationAccountId }
-    : validAccountCategory && { type: transactionType, accountId, categoryId: selectedCategoryId };
-  const today = localDateString(new Date());
+  if (!transaction && firstAccountId !== null) {
+    if (accountId === null) setAccountId(firstAccountId);
+    if (sourceAccountId === null) setSourceAccountId(firstAccountId);
+  }
+  const selectedAccount = accounts.find(({ id }) => id === accountId);
+  const sourceAccount = accounts.find(({ id }) => id === sourceAccountId);
+  const destinationAccount = accounts.find(({ id }) => id === destinationAccountId);
+  const isTransfer = transactionType === "transfer";
+  const isBalanceAdjustment = transactionType === "balance_adjustment";
+  const textFieldLabelVariant = isBalanceAdjustment ? "label-lg" : "label-md";
+  const originalAccount = isTransfer ? transaction?.sourceAccount : transaction?.account;
+  const amountAccount = isTransfer ? sourceAccount : selectedAccount;
+  const currencyCode = amountAccount?.currency.code ?? originalAccount?.currencyCode;
+  const currency = supportedCurrencies.find(({ code }) => code === currencyCode);
+  const financialLocked = Boolean(transaction && (!originalAccount || (isTransfer && !transaction.destinationAccount)));
+  if (!transaction && currency?.code !== amountCurrencyCode) {
+    setAmountCurrencyCode(currency?.code);
+    setAmount("");
+    setShowCreateAmountError(false);
+  }
+
+  const destinationCurrency = supportedCurrencies.find(({ code }) => code === destinationAccount?.currency.code);
+  const validTransfer = sourceAccount && destinationAccount && sourceAccount.id !== destinationAccount.id;
+  const hasSelection = isTransfer ? validTransfer : selectedAccount && category;
+  const today = transaction ? new Date().toISOString().slice(0, 10) : localDateString(new Date());
+  const trimmedName = name.trim();
+  const nameError = showNameError && (!trimmedName ? "Enter a transaction name"
+    : trimmedName.length > maxNameLength ? "Use 100 characters or fewer"
+    : trimmedName.includes("\0") ? "Name must not contain null characters" : null);
+  const trimmedDescription = description.trim();
+  const descriptionError = trimmedDescription.includes("\0") ? "Description must not contain null characters" : null;
+  const numericAmount = Number(amount);
+  const normalizedAmount = normalizeAmount(amount);
+  const accountCurrencyChanged = Boolean(transaction && !isTransfer && currencyCode !== originalAccount?.currencyCode);
+  const patchAmount = !financialLocked && (normalizedAmount !== originalAmount || accountCurrencyChanged);
+  const amountTooLarge = (!transaction || patchAmount) && numericAmount > maxAmount;
+  const validAmount = numericAmount > 0 && !amountTooLarge;
+  const editCurrency = transaction && currency ? {
+    ...currency,
+    decimalPlaces: isTransfer || accountCurrencyChanged
+      ? Math.min(4, amountAccount?.currency.decimalPlaces ?? currency.decimalPlaces) : 4,
+  } : undefined;
+  const decimalAmount = amount.replace(/^0+(?=\d)/, "");
+  const dateChanged = Boolean(transaction && date !== transaction.transactionDate);
+  const dateError = dateChanged && (!date || date.startsWith("0000-") || date > today);
+
+  const changes: UpdateTransactionInput = {};
+  if (transaction) {
+    if (trimmedName !== transaction.name.trim()) changes.name = trimmedName;
+    if (description !== (transaction.description ?? "") && (trimmedDescription || null) !== transaction.description) {
+      changes.description = trimmedDescription || null;
+    }
+    if (!isBalanceAdjustment && dateChanged) changes.date = date;
+    if (!isBalanceAdjustment && !isTransfer && (category?.value ?? null) !== (transaction.category?.id ?? null)) {
+      changes.categoryId = category?.value ?? null;
+    }
+    if (!isBalanceAdjustment && !financialLocked) {
+      if (isTransfer) {
+        if (sourceAccountId && sourceAccountId !== transaction.sourceAccount?.id) changes.sourceAccountId = sourceAccountId;
+        if (destinationAccountId && destinationAccountId !== transaction.destinationAccount?.id) changes.destinationAccountId = destinationAccountId;
+      } else if (accountId && accountId !== transaction.account?.id) {
+        changes.accountId = accountId;
+      }
+      if (patchAmount && amount) changes.amount = normalizedAmount;
+    }
+  }
+
+  const incompleteTransfer = isTransfer && !financialLocked && (!sourceAccountId || !destinationAccountId || sourceAccountId === destinationAccountId);
+  const checkEditAmount = Boolean(transaction) && !isBalanceAdjustment && (patchAmount || changes.sourceAccountId !== undefined);
+  const amountPrecisionError = Boolean(checkEditAmount && editCurrency
+    && (normalizedAmount.split(".")[1]?.length ?? 0) > editCurrency.decimalPlaces);
+  const invalidEditAmount = checkEditAmount && (!validAmount || amountPrecisionError);
+  const showPositiveAmountError = transaction
+    ? invalidEditAmount && (!accountCurrencyChanged || Boolean(amount))
+    : showCreateAmountError && !validAmount;
+  const amountError = amountTooLarge ? "Amount must be at most 1,000,000,000."
+    : amountPrecisionError ? "Amount exceeds the account currency precision."
+    : showPositiveAmountError ? "Enter an amount greater than zero." : null;
+  const canSaveEdit = Object.keys(changes).length > 0 && !incompleteTransfer && !dateError && !invalidEditAmount;
+
+  const ratePair = !transaction && isTransfer && validTransfer && currency && destinationCurrency && currency.code !== destinationCurrency.code
+    ? { base: currency.code, quote: destinationCurrency.code } : null;
+  const pairKey = ratePair && `${ratePair.base}/${ratePair.quote}`;
+  if (rateDraft && rateDraft.pair !== pairKey) setRateDraft(null);
+
+  const rateQuery = useQuery({
+    queryKey: ["exchange-rates", sessionVersion, ratePair?.base, ratePair?.quote],
+    queryFn: ratePair ? ({ signal }) => getExchangeRate(ratePair.base, ratePair.quote, signal) : skipToken,
+    networkMode: "always",
+  });
+  const referenceRate = rateQuery.data;
+  const rateValue = rateDraft && rateDraft.pair === pairKey ? rateDraft.value : referenceRate ?? "";
+  const exchangeRate = ratePair ? parseExchangeRate(rateValue) : null;
+  const receivedAmount = exchangeRate && validAmount && destinationCurrency
+    ? calculateReceivedAmount(decimalAmount, exchangeRate, destinationCurrency.decimalPlaces) : null;
+  const rateError = ratePair && (rateValue.trim() && !exchangeRate
+    ? "Enter a positive rate with up to 15 whole digits and 18 decimal places."
+    : exchangeRate && validAmount && receivedAmount === null ? "The amount received is too small or too large." : null);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const numericAmount = Number(amount);
-    if (!selection || !Number.isInteger(numericAmount) || numericAmount <= 0 || !date || date > today) return;
+    if (pending) return;
+    if (!trimmedName || trimmedName.length > maxNameLength || trimmedName.includes("\0")) {
+      setShowNameError(true);
+      return;
+    }
+    if (descriptionError || trimmedDescription.length > maxDescriptionLength) return;
+    if (props.transaction) {
+      if (canSaveEdit) props.onSave(changes);
+      return;
+    }
+    if (!currency || !date || date > today || !validAmount) return;
 
-    const trimmedDescription = description.trim();
-    try {
-      onSave({
-        ...selection,
-        amount: numericAmount,
-        currencyCode: "IDR",
-        date,
-        ...(trimmedDescription ? { description: trimmedDescription } : {}),
+    const common = { name: trimmedName, date, ...(trimmedDescription ? { description: trimmedDescription } : {}) };
+    if (createType === "transfer") {
+      if (!validTransfer || (ratePair && (!exchangeRate || receivedAmount === null))) return;
+
+      props.onSave({
+        input: {
+          ...common,
+          type: createType,
+          sourceAccountId: sourceAccount.id,
+          destinationAccountId: destinationAccount.id,
+          amount: decimalAmount,
+          ...(exchangeRate ? { exchangeRate } : {}),
+        },
       });
-    } catch {
-      setSaveError(true);
+    } else if (selectedAccount && category) {
+      props.onSave({
+        input: { ...common, type: createType, accountId: selectedAccount.id, categoryId: category.value, amount: numericAmount },
+      });
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 pt-2">
-      <DialogTitle><Typography as="span" variant="title-md">{transaction ? "Edit transaction" : "Add new transaction"}</Typography></DialogTitle>
-      <Typography as="label" variant="label-md" className="flex flex-col gap-2">Transaction type
-        <Select value={transactionType} items={transactionTypes} onValueChange={(value) => {
-          if (value !== "income" && value !== "expense" && value !== "transfer") return;
-          setTransactionType(value);
-          setCategoryId(null);
-        }}>
-          <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {transactionTypes.map(({ label, value }) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
-          </SelectContent>
-        </Select>
-      </Typography>
-      {transactionType === "transfer" ? <>
-        <AccountSelect label="Source account" placeholder="Choose source account" accounts={accounts} value={sourceAccountId} onChange={(value) => {
-          setSourceAccountId(value);
-          if (value === destinationAccountId) setDestinationAccountId(null);
-        }} />
-        <AccountSelect label="Destination account" placeholder="Choose destination account" accounts={accounts.filter((account) => String(account.id) !== sourceAccountId)} value={destinationAccountId} onChange={setDestinationAccountId} />
-      </> : <>
-        <AccountSelect label="Account" placeholder="Choose an account" accounts={accounts} value={accountId} onChange={setAccountId} />
-        <Typography as="label" variant="label-md" className="flex flex-col gap-2">Category
-          <Select items={categoryItems} value={selectedCategoryId} onValueChange={setCategoryId}>
-            <SelectTrigger className="w-full"><SelectValue placeholder="Choose a category" /></SelectTrigger>
-            <SelectContent>{categoryItems.map(({ label, value }) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent>
+    <form onSubmit={handleSubmit} className="pt-2" aria-busy={pending}>
+      <fieldset disabled={pending} className={isBalanceAdjustment ? "min-w-0 space-y-5" : "min-w-0 space-y-4"}>
+        <DialogTitle className={isBalanceAdjustment ? "pr-8" : undefined}>
+          <Typography as="span" variant={isBalanceAdjustment ? "heading-md" : "title-md"}>
+            {isBalanceAdjustment ? "Edit balance adjustment" : transaction ? "Edit transaction" : "Add new transaction"}
+          </Typography>
+        </DialogTitle>
+        {transaction?.type === "balance_adjustment" && <div className="grid min-w-0 gap-1 border-2 border-ink bg-background p-4">
+          <Typography as="p" variant="label-lg" className="text-ink">Adjustment amount</Typography>
+          <Typography as="p" variant="numeric-lg" className="wrap-anywhere text-ink">
+            {isSupportedCurrencyCode(currencyCode)
+              ? formatTransactionAmount(transaction.amount, currencyCode)
+              : [transaction.amount, currencyCode].filter(Boolean).join(" ")}
+          </Typography>
+          {originalAccount && <Typography as="p" variant="body-lg" className="wrap-anywhere">{originalAccount.name}</Typography>}
+        </div>}
+        {transaction && !isBalanceAdjustment && <div className="flex flex-col gap-2">
+          <Typography as="span" variant="label-md">Transaction type</Typography>
+          <Typography as="span" variant="body-md">{transactionTypes.find(({ value }) => value === transactionType)?.label}</Typography>
+        </div>}
+        {!transaction && <Typography as="label" variant="label-md" className="flex flex-col gap-2">Transaction type
+          <Select disabled={pending} value={transactionType} items={transactionTypes} onValueChange={(value) => {
+            if (value === transactionType || (value !== "income" && value !== "expense" && value !== "transfer")) return;
+            setCreateType(value);
+            setCategory(null);
+          }}>
+            <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {transactionTypes.map(({ label, value }) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
+            </SelectContent>
           </Select>
-        </Typography>
-      </>}
-      <Typography as="label" variant="label-md" htmlFor={formId + "-amount"} className="flex flex-col gap-2">Amount (IDR)
-        <Input id={formId + "-amount"} type="number" min="1" step="1" required value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" />
-      </Typography>
-      <Typography as="label" variant="label-md" htmlFor={formId + "-date"} className="flex flex-col gap-2">Date
-        <DateInput id={formId + "-date"} label="Choose transaction date" value={date} onChange={setDate} />
-      </Typography>
-      <Typography as="label" variant="label-md" htmlFor={formId + "-description"} className="flex flex-col gap-2">Description <Typography as="span" variant="body-sm">(optional)</Typography>
-        <Textarea id={formId + "-description"} rows={3} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="For example: Weekly groceries" />
-      </Typography>
-      {saveError && <Typography variant="body-sm" role="alert" className="text-destructive">Could not save the transaction. Try again.</Typography>}
-      <div className="flex flex-wrap justify-end gap-3 pt-2">
-        {onDelete && <Button type="button" variant="destructive" className="mr-auto" onClick={(event) => onDelete(event.currentTarget)}>Delete</Button>}
-        <div className="ml-auto flex flex-wrap justify-end gap-3">
-          <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
-          <Button type="submit" disabled={!selection}>{transaction ? "Save changes" : "Add transaction"}</Button>
+        </Typography>}
+        <div className="flex flex-col gap-2">
+          <Typography as="label" variant={textFieldLabelVariant} htmlFor={formId + "-name"}>Transaction name</Typography>
+          <Input
+            id={formId + "-name"}
+            className={isBalanceAdjustment ? "text-lg/7" : undefined}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            required
+            maxLength={maxNameLength}
+            pattern="\s*\S[\s\S]*"
+            aria-invalid={Boolean(nameError)}
+            aria-describedby={nameError ? formId + "-name-error" : undefined}
+            onInvalid={(event) => {
+              event.preventDefault();
+              setShowNameError(true);
+              event.currentTarget.focus();
+            }}
+          />
+          {nameError && <Typography id={formId + "-name-error"} variant="body-sm" role="alert" className="text-destructive">{nameError}</Typography>}
         </div>
-      </div>
+        {isTransfer && <>
+          <AccountSelect key="source" label="Source account" placeholder="Choose source account" accountOptions={accountOptions} disabled={pending || financialLocked} value={sourceAccount ?? null} fallbackLabel={sourceAccountId === transaction?.sourceAccount?.id ? transaction?.sourceAccount?.name : undefined} onChange={(value) => {
+            setSourceAccountId(value);
+            if (value === destinationAccountId) setDestinationAccountId(null);
+          }} />
+          <AccountSelect label="Destination account" placeholder="Choose destination account" accountOptions={accountOptions} disabled={pending || financialLocked} excludedId={sourceAccountId ?? undefined} value={destinationAccount ?? null} fallbackLabel={destinationAccountId === transaction?.destinationAccount?.id ? transaction?.destinationAccount?.name : undefined} onChange={setDestinationAccountId} />
+          {ratePair && pairKey && <div className="flex flex-col gap-2">
+            <Typography as="label" variant="label-md" htmlFor={formId + "-exchange-rate"}>Exchange rate</Typography>
+            <div className="flex items-center gap-2">
+              <Input
+                id={formId + "-exchange-rate"}
+                className="min-w-0 tabular-nums"
+                inputMode="decimal"
+                value={rateValue}
+                onChange={(event) => setRateDraft({ pair: pairKey, value: event.target.value })}
+                aria-required="true"
+                aria-invalid={Boolean(rateError)}
+                aria-describedby={`${formId}-rate-reference${rateError ? ` ${formId}-rate-error` : ""}`}
+              />
+              <Button type="button" variant="outline" disabled={!referenceRate || !rateDraft} onClick={() => setRateDraft(null)}>Reset</Button>
+            </div>
+            <Typography id={formId + "-rate-reference"} variant="body-sm" className="text-muted-foreground">
+              {ratePair.base} → {ratePair.quote}
+              {referenceRate && ` · Suggested rate · 1 ${ratePair.base} ≈ ${referenceRate} ${ratePair.quote}`}
+              {!referenceRate && (rateQuery.isPending ? " · Loading suggested rate…" : " · Suggested rate unavailable. Enter a rate manually.")}
+            </Typography>
+            {rateError && <Typography id={formId + "-rate-error"} variant="body-sm" role="alert" className="text-destructive">{rateError}</Typography>}
+          </div>}
+        </>}
+        {(transactionType === "income" || transactionType === "expense") && <>
+          <AccountSelect key="account" label="Account" placeholder="Choose an account" accountOptions={accountOptions} disabled={pending || financialLocked} value={selectedAccount ?? null} fallbackLabel={accountId === transaction?.account?.id ? transaction?.account?.name : undefined} onChange={(value) => {
+            const nextCurrency = accounts.find(({ id }) => id === value)?.currency.code;
+            if (transaction && nextCurrency !== currencyCode) {
+              setAmount(nextCurrency === originalAccount?.currencyCode ? originalAmount : "");
+            }
+            setAccountId(value);
+          }} />
+          <div className="flex flex-col gap-2">
+            <Typography as="label" variant="label-md" htmlFor={formId + "-category"}>Category</Typography>
+            <SearchableCategorySelect
+              key={transactionType}
+              id={formId + "-category"}
+              type={transactionType}
+              disabled={pending}
+              value={category}
+              onValueChange={setCategory}
+            />
+            {transaction && category && <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => setCategory(null)}>Clear category</Button>}
+          </div>
+        </>}
+        {!isBalanceAdjustment && <div className="flex flex-col gap-2">
+          <Typography as="label" variant="label-md" htmlFor={formId + "-amount"}>Amount</Typography>
+          <CurrencyInput
+            id={formId + "-amount"}
+            currencyCode={currency?.code}
+            currency={editCurrency}
+            value={amount}
+            onValueChange={(value) => {
+              setAmount(value);
+              if (Number(value) > 0) setShowCreateAmountError(false);
+            }}
+            placeholder="0"
+            pattern={transaction ? undefined : "[0-9.,]*[1-9][0-9.,]*"}
+            required={!transaction}
+            onInvalid={transaction ? undefined : (event) => {
+              event.preventDefault();
+              setShowCreateAmountError(true);
+              const input = event.currentTarget;
+              if (input.form?.querySelector("input:invalid") === input) input.focus();
+            }}
+            disabled={financialLocked}
+            aria-invalid={Boolean(amountError)}
+            aria-describedby={amountError ? formId + "-amount-error" : undefined}
+          />
+          {amountError && <Typography id={formId + "-amount-error"} variant="body-sm" role="alert" className="text-destructive">{amountError}</Typography>}
+          {accountCurrencyChanged && <Typography variant="body-sm" className="text-muted-foreground">Enter the amount in {currencyCode}.</Typography>}
+          {financialLocked && <Typography variant="body-sm" className="text-muted-foreground">A linked account is unavailable. Account and amount fields are locked.</Typography>}
+          {receivedAmount !== null && destinationCurrency && <Typography variant="body-sm" className="text-muted-foreground">
+            Amount received · {formatTransactionAmount(receivedAmount, destinationCurrency.code)}
+          </Typography>}
+        </div>}
+        {!isBalanceAdjustment && <Typography as="label" variant="label-md" htmlFor={formId + "-date"} className="flex flex-col gap-2">Date
+          <DateInput id={formId + "-date"} label="Choose transaction date" value={date} onChange={setDate} maxDate={transaction ? today : undefined} />
+          {dateError && <Typography as="span" variant="body-sm" role="alert" className="text-destructive">Choose a valid date up to today (UTC).</Typography>}
+        </Typography>}
+        <Typography as="label" variant={textFieldLabelVariant} htmlFor={formId + "-description"} className="flex flex-col gap-2">
+          <span className={isBalanceAdjustment ? undefined : "contents"}>
+            Description <Typography as="span" variant={isBalanceAdjustment ? "body-md" : "body-sm"}>(optional)</Typography>
+          </span>
+          <Textarea
+            id={formId + "-description"}
+            className={isBalanceAdjustment ? "border-ink text-lg/7 md:text-lg/7" : undefined}
+            rows={3}
+            maxLength={maxDescriptionLength}
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            placeholder={isBalanceAdjustment ? "For example, reconciled with bank statement" : "For example: Weekly groceries"}
+            aria-invalid={Boolean(descriptionError)}
+            aria-describedby={descriptionError ? formId + "-description-error" : undefined}
+          />
+          {descriptionError && <Typography id={formId + "-description-error"} as="span" variant="body-sm" role="alert" className="text-destructive">{descriptionError}</Typography>}
+        </Typography>
+        {saveError && <Typography variant="body-sm" role="alert" className="text-destructive">{saveError}</Typography>}
+        <div className="flex flex-wrap justify-end gap-3 pt-2">
+          <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
+          <Button type="submit" disabled={pending || (transaction ? !canSaveEdit : !hasSelection || amountTooLarge || Boolean(rateError) || Boolean(ratePair && !exchangeRate))}>
+            {transaction ? (pending ? "Saving…" : "Save changes") : (pending ? "Adding…" : "Add transaction")}
+          </Button>
+        </div>
+      </fieldset>
     </form>
   );
+}
+
+function accountLabel(account: TransactionAccount) {
+  return `${account.name} - ${account.currency.name}`;
 }
 
 function AccountSelect({
   label,
   placeholder,
-  accounts,
+  accountOptions: { accounts, loading, loadError, retry },
+  disabled,
+  excludedId,
+  fallbackLabel,
   value,
   onChange,
 }: {
   label: string;
   placeholder: string;
-  accounts: Account[];
-  value: string | null;
-  onChange: (value: string | null) => void;
+  accountOptions: TransactionAccountOptions;
+  disabled: boolean;
+  excludedId?: string;
+  fallbackLabel?: string;
+  value: TransactionAccount | null;
+  onChange: (value: string) => void;
 }) {
-  const items = accounts.map((account) => ({ label: account.name, value: String(account.id) }));
+  const id = useId();
+  const searchInput = useRef<HTMLInputElement>(null);
+  const [inputValue, setInputValue] = useState("");
+  const search = inputValue.trim().toLowerCase();
+  const items = accounts.filter((account) => account.id !== excludedId
+    && accountLabel(account).toLowerCase().includes(search));
 
-  return <Typography as="label" variant="label-md" className="flex flex-col gap-2">{label}
-    <Select
+  return <div className="flex flex-col gap-2">
+    <Typography as="label" variant="label-md" htmlFor={id}>{label}</Typography>
+    <Combobox
       items={items}
-      value={items.some((item) => item.value === value) ? value : null}
-      onValueChange={onChange}
+      disabled={disabled}
+      value={value}
+      onValueChange={(account) => { if (account) onChange(account.id); }}
+      inputValue={inputValue}
+      onInputValueChange={setInputValue}
+      onOpenChange={(open) => { if (!open) setInputValue(""); }}
+      filter={null}
+      itemToStringLabel={accountLabel}
+      itemToStringValue={(account) => account.id}
+      isItemEqualToValue={(item, selected) => item.id === selected.id}
     >
-      <SelectTrigger className="w-full"><SelectValue placeholder={placeholder} /></SelectTrigger>
-      <SelectContent>{items.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}</SelectContent>
-    </Select>
-  </Typography>;
+      <ComboboxTrigger
+        id={id}
+        type="button"
+        className="flex min-h-[46px] w-full items-center justify-between gap-2 rounded-none border-[1.5px] border-ink bg-transparent py-2 pr-2 pl-2.5 text-left text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-placeholder:text-muted-foreground dark:bg-input/30"
+      >
+        <span className="truncate">{value ? accountLabel(value) : fallbackLabel ?? placeholder}</span>
+      </ComboboxTrigger>
+      <ComboboxContent
+        aria-label={placeholder}
+        sideOffset={4}
+        className="flex min-w-0 flex-col rounded-none border-[1.5px] border-ink text-sm shadow-none ring-0"
+      >
+        <div className="shrink-0 border-b border-ink/20 p-2">
+          <ComboboxInput
+            ref={searchInput}
+            showTrigger={false}
+            className="min-h-[46px] rounded-none [&>[data-slot=input-group-addon]]:hidden"
+            placeholder="Search accounts"
+            aria-label="Search accounts"
+            onKeyDown={(event) => { if (event.key === "Enter") event.preventDefault(); }}
+          />
+        </div>
+        {loadError && <div className="flex items-center justify-between gap-2 px-3 py-2">
+          <p role="status" className="text-destructive">{loadError}</p>
+          <Button type="button" variant="outline" size="xs" onClick={() => {
+            searchInput.current?.focus();
+            retry();
+          }}>Retry</Button>
+        </div>}
+        {!loadError && <ComboboxEmpty className="justify-start px-3 text-left">
+          {loading ? "Loading accounts…" : "No accounts found"}
+        </ComboboxEmpty>}
+        <ComboboxList className="min-h-0">
+          {(account: TransactionAccount) => (
+            <ComboboxItem key={account.id} value={account} className="rounded-none py-2 pl-2">
+              <span className="min-w-0 wrap-break-word">{accountLabel(account)}</span>
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  </div>;
 }

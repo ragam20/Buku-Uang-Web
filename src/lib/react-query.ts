@@ -4,6 +4,8 @@ import {
   type UseMutationOptions,
 } from "@tanstack/react-query";
 
+export const userQueryKey = ["user", "me"] as const;
+
 export const queryConfig = {
   queries: {
     // throwOnError: true
