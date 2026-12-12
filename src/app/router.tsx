@@ -70,6 +70,12 @@ const createRouter = createBrowserRouter([
         Component: BudgetDetailPage,
       },
       {
+        path: "/dashboard/budget/:budgetId",
+        loader: ({ params, request }) => redirect(
+          `${paths.app.budgetDetail.getHref(params.budgetId!)}${new URL(request.url).search}`
+        ),
+      },
+      {
         path: paths.app.analytics.path,
         lazy: async () => ({ Component: (await import("./pages/dashboard/analytic/page")).default }),
       },
