@@ -48,6 +48,50 @@ const paginationSchema = z.object({
   totalPages: z.int().nonnegative(),
 })
 
+export const budgetScopeSchema = z.enum(["overall", "category"])
+export const budgetPeriodSchema = z.enum(["weekly", "monthly", "yearly", "custom"])
+export const budgetStatusSchema = z.enum(["upcoming", "active", "completed"])
+export const budgetFinancialStatusSchema = z.enum(["on_track", "warning", "reached", "over_budget"])
+export const budgetDateSchema = z.iso.date().refine((date) => !date.startsWith("0000-"))
+
+const budgetDecimalSchema = z.string().regex(/^-?\d+(?:\.\d+)?$/).transform((value) => value as Intl.StringNumericLiteral)
+const budgetSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  description: z.string().nullable(),
+  scope: budgetScopeSchema,
+  categoryIds: z.array(z.uuid()),
+  amount: budgetDecimalSchema,
+  currency: z.string().regex(/^[A-Z]{3}$/),
+  periodType: budgetPeriodSchema,
+  startDate: budgetDateSchema,
+  endDate: budgetDateSchema,
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+})
+
+const listedBudgetSchema = budgetSchema.extend({
+  status: budgetStatusSchema,
+  financialStatus: budgetFinancialStatusSchema,
+  spentAmount: budgetDecimalSchema,
+  remainingAmount: budgetDecimalSchema,
+  usagePercentage: budgetDecimalSchema,
+  daysRemaining: z.int().nonnegative(),
+  dailyRemainingAllowance: budgetDecimalSchema.nullable(),
+  calculationComplete: z.boolean(),
+})
+
+export const budgetPageSchema = z.object({
+  success: z.literal(true),
+  data: z.array(listedBudgetSchema),
+  meta: z.object({ pagination: paginationSchema }),
+})
+
+export const createdBudgetSchema = z.object({ success: z.literal(true), data: budgetSchema })
+export type ListedBudget = z.infer<typeof listedBudgetSchema>
+export type ListBudgetsResponse = z.input<typeof budgetPageSchema>
+export type CreateBudgetResponse = z.input<typeof createdBudgetSchema>
+
 export const accountBalanceSchema = z.string().trim().regex(/^-?\d{1,16}(?:\.\d{1,4})?$/,
   "Enter a balance with up to 16 whole digits and four fractional digits")
 

@@ -56,6 +56,7 @@
     --color-destructive: var(--destructive);
     --color-success: var(--success);
     --color-warning: var(--warning);
+    --color-info: var(--info);
 
     --color-accent-foreground: var(--accent-foreground);
     --color-accent: var(--accent);
@@ -113,6 +114,7 @@
     --destructive: oklch(0.5559 0.1856 28.83);
     --success: oklch(0.5160 0.1106 155.23);
     --warning: oklch(0.5543 0.1281 59.37);
+    --info: oklch(0.48 0.15 250);
 
     --border: oklch(0.2134 0 0);
     --input: oklch(0.922 0 0);

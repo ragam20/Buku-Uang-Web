@@ -13,6 +13,7 @@ import { FilterBox } from "@/components/filter-box";
 import { isSupportedCurrencyCode } from "@/config/currencies";
 import { accountErrorMessage } from "@/features/account/api/account-error";
 import { accountQueryKey, getListAccounts } from "@/features/account/api/list-accounts";
+import { budgetQueryKey } from "@/features/budget/api/list-budgets";
 import { useAuthStore } from "@/lib/stores/auth.store";
 import type { AccountRecord } from "@/types/entity";
 import type { ListedTransaction } from "@/types/response";
@@ -119,12 +120,15 @@ export function TransactionDaybook({ sessionVersion }: { sessionVersion: number 
       .then(() => queryClient.invalidateQueries({ queryKey: key }));
     void queryClient.cancelQueries({ queryKey: accountKey })
       .then(() => queryClient.invalidateQueries({ queryKey: accountKey }));
+    const budgetKey = budgetQueryKey(sessionVersion);
+    void queryClient.cancelQueries({ queryKey: budgetKey })
+      .then(() => queryClient.invalidateQueries({ queryKey: budgetKey }));
   };
 
   const handleDeleted = async (date: string, id: string) => {
     const transactionKey = transactionQueryKey(sessionVersion, date);
     const ledgerKey = ["ledger-entries", sessionVersion] as const;
-    const affectedQueries = [transactionKey, accountKey, ledgerKey];
+    const affectedQueries = [transactionKey, accountKey, ledgerKey, budgetQueryKey(sessionVersion)];
     await Promise.all(affectedQueries.map((queryKey) => queryClient.cancelQueries({ queryKey })));
     if (useAuthStore.getState().sessionVersion !== sessionVersion) return;
 
@@ -135,7 +139,7 @@ export function TransactionDaybook({ sessionVersion }: { sessionVersion: number 
 
   const handleUpdated = async (id: string, previousDate: string, date: string) => {
     const previousKey = transactionQueryKey(sessionVersion, previousDate);
-    const affectedQueries = [previousKey, accountKey, ["ledger-entries", sessionVersion] as const];
+    const affectedQueries = [previousKey, accountKey, ["ledger-entries", sessionVersion] as const, budgetQueryKey(sessionVersion)];
     if (date !== previousDate) affectedQueries.push(transactionQueryKey(sessionVersion, date));
 
     await Promise.all(affectedQueries.map((queryKey) => queryClient.cancelQueries({ queryKey })));

@@ -28,7 +28,7 @@ export const paths = {
       getHref: () => paths.app.root.path,
     },
     budget: {
-      path: "/dashboard/budget",
+      path: "/budgets",
       getHref: () => paths.app.budget.path,
     },
     budgetDetail: {
