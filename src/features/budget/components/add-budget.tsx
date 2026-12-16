@@ -147,104 +147,117 @@ export function AddBudget({ sessionVersion, categories }: {
       <DialogTrigger render={<Button className="w-full sm:w-auto" />}>
         <Plus aria-hidden="true" data-icon="inline-start" /> Create budget
       </DialogTrigger>
-      <DialogContent className="max-w-xl p-4 sm:p-6" showCloseButton={!isSubmitting}>
-        <DialogTitle><Typography as="span" variant="title-md">Create budget</Typography></DialogTitle>
-        <form noValidate onSubmit={submit}>
-          <fieldset className="grid min-w-0 gap-4 sm:grid-cols-2" disabled={isSubmitting}>
-            <div className="grid gap-4 sm:col-span-2">
+      <DialogContent className="max-w-2xl grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden p-0 text-base" showCloseButton={!isSubmitting}>
+        <DialogTitle className="border-b-2 border-ink py-4 pr-12 pl-4 sm:pl-6">
+          <Typography as="span" variant="heading-sm">Create budget</Typography>
+        </DialogTitle>
+        <form noValidate onSubmit={submit} className="grid min-h-0 min-w-0 grid-rows-[minmax(0,1fr)_auto]">
+          <div className="min-w-0 overflow-y-auto overscroll-contain p-4 sm:p-6">
+            <fieldset className="grid min-w-0 gap-4" disabled={isSubmitting}>
+              <legend className="mb-3"><Typography as="span" variant="title-md">Budget information</Typography></legend>
               <BudgetField name="name" label="Name" error={errors.name?.message}>
                 <Input {...fieldAttributes("name")} {...register("name")} required />
               </BudgetField>
               <BudgetField name="description" label="Description (optional)" error={errors.description?.message}>
                 <Textarea {...fieldAttributes("description")} {...register("description")} rows={2} />
               </BudgetField>
-            </div>
+              <fieldset className="grid min-w-0 gap-2" aria-describedby={fieldAttributes("scope")["aria-describedby"]}>
+                <legend className="mb-2 text-sm font-medium">Expenses to include</legend>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <label className="flex min-h-11 cursor-pointer items-center gap-2 border border-ink px-3 has-checked:bg-accent">
+                    <input type="radio" value="overall" required className="accent-ink" {...scopeField} />
+                    All expenses
+                  </label>
+                  <label className="flex min-h-11 cursor-pointer items-center gap-2 border border-ink px-3 has-checked:bg-accent">
+                    <input type="radio" value="category" required className="accent-ink" {...scopeField} />
+                    Selected categories
+                  </label>
+                </div>
+                <FieldError id="budget-scope-error">{errors.scope?.message}</FieldError>
+              </fieldset>
 
-            <fieldset className="grid min-w-0 gap-2 sm:col-span-2" aria-describedby={fieldAttributes("scope")["aria-describedby"]}>
-              <legend className="mb-2 text-sm font-medium">Scope</legend>
-              <div className="grid gap-2 sm:grid-cols-2">
-                <label className="flex min-h-11 cursor-pointer items-center gap-2 border border-ink px-3 has-checked:bg-accent">
-                  <input type="radio" value="overall" required className="accent-ink" {...scopeField} />
-                  All expenses
-                </label>
-                <label className="flex min-h-11 cursor-pointer items-center gap-2 border border-ink px-3 has-checked:bg-accent">
-                  <input type="radio" value="category" required className="accent-ink" {...scopeField} />
-                  Selected categories
-                </label>
-              </div>
-              <FieldError id="budget-scope-error">{errors.scope?.message}</FieldError>
+              {scope === "category" && <div className="grid gap-2">
+                <BudgetField name="categoryIds" label="Expense categories" error={errors.categoryIds?.message}>
+                  <Controller control={control} name="categoryIds" render={({ field }) => (
+                    <Select multiple items={categoryOptions} value={field.value} onValueChange={field.onChange}
+                      disabled={isSubmitting || categoryOptions.length === 0} required>
+                      <SelectTrigger {...fieldAttributes("categoryIds")} ref={field.ref} onBlur={field.onBlur} className="w-full">
+                        <SelectValue placeholder="Choose expense categories">
+                          {field.value.length ? `${field.value.length} selected` : null}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent alignItemWithTrigger={false}>
+                        {categoryOptions.map(({ value, label }) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  )} />
+                </BudgetField>
+                {categories.isPending && <p role="status">Loading expense categories…</p>}
+                {categories.isSuccess && categoryOptions.length === 0 && <p>No expense categories available.</p>}
+                {categories.isError && <div className="flex flex-wrap items-center gap-2">
+                  <p role="alert" className="text-destructive">Could not load expense categories.</p>
+                  <Button type="button" variant="outline" size="sm" disabled={categories.isFetching} onClick={() => void categories.refetch()}>Try again</Button>
+                </div>}
+              </div>}
             </fieldset>
 
-            {scope === "category" && <div className="grid gap-2 sm:col-span-2">
-              <BudgetField name="categoryIds" label="Expense categories" error={errors.categoryIds?.message}>
-                <Controller control={control} name="categoryIds" render={({ field }) => (
-                  <Select multiple items={categoryOptions} value={field.value} onValueChange={field.onChange}
-                    disabled={isSubmitting || categoryOptions.length === 0} required>
-                    <SelectTrigger {...fieldAttributes("categoryIds")} ref={field.ref} onBlur={field.onBlur} className="w-full">
-                      <SelectValue placeholder="Choose expense categories">
-                        {field.value.length ? `${field.value.length} selected` : null}
-                      </SelectValue>
+            <fieldset className="mt-6 grid min-w-0 gap-4 sm:grid-cols-[2fr_3fr]" disabled={isSubmitting}>
+              <legend className="mb-3 w-full border-t border-ink/20 pt-4">
+                <Typography as="span" variant="title-md">Spending limit</Typography>
+              </legend>
+              <BudgetField name="currency" label="Currency" error={errors.currency?.message}>
+                <Controller control={control} name="currency" render={({ field }) => (
+                  <Select items={currencies} value={field.value || null} onValueChange={(value) => field.onChange(value ?? "")}
+                    required disabled={isSubmitting}>
+                    <SelectTrigger {...fieldAttributes("currency")} ref={field.ref} onBlur={field.onBlur} className="w-full">
+                      <SelectValue placeholder="Choose currency" className="min-w-0 truncate">{field.value || null}</SelectValue>
                     </SelectTrigger>
                     <SelectContent alignItemWithTrigger={false}>
-                      {categoryOptions.map(({ value, label }) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
+                      {currencies.map(({ value, label }) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 )} />
               </BudgetField>
-              {categories.isPending && <p role="status">Loading expense categories…</p>}
-              {categories.isSuccess && categoryOptions.length === 0 && <p>No expense categories available.</p>}
-              {categories.isError && <div className="flex flex-wrap items-center gap-2">
-                <p role="alert" className="text-destructive">Could not load expense categories.</p>
-                <Button type="button" variant="outline" size="sm" disabled={categories.isFetching} onClick={() => void categories.refetch()}>Try again</Button>
-              </div>}
-            </div>}
+              <BudgetField name="amount" label="Amount" error={errors.amount?.message}>
+                <Controller control={control} name="amount" render={({ field }) => (
+                  <CurrencyInput
+                    {...fieldAttributes("amount")}
+                    currency={selectedCurrency && { ...selectedCurrency, decimalPlaces: 4 }}
+                    ref={field.ref} onBlur={field.onBlur} value={field.value} onValueChange={field.onChange}
+                    className="font-[family-name:Geist_Variable,var(--font-mono)] text-lg font-semibold" placeholder="0" disabled={isSubmitting} required
+                  />
+                )} />
+              </BudgetField>
+            </fieldset>
 
-            <BudgetField name="currency" label="Currency" error={errors.currency?.message}>
-              <Controller control={control} name="currency" render={({ field }) => (
-                <Select items={currencies} value={field.value || null} onValueChange={(value) => field.onChange(value ?? "")}
-                  required disabled={isSubmitting}>
-                  <SelectTrigger {...fieldAttributes("currency")} ref={field.ref} onBlur={field.onBlur} className="w-full">
-                    <SelectValue placeholder="Choose currency" />
-                  </SelectTrigger>
-                  <SelectContent alignItemWithTrigger={false}>
-                    {currencies.map(({ value, label }) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              )} />
-            </BudgetField>
-            <BudgetField name="amount" label="Amount" error={errors.amount?.message}>
-              <Controller control={control} name="amount" render={({ field }) => (
-                <CurrencyInput
-                  {...fieldAttributes("amount")}
-                  currency={selectedCurrency && { ...selectedCurrency, decimalPlaces: 4 }}
-                  ref={field.ref} onBlur={field.onBlur} value={field.value} onValueChange={field.onChange}
-                  placeholder="0" disabled={isSubmitting} required
-                />
-              )} />
-            </BudgetField>
-            <BudgetField name="periodType" label="Period type" error={errors.periodType?.message}>
-              <Controller control={control} name="periodType" render={({ field }) => (
-                <Select items={periods} value={field.value} onValueChange={(value) => value && field.onChange(value)}
-                  required disabled={isSubmitting}>
-                  <SelectTrigger {...fieldAttributes("periodType")} ref={field.ref} onBlur={field.onBlur} className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent alignItemWithTrigger={false}>
-                    {periods.map(({ value, label }) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              )} />
-            </BudgetField>
-            <BudgetField name="startDate" label="Start date" error={errors.startDate?.message}>
-              <Input type="date" className="min-w-0" max="9999-12-31" {...fieldAttributes("startDate")} {...register("startDate")} required />
-            </BudgetField>
-            {periodType === "custom" && <BudgetField name="endDate" label="End date" error={errors.endDate?.message}>
-              <Input type="date" className="min-w-0" max="9999-12-31" {...fieldAttributes("endDate")} {...register("endDate")} required />
-            </BudgetField>}
-          </fieldset>
+            <fieldset className={`mt-6 grid min-w-0 gap-4 ${periodType === "custom" ? "sm:grid-cols-3" : "sm:grid-cols-2"}`} disabled={isSubmitting}>
+              <legend className="mb-3 w-full border-t border-ink/20 pt-4">
+                <Typography as="span" variant="title-md">Budget period</Typography>
+              </legend>
+              <BudgetField name="periodType" label="Period type" error={errors.periodType?.message}>
+                <Controller control={control} name="periodType" render={({ field }) => (
+                  <Select items={periods} value={field.value} onValueChange={(value) => value && field.onChange(value)}
+                    required disabled={isSubmitting}>
+                    <SelectTrigger {...fieldAttributes("periodType")} ref={field.ref} onBlur={field.onBlur} className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent alignItemWithTrigger={false}>
+                      {periods.map(({ value, label }) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                )} />
+              </BudgetField>
+              <BudgetField name="startDate" label="Start date" error={errors.startDate?.message}>
+                <Input type="date" className="min-w-0" max="9999-12-31" {...fieldAttributes("startDate")} {...register("startDate")} required />
+              </BudgetField>
+              {periodType === "custom" && <BudgetField name="endDate" label="End date" error={errors.endDate?.message}>
+                <Input type="date" className="min-w-0" max="9999-12-31" {...fieldAttributes("endDate")} {...register("endDate")} required />
+              </BudgetField>}
+            </fieldset>
+          </div>
 
-          <FieldError className="mt-4">{errors.root?.message}</FieldError>
-          <div className="mt-6 flex flex-wrap justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-3 border-t-2 border-ink bg-card p-4 sm:px-6">
+            <FieldError className="w-full">{errors.root?.message}</FieldError>
             <Button variant="outline" type="button" disabled={isSubmitting} onClick={() => changeOpen(false)}>Cancel</Button>
             <Button type="submit" disabled={isSubmitting}>{isSubmitting ? "Creating…" : "Create budget"}</Button>
           </div>
