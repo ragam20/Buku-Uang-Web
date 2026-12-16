@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuthStore } from "@/lib/stores/auth.store";
+import { budgetQueryKey } from "@/features/budget/api/list-budgets";
 import { categoryErrorMessage } from "../api/category-error";
 import type { CategoryRecord, CategoryType } from "@/types/entity";
 import { categoryQueryKey, listCategories } from "../api/list-categories";
@@ -246,7 +247,12 @@ export const ListCategory = ({ sessionVersion }: { sessionVersion: number }) => 
     {deletingCategory && <DeleteCategory
       category={deletingCategory}
       onClose={() => setDeletingCategory(null)}
-      onDeleted={refreshCategories}
+      onDeleted={() => {
+        refreshCategories();
+        if (useAuthStore.getState().sessionVersion !== sessionVersion) return;
+        const budgetKey = budgetQueryKey(sessionVersion);
+        void queryClient.cancelQueries({ queryKey: budgetKey }).then(() => queryClient.invalidateQueries({ queryKey: budgetKey }));
+      }}
     />}
   </div>;
 };

@@ -1,24 +1,26 @@
 import { Typography } from "@/components/ui/typography";
 import { Head } from "@/components/seo/head";
-import { SpacerY } from "@/components/space";
 import { AddBudget } from "@/features/budget/components/add-budget";
+import { BudgetSummary } from "@/features/budget/components/budget-summary";
 import { ListBudget } from "@/features/budget/components/list-budget";
+import { useExpenseCategoryOptions } from "@/hooks/use-expense-category-options";
+import { useAuthStore } from "@/lib/stores/auth.store";
 
 export default function BudgetPage() {
-  return <div>
-    <Head title="Budget" />
-    <main className="mt-2">
-      <Typography as="h1" variant="heading-lg">Budget</Typography>
-      <Typography as="p" variant="body-md">Plan your spending and stay within your limit</Typography>
+  const sessionVersion = useAuthStore((state) => state.sessionVersion);
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const categories = useExpenseCategoryOptions(sessionVersion);
 
-      <SpacerY space={4} />
-
-      <AddBudget />
-
-      <SpacerY space={4} />
-
-      <ListBudget />
-    </main>
-
-  </div>
+  return <div className="mt-2 grid gap-6 pb-8">
+    <Head title="Budgets" />
+    <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <Typography as="h1" variant="heading-lg">Budgets</Typography>
+        <Typography as="p" variant="body-md">Manage and monitor your spending limits.</Typography>
+      </div>
+      <AddBudget key={sessionVersion} sessionVersion={sessionVersion} categories={categories} />
+    </header>
+    <BudgetSummary sessionVersion={sessionVersion} timezone={timezone} />
+    <ListBudget sessionVersion={sessionVersion} timezone={timezone} categories={categories} />
+  </div>;
 }

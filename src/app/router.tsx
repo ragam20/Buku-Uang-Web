@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate, RouterProvider } from "react-router"
+import { createBrowserRouter, Navigate, redirect, RouterProvider } from "react-router"
 import { paths } from "../config/path"
 import LandingPage from "./pages/landing"
 import { ProtectedLayout } from "../lib/protected-layout"
@@ -46,7 +46,6 @@ const createRouter = createBrowserRouter([
     children: [{ index: true, Component: ProfilePage }],
   },
   {
-    path: paths.app.root.path,
     element: (
       <ProtectedLayout>
         <AppRoot />
@@ -55,7 +54,7 @@ const createRouter = createBrowserRouter([
 
     children: [
       {
-        index: true,
+        path: paths.app.root.path,
         Component: TransactionPage,
       },
       {
@@ -63,8 +62,18 @@ const createRouter = createBrowserRouter([
         Component: BudgetPage,
       },
       {
+        path: "/dashboard/budget",
+        loader: ({ request }) => redirect(`${paths.app.budget.path}${new URL(request.url).search}`),
+      },
+      {
         path: paths.app.budgetDetail.path,
         Component: BudgetDetailPage,
+      },
+      {
+        path: "/dashboard/budget/:budgetId",
+        loader: ({ params, request }) => redirect(
+          `${paths.app.budgetDetail.getHref(params.budgetId!)}${new URL(request.url).search}`
+        ),
       },
       {
         path: paths.app.analytics.path,
