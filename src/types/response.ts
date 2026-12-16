@@ -89,10 +89,12 @@ export const budgetPageSchema = z.object({
 
 export const createdBudgetSchema = z.object({ success: z.literal(true), data: budgetSchema })
 export const budgetDetailSchema = z.object({ success: z.literal(true), data: listedBudgetSchema })
+export const deletedBudgetSchema = z.object({ success: z.literal(true), data: z.null() })
 export type ListedBudget = z.infer<typeof listedBudgetSchema>
 export type ListBudgetsResponse = z.input<typeof budgetPageSchema>
 export type CreateBudgetResponse = z.input<typeof createdBudgetSchema>
 export type BudgetDetailResponse = z.input<typeof budgetDetailSchema>
+export type DeleteBudgetResponse = z.input<typeof deletedBudgetSchema>
 
 export const accountBalanceSchema = z.string().trim().regex(/^-?\d{1,16}(?:\.\d{1,4})?$/,
   "Enter a balance with up to 16 whole digits and four fractional digits")
