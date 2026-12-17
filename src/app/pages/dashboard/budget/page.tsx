@@ -11,13 +11,10 @@ export default function BudgetPage() {
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const categories = useExpenseCategoryOptions(sessionVersion);
 
-  return <div className="mt-2 grid gap-6 pb-8">
+  return <div className="mt-2 grid min-w-0 gap-6 pb-8">
     <Head title="Budgets" />
     <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <Typography as="h1" variant="heading-lg">Budgets</Typography>
-        <Typography as="p" variant="body-md">Manage and monitor your spending limits.</Typography>
-      </div>
+      <Typography as="h1" variant="heading-lg">Budgets</Typography>
       <AddBudget key={sessionVersion} sessionVersion={sessionVersion} categories={categories} />
     </header>
     <BudgetSummary sessionVersion={sessionVersion} timezone={timezone} />

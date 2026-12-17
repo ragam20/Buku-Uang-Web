@@ -184,6 +184,11 @@ export function DetailBudget() {
               <Typography as="h1" variant="heading-lg" className="wrap-anywhere">{budget.name}</Typography>
               <BudgetStatuses budget={budget} />
             </div>
+            <Typography variant="body-md" className="tabular-nums">
+              <time dateTime={budget.startDate}>{format(parseISO(budget.startDate), "d MMM yyyy")}</time>
+              {" – "}
+              <time dateTime={budget.endDate}>{format(parseISO(budget.endDate), "d MMM yyyy")}</time>
+            </Typography>
             {budget.description && <Typography variant="body-md" className="whitespace-pre-wrap wrap-anywhere text-ink/75">
               {budget.description}
             </Typography>}
@@ -191,42 +196,30 @@ export function DetailBudget() {
           <DeleteBudget key={`${sessionVersion}:${budgetId}`} budget={budget} sessionVersion={sessionVersion} search={search} />
         </header>
 
-        <Card className="min-w-0">
-          <CardContent className="grid min-w-0 gap-4 text-base">
+        <Card className="min-w-0 border-ink">
+          <CardContent className="grid min-w-0 gap-6 text-base">
             <BudgetMetrics budget={budget} />
           </CardContent>
         </Card>
 
         <div className="grid min-w-0 gap-6 lg:grid-cols-2">
-          <Card className="min-w-0">
-            <CardContent className="grid gap-3">
-              <Typography as="h2" variant="heading-sm">Period</Typography>
-              <dl className="grid gap-2 text-base">
-                <div className="flex flex-wrap justify-between gap-x-4">
-                  <dt>Period type</dt>
-                  <dd className="font-semibold capitalize">{budget.periodType}</dd>
-                </div>
-                <div className="flex flex-wrap justify-between gap-x-4">
-                  <dt>Start date</dt>
-                  <dd><time dateTime={budget.startDate}>{format(parseISO(budget.startDate), "d MMM yyyy")}</time></dd>
-                </div>
-                <div className="flex flex-wrap justify-between gap-x-4">
-                  <dt>End date</dt>
-                  <dd><time dateTime={budget.endDate}>{format(parseISO(budget.endDate), "d MMM yyyy")}</time></dd>
-                </div>
-                <div className="flex flex-wrap justify-between gap-x-4 border-t border-ink/20 pt-2">
-                  <dt>Days remaining</dt>
-                  <dd className="font-semibold tabular-nums">{budget.daysRemaining}</dd>
-                </div>
-              </dl>
-            </CardContent>
-          </Card>
-          <Card className="min-w-0">
-            <CardContent className="grid gap-3">
-              <Typography as="h2" variant="heading-sm">Categories</Typography>
-              <BudgetCategories budget={budget} sessionVersion={sessionVersion} />
-            </CardContent>
-          </Card>
+          <section className="min-w-0 border-2 border-ink bg-card p-4 sm:p-6">
+            <Typography as="h2" variant="heading-sm" className="mb-4">Budget period</Typography>
+            <dl className="grid grid-cols-2 gap-4">
+              <div>
+                <dt>Period type</dt>
+                <dd className="text-lg font-semibold capitalize">{budget.periodType}</dd>
+              </div>
+              <div>
+                <dt>Days remaining</dt>
+                <Typography as="dd" variant="numeric-md" className="text-lg/7">{budget.daysRemaining}</Typography>
+              </div>
+            </dl>
+          </section>
+          <section className="min-w-0 border-2 border-ink bg-card p-4 sm:p-6">
+            <Typography as="h2" variant="heading-sm" className="mb-4">Expense categories</Typography>
+            <BudgetCategories budget={budget} sessionVersion={sessionVersion} />
+          </section>
         </div>
       </>
     )}

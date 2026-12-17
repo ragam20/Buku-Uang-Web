@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { Search, SlidersHorizontal, Wallet } from "lucide-react";
 import { useSearchParams } from "react-router";
 import * as z from "zod";
 import { PaginationControls } from "@/components/pagination-controls";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -15,15 +15,17 @@ import type { CategoryOption } from "@/types/entity";
 import { budgetDateSchema, budgetFinancialStatusSchema, budgetScopeSchema, budgetStatusSchema } from "@/types/response";
 import { budgetQueryKey, listBudgets } from "../api/list-budgets";
 import { financialStatuses, lifecycleStatuses } from "../budget-status";
-import { BudgetCard } from "./budget-card";
+import { BudgetRow } from "./budget-row";
 
 const pageSize = 6;
-const statusOptions = budgetStatusSchema.options.map((value) => ({ value, label: lifecycleStatuses[value].label }));
+const statusOptions = [
+  { value: "all", label: "All statuses" },
+  ...budgetStatusSchema.options.map((value) => ({ value, label: lifecycleStatuses[value].label })),
+];
 const financialOptions = budgetFinancialStatusSchema.options.map((value) => ({ value, label: financialStatuses[value].label }));
 const currencyOptions = supportedCurrencies.map(({ code }) => ({ value: code, label: code }));
 const scopeOptions = [{ value: "overall", label: "Overall" }, { value: "category", label: "Category" }];
 const categoryIdSchema = z.uuid().transform((id) => id.toLowerCase());
-const gridClass = "grid gap-5 md:grid-cols-2 2xl:grid-cols-3";
 
 export function ListBudget({ sessionVersion, timezone, categories }: {
   sessionVersion: number;
@@ -51,7 +53,9 @@ export function ListBudget({ sessionVersion, timezone, categories }: {
   const invalidRange = !!startDate && !!endDate && startDate > endDate;
   const pageParam = Number(params.get("page"));
   const page = Number.isSafeInteger(pageParam * pageSize) && Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1;
-  const hasFilters = !!(search || financialStatus || scope || currency || categoryId || startDate || endDate);
+  const filterCount = [financialStatus, scope, currency, categoryId, startDate, endDate].filter(Boolean).length;
+  const [showFilters, setShowFilters] = useState(invalidRange);
+  const hasFilters = !!search || filterCount > 0;
   const canFetch = search === debouncedSearch && !invalidRange;
 
   const listParams = { page, limit: pageSize, timezone, status, financialStatus, scope, currency, categoryId, startDate, endDate, search: debouncedSearch || undefined };
@@ -85,12 +89,11 @@ export function ListBudget({ sessionVersion, timezone, categories }: {
     networkMode: "always",
     refetchOnWindowFocus: true,
   });
-  const emptyMessage = hasFilters || (status && status !== "active") ? "No matching budgets"
-    : emptyActiveList && allBudgets.data?.pagination.total !== 0 ? "No active budgets" : "No budgets yet";
+  const noMatch = hasFilters || (status && status !== "active");
+  const noActive = emptyActiveList && allBudgets.data?.pagination.total !== 0;
   const categoryOptions = categories.data ?? [];
   const categoryNames = new Map(categoryOptions.map(({ value, label }) => [value, label]));
   const filterSelects = [
-    { name: "status", label: "Lifecycle status", options: statusOptions, value: status, all: "All lifecycle statuses" },
     { name: "financialStatus", label: "Financial status", options: financialOptions, value: financialStatus, all: "All financial statuses" },
     { name: "scope", label: "Scope", options: scopeOptions, value: scope, all: "All scopes" },
     { name: "currency", label: "Currency", options: currencyOptions, value: currency, all: "All currencies" },
@@ -109,20 +112,34 @@ export function ListBudget({ sessionVersion, timezone, categories }: {
 
   const loadingList = !invalidRange && (!canFetch || list.isPending || outOfRange || (emptyActiveList && allBudgets.isPending));
 
-  return <section aria-labelledby="budget-list-heading" className="grid gap-6">
-    <div className="grid gap-4 border-2 border-ink bg-card p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Typography as="h2" variant="heading-sm" id="budget-list-heading">Budget list</Typography>
-        <Button type="button" variant="outline" size="sm" disabled={params.size === 0} onClick={() => setParams({})}>
+  return <section aria-label="Budget list" className="@container grid min-w-0 gap-4">
+    <div className="grid min-w-0 gap-4">
+      <div className="grid grid-cols-2 items-center gap-3 @2xl:grid-cols-[1fr_11rem_auto_auto]">
+        <div className="relative col-span-2 min-w-0 @2xl:col-span-1">
+          <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+          <Input aria-label="Search budgets" type="search" placeholder="Search by budget name" className="bg-card pl-10"
+            value={rawSearch} onChange={(event) => setFilter("search", event.target.value)} />
+        </div>
+        <Select items={statusOptions} value={status ?? "all"} onValueChange={(next) => {
+          if (next) setFilter("status", next);
+        }}>
+          <SelectTrigger aria-label="Lifecycle status" className="w-full bg-card text-base">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false}>
+            {statusOptions.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Button type="button" variant="outline" className="px-2 aria-expanded:bg-accent" aria-expanded={showFilters}
+          aria-controls="budget-filters" onClick={() => setShowFilters(!showFilters)}>
+          <SlidersHorizontal aria-hidden="true" className="size-4" />
+          Filters{filterCount > 0 && ` (${filterCount})`}
+        </Button>
+        <Button type="button" variant="ghost" className="col-span-2 px-2 disabled:hidden @2xl:col-span-1 @2xl:disabled:inline-flex" disabled={params.size === 0} onClick={() => setParams({})}>
           Reset filters
         </Button>
       </div>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Field className="col-span-2 min-w-0 sm:col-span-1">
-          <FieldLabel htmlFor="budget-filter-search">Search</FieldLabel>
-          <Input id="budget-filter-search" type="search" placeholder="Search by budget name" value={rawSearch}
-            onChange={(event) => setFilter("search", event.target.value)} />
-        </Field>
+      <div id="budget-filters" hidden={!showFilters} className="grid min-w-0 gap-4 border-2 border-ink bg-card p-4 @md:grid-cols-2 @3xl:grid-cols-3">
         {filterSelects.map(({ name, label, options, value, all }) => {
           const items = [{ value: "all", label: all }, ...options];
           if (value && !items.some((item) => item.value === value)) items.push({ value, label: "Selected category" });
@@ -130,10 +147,10 @@ export function ListBudget({ sessionVersion, timezone, categories }: {
           return <Field className="min-w-0" key={name}>
             <FieldLabel htmlFor={`budget-filter-${name}`}>{label}</FieldLabel>
             <Select items={items} value={value ?? "all"} onValueChange={(next) => {
-              if (next) setFilter(name, next === "all" && name !== "status" ? "" : next);
+              if (next) setFilter(name, next === "all" ? "" : next);
             }}>
               <SelectTrigger id={`budget-filter-${name}`} className="w-full">
-                <SelectValue />
+                <SelectValue className="min-w-0 truncate" />
               </SelectTrigger>
               <SelectContent alignItemWithTrigger={false}>
                 {items.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
@@ -160,28 +177,46 @@ export function ListBudget({ sessionVersion, timezone, categories }: {
       </div>}
     </div>
 
-    {loadingList && <div className={gridClass} role="status">
+    {loadingList && <div role="status" className="divide-y divide-ink/20 border-2 border-ink bg-card">
       <span className="sr-only">Loading budgets…</span>
-      {[1, 2, 3].map((item) => <Card size="sm" key={item} aria-hidden="true" className="min-h-72 border-ink px-4">
-        <Skeleton className="h-5 w-28 rounded-none bg-ink/10" />
-        <Skeleton className="h-7 w-3/5 rounded-none bg-ink/10" />
-        <Skeleton className="h-5 w-2/3 rounded-none bg-ink/10" />
-        <Skeleton className="mt-6 h-2 w-full rounded-none bg-ink/10" />
-        <Skeleton className="h-12 w-full rounded-none bg-ink/10" />
-      </Card>)}
+      {[1, 2, 3].map((item) => <div key={item} aria-hidden="true" className="grid items-center gap-4 p-4 @3xl:grid-cols-3">
+        <div className="grid gap-2">
+          <Skeleton className="h-6 w-2/3 rounded-none bg-ink/10" />
+          <Skeleton className="h-4 w-4/5 rounded-none bg-ink/10" />
+          <Skeleton className="h-5 w-1/2 rounded-none bg-ink/10" />
+        </div>
+        <div className="grid gap-4 @3xl:col-span-2">
+          <Skeleton className="h-6 rounded-none bg-ink/10" />
+          <Skeleton className="h-2.5 rounded-none bg-ink/10" />
+        </div>
+      </div>)}
     </div>}
 
-    {canFetch && list.isError && <div className="flex flex-wrap items-center gap-3 border-2 border-ink bg-card p-4">
-      <p role="alert" className="text-destructive">Could not load budgets.</p>
+    {canFetch && list.isError && <div className="flex flex-wrap items-center justify-between gap-3 border-2 border-ink bg-card p-4">
+      <p role="alert" className="text-destructive">{list.data ? "Could not refresh budgets." : "Could not load budgets."}</p>
       <Button type="button" variant="outline" size="sm" disabled={list.isFetching} onClick={() => void list.refetch()}>Try again</Button>
     </div>}
 
-    {canFetch && !loadingList && !!list.data?.budgets.length && <ul className={gridClass}>
-      {list.data.budgets.map((budget) => <BudgetCard key={budget.id} budget={budget} categoryNames={categoryNames} />)}
-    </ul>}
+    {canFetch && !loadingList && !!list.data?.budgets.length && <div className="min-w-0 border-2 border-ink bg-card">
+      <div aria-hidden="true" className="hidden grid-cols-3 gap-4 border-b-2 border-ink bg-background py-3 pr-12 pl-4 font-semibold @3xl:grid">
+        <span>Budget</span>
+        <div className="col-span-2 grid grid-cols-3 gap-4 text-right">
+          <span>Spent</span>
+          <span>Budget limit</span>
+          <span>Remaining</span>
+        </div>
+      </div>
+      <ul className="divide-y divide-ink/20">
+        {list.data.budgets.map((budget) => <BudgetRow key={budget.id} budget={budget} categoryNames={categoryNames} />)}
+      </ul>
+    </div>}
     {canFetch && !loadingList && list.isSuccess && list.data.budgets.length === 0 && (
-      <div className="border-2 border-ink bg-card p-6">
-        <Typography as="h3" variant="title-md">{emptyMessage}</Typography>
+      <div className="grid justify-items-center gap-2 border-2 border-ink bg-card px-4 py-8 text-center">
+        <Wallet aria-hidden="true" className="size-7" />
+        <Typography as="h2" variant="title-lg">{noMatch ? "No matching budgets" : noActive ? "No active budgets" : "No budgets yet"}</Typography>
+        <p>{noMatch ? "Try a different search or reset the filters."
+          : noActive ? "Choose all statuses to see your other budgets."
+          : "Create a budget to set your first spending limit."}</p>
       </div>
     )}
 

@@ -29,18 +29,18 @@ export function BudgetSummary({ sessionVersion, timezone }: { sessionVersion: nu
   });
   const failures = counts.filter((count) => count.isError);
 
-  return <section aria-label="Active budget summary">
-    <dl className="grid grid-cols-2 gap-px border-2 border-ink bg-ink lg:grid-cols-5">
+  return <section aria-label="Active budget summary" className="@container">
+    <dl className="grid grid-cols-2 gap-px border-2 border-ink bg-ink/20 @2xl:grid-cols-5">
       {metrics.map(({ label, status }, index) => {
         const count = counts[index];
-        return <div key={label} className="min-w-0 bg-card px-4 py-3 first:col-span-2 first:bg-accent lg:first:col-span-1">
+        return <div key={label} className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 bg-card px-3 py-2 first:col-span-2 first:bg-accent @2xl:flex-col @2xl:items-start @2xl:gap-1 @2xl:px-4 @2xl:py-3 @2xl:first:col-span-1">
           <dt>
-            <Typography as="span" variant="label-md" className={status ? `inline-block px-1.5 ${financialStatuses[status].badge}` : undefined}>{label}</Typography>
+            <Typography as="span" variant="label-lg" className={status ? `inline-block px-1.5 font-semibold ${financialStatuses[status].badge}` : "font-semibold"}>{label}</Typography>
           </dt>
-          <dd className="mt-1">
+          <dd>
             {count.isPending
               ? <Skeleton className="h-8 w-10 rounded-none bg-ink/10" aria-label="Loading count" />
-              : <Typography variant="numeric-md">{count.data ?? "—"}</Typography>}
+              : <Typography variant="numeric-md" className="text-xl/7 @2xl:text-[1.75rem]/9">{count.data ?? "—"}</Typography>}
           </dd>
         </div>;
       })}
