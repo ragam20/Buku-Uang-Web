@@ -6,7 +6,7 @@ export type CreateTransactionInput = {
   date: string;
   description?: string;
 } & (
-  | { type: "income" | "expense"; accountId: string; categoryId: string; amount: number }
+  | { type: "income" | "expense"; accountId: string; categoryId: string; amount: number; exchangeRate?: string }
   | { type: "transfer"; sourceAccountId: string; destinationAccountId: string; amount: string; exchangeRate?: string }
 );
 

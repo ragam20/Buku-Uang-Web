@@ -170,6 +170,7 @@ const listedTransactionSchema = z.object({
     typeof value === "string" && /^-?\d{1,17}(?:\.\d{1,4})?$/.test(value),
   ),
   appliedExchangeRate: z.string().regex(/^\d{1,15}(?:\.\d{1,18})?$/).nullish(),
+  exchangeRateCurrency: z.string().nullish(),
   destinationAmount: z.custom<`${number}`>((value) =>
     typeof value === "string" && /^\d{1,16}(?:\.\d{1,4})?$/.test(value),
   ).nullish(),
@@ -237,3 +238,20 @@ export type GetExchangeRateResponse = ApiResponse<{
   provider: string
   updatedAt: string
 }>
+
+const analyticsAmountSchema = z.string().regex(/^-?[0-9]+(?:\.[0-9]+)?$/)
+  .refine(value => Number.isFinite(Number(value)))
+
+const dailyIncomeExpenseSchema = z.object({
+  start: z.iso.date(),
+  income: analyticsAmountSchema,
+  expense: analyticsAmountSchema,
+})
+
+export type DailyIncomeExpense = z.infer<typeof dailyIncomeExpenseSchema>
+
+export const incomeExpenseResponseSchema = z.object({
+  success: z.literal(true),
+  data: z.array(dailyIncomeExpenseSchema),
+  timestamp: z.string(),
+})
