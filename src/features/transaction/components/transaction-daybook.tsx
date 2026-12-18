@@ -18,6 +18,7 @@ import { useAuthStore } from "@/lib/stores/auth.store";
 import type { AccountRecord } from "@/types/entity";
 import type { ListedTransaction } from "@/types/response";
 import { getListTransactions, transactionQueryKey, type TransactionFilters } from "../api/list-transactions";
+import { getTransactionSummary, transactionSummaryQueryKey } from "../api/get-transaction-summary";
 import type { TransactionAccountOptions } from "./transaction-form";
 
 const typeOptions = [
@@ -65,12 +66,18 @@ export function TransactionDaybook({ sessionVersion }: { sessionVersion: number 
   const transactionQuery = useQuery({
     queryKey: dateKey,
     queryFn: ({ signal }) => getListTransactions(activeDate, signal),
+    enabled: !isFiltered,
     networkMode: "always",
   });
   const filteredQuery = useQuery({
     queryKey: [...dateKey, filters],
     queryFn: ({ signal }) => getListTransactions(activeDate, signal, filters),
     enabled: isFiltered,
+    networkMode: "always",
+  });
+  const summaryQuery = useQuery({
+    queryKey: transactionSummaryQueryKey(sessionVersion, activeDate),
+    queryFn: ({ signal }) => getTransactionSummary(activeDate, signal),
     networkMode: "always",
   });
   const listQuery = isFiltered ? filteredQuery : transactionQuery;
@@ -120,6 +127,9 @@ export function TransactionDaybook({ sessionVersion }: { sessionVersion: number 
       .then(() => queryClient.invalidateQueries({ queryKey: key }));
     void queryClient.cancelQueries({ queryKey: accountKey })
       .then(() => queryClient.invalidateQueries({ queryKey: accountKey }));
+    const summaryKey = transactionSummaryQueryKey(sessionVersion, date);
+    void queryClient.cancelQueries({ queryKey: summaryKey })
+      .then(() => queryClient.invalidateQueries({ queryKey: summaryKey }));
     const budgetKey = budgetQueryKey(sessionVersion);
     void queryClient.cancelQueries({ queryKey: budgetKey })
       .then(() => queryClient.invalidateQueries({ queryKey: budgetKey }));
@@ -128,7 +138,7 @@ export function TransactionDaybook({ sessionVersion }: { sessionVersion: number 
   const handleDeleted = async (date: string, id: string) => {
     const transactionKey = transactionQueryKey(sessionVersion, date);
     const ledgerKey = ["ledger-entries", sessionVersion] as const;
-    const affectedQueries = [transactionKey, accountKey, ledgerKey, budgetQueryKey(sessionVersion)];
+    const affectedQueries = [transactionKey, transactionSummaryQueryKey(sessionVersion, date), accountKey, ledgerKey, budgetQueryKey(sessionVersion)];
     await Promise.all(affectedQueries.map((queryKey) => queryClient.cancelQueries({ queryKey })));
     if (useAuthStore.getState().sessionVersion !== sessionVersion) return;
 
@@ -139,8 +149,10 @@ export function TransactionDaybook({ sessionVersion }: { sessionVersion: number 
 
   const handleUpdated = async (id: string, previousDate: string, date: string) => {
     const previousKey = transactionQueryKey(sessionVersion, previousDate);
-    const affectedQueries = [previousKey, accountKey, ["ledger-entries", sessionVersion] as const, budgetQueryKey(sessionVersion)];
-    if (date !== previousDate) affectedQueries.push(transactionQueryKey(sessionVersion, date));
+    const affectedQueries = [previousKey, transactionSummaryQueryKey(sessionVersion, previousDate), accountKey, ["ledger-entries", sessionVersion] as const, budgetQueryKey(sessionVersion)];
+    if (date !== previousDate) {
+      affectedQueries.push(transactionQueryKey(sessionVersion, date), transactionSummaryQueryKey(sessionVersion, date));
+    }
 
     await Promise.all(affectedQueries.map((queryKey) => queryClient.cancelQueries({ queryKey })));
     if (useAuthStore.getState().sessionVersion !== sessionVersion) return;
@@ -185,19 +197,17 @@ export function TransactionDaybook({ sessionVersion }: { sessionVersion: number 
     </section>
 
     <SpacerY space={4} />
-    {isFiltered && transactionQuery.isPending && (
+    {summaryQuery.isPending && (
       <Typography as="p" variant="body-md" role="status">Loading daily summary…</Typography>
     )}
-    {isFiltered && transactionQuery.isError && (
+    {summaryQuery.isError && (
       <div className="space-y-2">
         <Typography as="p" variant="body-md" role="alert">Could not load the daily summary.</Typography>
-        <Button variant="outline" onClick={() => void transactionQuery.refetch()} disabled={transactionQuery.isFetching}>Try again</Button>
+        <Button variant="outline" onClick={() => void summaryQuery.refetch()} disabled={summaryQuery.isFetching}>Try again</Button>
       </div>
     )}
-    {transactionQuery.data && <>
-      <DailySummary transactions={transactionQuery.data} />
-      <SpacerY space={4} />
-    </>}
+    {summaryQuery.isSuccess && <DailySummary summary={summaryQuery.data} />}
+    <SpacerY space={4} />
     <section className="border-2 border-ink bg-white px-4 py-2" aria-labelledby="transaction-list-heading">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <Typography as="h2" variant="heading-sm" id="transaction-list-heading" ref={listHeading} tabIndex={-1}>Transaction list</Typography>
