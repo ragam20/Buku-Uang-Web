@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate, redirect, RouterProvider } from "react-router"
 import { paths } from "../config/path"
 import LandingPage from "./pages/landing"
+import { GuestLayout } from "../lib/guest-layout"
 import { ProtectedLayout } from "../lib/protected-layout"
 import { AppRoot } from "./root"
 import TransactionPage from "./pages/dashboard/transactions/page"
@@ -17,16 +18,12 @@ import OnboardingPage from "./pages/auth/onboarding"
 
 const createRouter = createBrowserRouter([
   {
-    path: paths.landing.path,
-    Component: LandingPage,
-  },
-  {
-    path: paths.auth.login.path,
-    Component: LoginPage,
-  },
-  {
-    path: paths.auth.register.path,
-    Component: RegisterPage,
+    Component: GuestLayout,
+    children: [
+      { path: paths.landing.path, Component: LandingPage },
+      { path: paths.auth.login.path, Component: LoginPage },
+      { path: paths.auth.register.path, Component: RegisterPage },
+    ],
   },
   {
     path: paths.auth.otp.path,
