@@ -34,6 +34,9 @@ export const getMeSchema = z.object({
   settings: z.array(userSettingsSchema),
 })
 
+export const updateProfileResponseSchema = getMeSchema.pick({ firstName: true, lastName: true })
+export type UpdateProfileResponse = ApiResponse<z.infer<typeof updateProfileResponseSchema>>
+
 export const onboardingResponseSchema = z.object({
   user: getMeSchema.omit({ settings: true }),
   userSettings: getMeSchema.shape.settings,
