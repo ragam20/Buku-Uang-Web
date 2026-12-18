@@ -36,3 +36,20 @@ export async function listCategoryFolders(signal: AbortSignal) {
   } while (hasNextPage);
   return Array.from(folders.values());
 }
+
+export async function listExpenseCategoryOptions(signal: AbortSignal) {
+  const categories = new Map<string, CategoryOption>();
+  let page = 1;
+  let hasNextPage: boolean;
+  do {
+    const result = await listCategories({ page, limit: 100, type: "expense" }, signal);
+    for (const folder of result.folders) {
+      for (const child of folder.children) {
+        categories.set(child.id, { value: child.id, label: `${folder.name} / ${child.name}` });
+      }
+    }
+    hasNextPage = result.pagination.hasNextPage;
+    page++;
+  } while (hasNextPage);
+  return Array.from(categories.values());
+}

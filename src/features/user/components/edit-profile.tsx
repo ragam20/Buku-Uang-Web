@@ -2,14 +2,16 @@ import { Typography } from "@/components/ui/typography";
 import { Form } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { registerRequestSchema } from "@/features/auth/api/register";
+import { useMutation } from "@tanstack/react-query";
+import { ApiErrorResponse } from "@/types/api-response";
+import { updateProfile } from "../api/update-profile";
 import { queryClient, userQueryKey } from "@/lib/react-query";
 import type { User } from "@/types/entity";
 import * as z from "zod";
 
 const editProfileSchema = z.object({
-  firstName: z.string().nonempty("Field is required").min(4, "Name must be at least 4 characters"),
-  lastName: z.string().optional(),
+  firstName: z.string().trim().min(1, "Enter your first name").max(40, "First name must be at most 40 characters"),
+  lastName: z.string().trim().max(40, "Last name must be at most 40 characters").transform((name) => name || null),
 });
 
 type EditProfileProps = {
@@ -18,33 +20,33 @@ type EditProfileProps = {
 };
 
 export const EditProfile = ({ profile, onClose }: EditProfileProps) => {
-  const currentUsername = profile.username ?? "";
-  const schema = editProfileSchema.extend({
-    username: z.union([z.literal(currentUsername), registerRequestSchema.shape.username]),
+  const { mutate, isPending, error } = useMutation({
+    mutationFn: updateProfile,
+    networkMode: "always",
+    onSuccess: (names) => {
+      queryClient.setQueryData<User | null>(userQueryKey, (user) =>
+        user?.id === profile.id ? { ...user, ...names } : user,
+      );
+    },
   });
 
-  const handleSubmit = (values: z.infer<typeof schema>) => {
-    queryClient.setQueryData<User | null>(userQueryKey, (user) =>
-      user?.id === profile.id
-        ? {
-          ...user,
-          firstName: values.firstName,
-          lastName: values.lastName || null,
-          username: values.username || null,
-        }
-        : user,
-    );
-    onClose();
+  const handleSubmit = ({ firstName, lastName }: z.output<typeof editProfileSchema>) => {
+    if (isPending) return;
+    const changes: Partial<z.output<typeof editProfileSchema>> = {};
+    if (firstName !== profile.firstName) changes.firstName = firstName;
+    if (lastName !== profile.lastName) changes.lastName = lastName;
+    if (changes.firstName === undefined && changes.lastName === undefined) return onClose();
+
+    mutate(changes, { onSuccess: onClose });
   };
 
   return (
     <Form
       id="edit-profile-form"
-      schema={schema}
+      schema={editProfileSchema}
       defaultValues={{
         firstName: profile.firstName,
         lastName: profile.lastName ?? "",
-        username: currentUsername,
       }}
       onSubmit={handleSubmit}
       className="space-y-6"
@@ -58,6 +60,7 @@ export const EditProfile = ({ profile, onClose }: EditProfileProps) => {
                 id="profile-first-name"
                 autoFocus
                 autoComplete="given-name"
+                disabled={isPending}
                 className="min-h-12"
                 {...register("firstName")}
                 aria-invalid={!!errors.firstName}
@@ -72,6 +75,7 @@ export const EditProfile = ({ profile, onClose }: EditProfileProps) => {
               <Input
                 id="profile-last-name"
                 autoComplete="family-name"
+                disabled={isPending}
                 className="min-h-12"
                 {...register("lastName")}
                 aria-invalid={!!errors.lastName}
@@ -81,29 +85,15 @@ export const EditProfile = ({ profile, onClose }: EditProfileProps) => {
                 <Typography as="p" variant="body-sm" id="profile-last-name-error" className="mt-2 text-destructive">{errors.lastName.message}</Typography>
               )}
             </div>
-            <div className="min-w-0">
-              <Typography as="label" variant="label-lg" htmlFor="profile-username" className="mb-1 block">Username</Typography>
-              <Input
-                id="profile-username"
-                autoComplete="username"
-                className="min-h-12"
-                {...register("username")}
-                aria-invalid={!!errors.username}
-                aria-describedby="profile-username-help"
-              />
-              <Typography
-                as="p"
-                variant="body-sm"
-                id="profile-username-help"
-                className={errors.username ? "mt-2 text-destructive" : "mt-2"}
-              >
-                {errors.username?.message ?? "Username changes apply until you reload."}
-              </Typography>
-            </div>
           </div>
+          {error && (
+            <Typography as="p" variant="body-sm" role="alert" className="text-destructive">
+              {(error instanceof ApiErrorResponse && error.message) || "Could not save your profile. Try again."}
+            </Typography>
+          )}
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end sm:gap-4">
-            <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
-            <Button type="submit" form="edit-profile-form">Save changes</Button>
+            <Button type="button" variant="outline" disabled={isPending} onClick={onClose}>Cancel</Button>
+            <Button type="submit" form="edit-profile-form" disabled={isPending}>{isPending ? "Saving…" : "Save changes"}</Button>
           </div>
         </>
       )}

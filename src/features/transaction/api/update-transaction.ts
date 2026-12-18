@@ -10,6 +10,7 @@ export type UpdateTransactionInput = {
   sourceAccountId?: string;
   destinationAccountId?: string;
   amount?: string;
+  exchangeRate?: string;
 };
 
 export async function updateTransaction(id: string, input: UpdateTransactionInput, sessionVersion: number): Promise<void> {

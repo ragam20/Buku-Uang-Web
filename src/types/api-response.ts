@@ -15,6 +15,7 @@ export type ErrorInfo = {
   code: string;
   message: string;
   validationErr?: ValidationError;
+  details?: ValidationError[];
 };
 
 export class ApiErrorResponse extends Error {

@@ -1,6 +1,7 @@
-import { createBrowserRouter, Navigate, RouterProvider } from "react-router"
+import { createBrowserRouter, Navigate, redirect, RouterProvider } from "react-router"
 import { paths } from "../config/path"
 import LandingPage from "./pages/landing"
+import { GuestLayout } from "../lib/guest-layout"
 import { ProtectedLayout } from "../lib/protected-layout"
 import { AppRoot } from "./root"
 import TransactionPage from "./pages/dashboard/transactions/page"
@@ -17,16 +18,12 @@ import OnboardingPage from "./pages/auth/onboarding"
 
 const createRouter = createBrowserRouter([
   {
-    path: paths.landing.path,
-    Component: LandingPage,
-  },
-  {
-    path: paths.auth.login.path,
-    Component: LoginPage,
-  },
-  {
-    path: paths.auth.register.path,
-    Component: RegisterPage,
+    Component: GuestLayout,
+    children: [
+      { path: paths.landing.path, Component: LandingPage },
+      { path: paths.auth.login.path, Component: LoginPage },
+      { path: paths.auth.register.path, Component: RegisterPage },
+    ],
   },
   {
     path: paths.auth.otp.path,
@@ -46,7 +43,6 @@ const createRouter = createBrowserRouter([
     children: [{ index: true, Component: ProfilePage }],
   },
   {
-    path: paths.app.root.path,
     element: (
       <ProtectedLayout>
         <AppRoot />
@@ -55,7 +51,7 @@ const createRouter = createBrowserRouter([
 
     children: [
       {
-        index: true,
+        path: paths.app.root.path,
         Component: TransactionPage,
       },
       {
@@ -63,8 +59,18 @@ const createRouter = createBrowserRouter([
         Component: BudgetPage,
       },
       {
+        path: "/dashboard/budget",
+        loader: ({ request }) => redirect(`${paths.app.budget.path}${new URL(request.url).search}`),
+      },
+      {
         path: paths.app.budgetDetail.path,
         Component: BudgetDetailPage,
+      },
+      {
+        path: "/dashboard/budget/:budgetId",
+        loader: ({ params, request }) => redirect(
+          `${paths.app.budgetDetail.getHref(params.budgetId!)}${new URL(request.url).search}`
+        ),
       },
       {
         path: paths.app.analytics.path,

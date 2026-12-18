@@ -16,6 +16,7 @@ import { accountQueryKey, getListAccounts } from "../api/list-accounts";
 import { useAuthStore } from "@/lib/stores/auth.store";
 import { AddAccount } from "./add-account";
 import { accountErrorMessage } from "@/features/account/api/account-error";
+import { budgetQueryKey } from "@/features/budget/api/list-budgets";
 
 
 const pageSize = 10;
@@ -157,7 +158,12 @@ export const ListAccount = () => {
       <RemoveAccount
         account={removingAccount}
         onClose={() => setRemovingAccount(null)}
-        onRemoved={refreshAccounts}
+        onRemoved={() => {
+          refreshAccounts();
+          if (useAuthStore.getState().sessionVersion !== sessionVersion) return;
+          const budgetKey = budgetQueryKey(sessionVersion);
+          void queryClient.cancelQueries({ queryKey: budgetKey }).then(() => queryClient.invalidateQueries({ queryKey: budgetKey }));
+        }}
       />
     )}
   </div>

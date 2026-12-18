@@ -1,3 +1,4 @@
+import { isSupportedCurrencyCode, type CurrencyCode } from "@/config/currencies"
 import * as z from "zod"
 
 export type ApiResponse<Data> = {
@@ -33,6 +34,9 @@ export const getMeSchema = z.object({
   settings: z.array(userSettingsSchema),
 })
 
+export const updateProfileResponseSchema = getMeSchema.pick({ firstName: true, lastName: true })
+export type UpdateProfileResponse = ApiResponse<z.infer<typeof updateProfileResponseSchema>>
+
 export const onboardingResponseSchema = z.object({
   user: getMeSchema.omit({ settings: true }),
   userSettings: getMeSchema.shape.settings,
@@ -47,6 +51,54 @@ const paginationSchema = z.object({
   total: z.int().nonnegative(),
   totalPages: z.int().nonnegative(),
 })
+
+export const budgetScopeSchema = z.enum(["overall", "category"])
+export const budgetPeriodSchema = z.enum(["weekly", "monthly", "yearly", "custom"])
+export const budgetStatusSchema = z.enum(["upcoming", "active", "completed"])
+export const budgetFinancialStatusSchema = z.enum(["on_track", "warning", "reached", "over_budget"])
+export const budgetDateSchema = z.iso.date().refine((date) => !date.startsWith("0000-"))
+
+const budgetDecimalSchema = z.string().regex(/^-?\d+(?:\.\d+)?$/).transform((value) => value as Intl.StringNumericLiteral)
+const budgetSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  description: z.string().nullable(),
+  scope: budgetScopeSchema,
+  categoryIds: z.array(z.uuid()),
+  amount: budgetDecimalSchema,
+  currency: z.string().regex(/^[A-Z]{3}$/),
+  periodType: budgetPeriodSchema,
+  startDate: budgetDateSchema,
+  endDate: budgetDateSchema,
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+})
+
+const listedBudgetSchema = budgetSchema.extend({
+  status: budgetStatusSchema,
+  financialStatus: budgetFinancialStatusSchema,
+  spentAmount: budgetDecimalSchema,
+  remainingAmount: budgetDecimalSchema,
+  usagePercentage: budgetDecimalSchema,
+  daysRemaining: z.int().nonnegative(),
+  dailyRemainingAllowance: budgetDecimalSchema.nullable(),
+  calculationComplete: z.boolean(),
+})
+
+export const budgetPageSchema = z.object({
+  success: z.literal(true),
+  data: z.array(listedBudgetSchema),
+  meta: z.object({ pagination: paginationSchema }),
+})
+
+export const createdBudgetSchema = z.object({ success: z.literal(true), data: budgetSchema })
+export const budgetDetailSchema = z.object({ success: z.literal(true), data: listedBudgetSchema })
+export const deletedBudgetSchema = z.object({ success: z.literal(true), data: z.null() })
+export type ListedBudget = z.infer<typeof listedBudgetSchema>
+export type ListBudgetsResponse = z.input<typeof budgetPageSchema>
+export type CreateBudgetResponse = z.input<typeof createdBudgetSchema>
+export type BudgetDetailResponse = z.input<typeof budgetDetailSchema>
+export type DeleteBudgetResponse = z.input<typeof deletedBudgetSchema>
 
 export const accountBalanceSchema = z.string().trim().regex(/^-?\d{1,16}(?:\.\d{1,4})?$/,
   "Enter a balance with up to 16 whole digits and four fractional digits")
@@ -122,6 +174,7 @@ const listedTransactionSchema = z.object({
     typeof value === "string" && /^-?\d{1,17}(?:\.\d{1,4})?$/.test(value),
   ),
   appliedExchangeRate: z.string().regex(/^\d{1,15}(?:\.\d{1,18})?$/).nullish(),
+  exchangeRateCurrency: z.string().nullish(),
   destinationAmount: z.custom<`${number}`>((value) =>
     typeof value === "string" && /^\d{1,16}(?:\.\d{1,4})?$/.test(value),
   ).nullish(),
@@ -189,3 +242,49 @@ export type GetExchangeRateResponse = ApiResponse<{
   provider: string
   updatedAt: string
 }>
+
+const analyticsAmountSchema = z.string().regex(/^-?[0-9]+(?:\.[0-9]+)?$/)
+  .refine(value => Number.isFinite(Number(value)))
+
+const transactionSummaryAmountSchema = analyticsAmountSchema.transform((amount) => amount as `${number}`)
+
+export const transactionSummaryResponseSchema = z.object({
+  success: z.literal(true),
+  data: z.object({
+    currency: z.custom<CurrencyCode>(isSupportedCurrencyCode),
+    income: transactionSummaryAmountSchema,
+    expense: transactionSummaryAmountSchema,
+    netTotal: transactionSummaryAmountSchema,
+  }),
+  timestamp: z.string(),
+})
+
+export type TransactionSummary = z.infer<typeof transactionSummaryResponseSchema>["data"]
+
+const dailyIncomeExpenseSchema = z.object({
+  start: z.iso.date(),
+  income: analyticsAmountSchema,
+  expense: analyticsAmountSchema,
+})
+
+export type DailyIncomeExpense = z.infer<typeof dailyIncomeExpenseSchema>
+
+export const incomeExpenseResponseSchema = z.object({
+  success: z.literal(true),
+  data: z.array(dailyIncomeExpenseSchema),
+  timestamp: z.string(),
+})
+
+const categoryBreakdownDataSchema = z.object({
+  currency: z.string(),
+  categories: z.array(z.object({
+    id: z.string(),
+    name: z.string(),
+    amount: analyticsAmountSchema,
+  })),
+});
+export const categoryBreakdownSchema = z.object({
+  success: z.literal(true),
+  data: categoryBreakdownDataSchema,
+  timestamp: z.string(),
+});
