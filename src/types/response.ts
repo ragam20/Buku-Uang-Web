@@ -1,3 +1,4 @@
+import { isSupportedCurrencyCode, type CurrencyCode } from "@/config/currencies"
 import * as z from "zod"
 
 export type ApiResponse<Data> = {
@@ -241,6 +242,21 @@ export type GetExchangeRateResponse = ApiResponse<{
 
 const analyticsAmountSchema = z.string().regex(/^-?[0-9]+(?:\.[0-9]+)?$/)
   .refine(value => Number.isFinite(Number(value)))
+
+const transactionSummaryAmountSchema = analyticsAmountSchema.transform((amount) => amount as `${number}`)
+
+export const transactionSummaryResponseSchema = z.object({
+  success: z.literal(true),
+  data: z.object({
+    currency: z.custom<CurrencyCode>(isSupportedCurrencyCode),
+    income: transactionSummaryAmountSchema,
+    expense: transactionSummaryAmountSchema,
+    netTotal: transactionSummaryAmountSchema,
+  }),
+  timestamp: z.string(),
+})
+
+export type TransactionSummary = z.infer<typeof transactionSummaryResponseSchema>["data"]
 
 const dailyIncomeExpenseSchema = z.object({
   start: z.iso.date(),
