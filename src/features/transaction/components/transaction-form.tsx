@@ -19,13 +19,14 @@ import { Typography } from "@/components/ui/typography";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { AccountRecord, CategoryOption } from "@/types/entity";
 import type { ListedTransaction } from "@/types/response";
+import { useUser } from "@/hooks/use-user";
 import { DateInput } from "@/components/date-input";
 import { isSupportedCurrencyCode, supportedCurrencies, type CurrencyCode } from "@/config/currencies";
 import type { CreateTransactionInput } from "../api/create-transaction";
 import type { UpdateTransactionInput } from "../api/update-transaction";
 import { getExchangeRate } from "../api/get-exchange-rate";
 import { formatTransactionAmount } from "../format-transaction-amount";
-import { calculateReceivedAmount, parseExchangeRate } from "../transfer-conversion";
+import { calculateConvertedAmount, calculateReceivedAmount, parseExchangeRate } from "../transfer-conversion";
 
 type TransactionAccount = Pick<AccountRecord, "id" | "name" | "currency">;
 
@@ -115,6 +116,9 @@ function TransactionForm(props: TransactionFormProps) {
   const sourceAccount = accounts.find(({ id }) => id === sourceAccountId);
   const destinationAccount = accounts.find(({ id }) => id === destinationAccountId);
   const isTransfer = transactionType === "transfer";
+  const isIncomeExpense = transactionType === "income" || transactionType === "expense";
+  const { data: user, isPending: userPending } = useUser();
+  const baseCurrency = supportedCurrencies.find(({ code }) => code === user?.settings[0]?.baseCurrency);
   const isBalanceAdjustment = transactionType === "balance_adjustment";
   const textFieldLabelVariant = isBalanceAdjustment ? "label-lg" : "label-md";
   const originalAccount = isTransfer ? transaction?.sourceAccount : transaction?.account;
@@ -185,26 +189,44 @@ function TransactionForm(props: TransactionFormProps) {
   const amountError = amountTooLarge ? "Amount must be at most 1,000,000,000."
     : amountPrecisionError ? "Amount exceeds the account currency precision."
     : showPositiveAmountError ? "Enter an amount greater than zero." : null;
-  const canSaveEdit = Object.keys(changes).length > 0 && !incompleteTransfer && !dateError && !invalidEditAmount;
-
-  const ratePair = !transaction && isTransfer && validTransfer && currency && destinationCurrency && currency.code !== destinationCurrency.code
-    ? { base: currency.code, quote: destinationCurrency.code } : null;
-  const pairKey = ratePair && `${ratePair.base}/${ratePair.quote}`;
+  const rateTarget = isTransfer ? destinationCurrency : baseCurrency;
+  const canEditRate = isTransfer ? !transaction && validTransfer : isIncomeExpense && !financialLocked;
+  const ratePair = canEditRate && currency && rateTarget && currency.code !== rateTarget.code
+    ? { base: currency.code, quote: rateTarget.code } : null;
+  const pairKey = ratePair && `${isTransfer ? "transfer" : "transaction"}:${ratePair.base}/${ratePair.quote}`;
   if (rateDraft && rateDraft.pair !== pairKey) setRateDraft(null);
 
   const rateQuery = useQuery({
     queryKey: ["exchange-rates", sessionVersion, ratePair?.base, ratePair?.quote],
     queryFn: ratePair ? ({ signal }) => getExchangeRate(ratePair.base, ratePair.quote, signal) : skipToken,
     networkMode: "always",
+    ...(isIncomeExpense ? { staleTime: 0 } : {}),
   });
   const referenceRate = rateQuery.data;
-  const rateValue = rateDraft && rateDraft.pair === pairKey ? rateDraft.value : referenceRate ?? "";
-  const exchangeRate = ratePair ? parseExchangeRate(rateValue) : null;
-  const receivedAmount = exchangeRate && validAmount && destinationCurrency
+  const savedRate = ratePair && transaction && !accountCurrencyChanged
+    && transaction.exchangeRateCurrency === ratePair.quote && transaction.appliedExchangeRate
+    ? parseExchangeRate(transaction.appliedExchangeRate) : null;
+  const activeRateDraft = rateDraft?.pair === pairKey ? rateDraft : null;
+  const rateValue = activeRateDraft?.value ?? savedRate ?? referenceRate ?? "";
+  const parsedRate = ratePair ? parseExchangeRate(rateValue) : null;
+  const exchangeRate = parsedRate && !isTransfer ? normalizeAmount(parsedRate) : parsedRate;
+  const rateRequired = Boolean(ratePair && (!transaction || accountCurrencyChanged || activeRateDraft));
+  const missingCurrency = isIncomeExpense && (!transaction || accountCurrencyChanged) && !baseCurrency;
+  const receivedAmount = isTransfer && exchangeRate && validAmount && destinationCurrency
     ? calculateReceivedAmount(decimalAmount, exchangeRate, destinationCurrency.decimalPlaces) : null;
+  const convertedAmount = isIncomeExpense && exchangeRate && validAmount && baseCurrency
+    ? calculateConvertedAmount(decimalAmount, exchangeRate, baseCurrency.decimalPlaces) : null;
   const rateError = ratePair && (rateValue.trim() && !exchangeRate
     ? "Enter a positive rate with up to 15 whole digits and 18 decimal places."
-    : exchangeRate && validAmount && receivedAmount === null ? "The amount received is too small or too large." : null);
+    : isTransfer && exchangeRate && validAmount && receivedAmount === null ? "The amount received is too small or too large."
+    : !isTransfer && rateRequired && !exchangeRate && (activeRateDraft || !rateQuery.isPending)
+      ? "Enter a positive exchange rate." : null);
+  if (transaction && rateRequired && exchangeRate
+    && (accountCurrencyChanged || !savedRate || normalizeAmount(savedRate) !== exchangeRate)) {
+    changes.exchangeRate = exchangeRate;
+  }
+  const canSaveEdit = Object.keys(changes).length > 0 && !incompleteTransfer && !dateError && !invalidEditAmount
+    && !missingCurrency && (!rateRequired || Boolean(exchangeRate));
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -218,7 +240,7 @@ function TransactionForm(props: TransactionFormProps) {
       if (canSaveEdit) props.onSave(changes);
       return;
     }
-    if (!currency || !date || date > today || !validAmount) return;
+    if (!currency || !date || date > today || !validAmount || missingCurrency || (rateRequired && !exchangeRate)) return;
 
     const common = { name: trimmedName, date, ...(trimmedDescription ? { description: trimmedDescription } : {}) };
     if (createType === "transfer") {
@@ -236,10 +258,34 @@ function TransactionForm(props: TransactionFormProps) {
       });
     } else if (selectedAccount && category) {
       props.onSave({
-        input: { ...common, type: createType, accountId: selectedAccount.id, categoryId: category.value, amount: numericAmount },
+        input: { ...common, type: createType, accountId: selectedAccount.id, categoryId: category.value, amount: numericAmount, ...(exchangeRate ? { exchangeRate } : {}) },
       });
     }
   };
+
+  const exchangeRateField = (ratePair && pairKey && <div className="flex flex-col gap-2">
+    <Typography as="label" variant="label-md" htmlFor={formId + "-exchange-rate"}>Exchange rate</Typography>
+    <div className="flex items-center gap-2">
+      <Input
+        id={formId + "-exchange-rate"}
+        className="min-w-0 tabular-nums"
+        inputMode="decimal"
+        value={rateValue}
+        onChange={(event) => setRateDraft({ pair: pairKey, value: event.target.value })}
+        aria-required={rateRequired}
+        aria-invalid={Boolean(rateError)}
+        aria-describedby={`${formId}-rate-reference${rateError ? ` ${formId}-rate-error` : ""}`}
+      />
+      <Button type="button" variant="outline" disabled={!referenceRate || (!activeRateDraft && (!savedRate || savedRate === referenceRate))}
+        onClick={() => setRateDraft(transaction && referenceRate ? { pair: pairKey, value: referenceRate } : null)}>Reset</Button>
+    </div>
+    <Typography id={formId + "-rate-reference"} variant="body-sm" className="text-muted-foreground">
+      {isTransfer ? `${ratePair.base} → ${ratePair.quote}` : `1 ${ratePair.base} in ${ratePair.quote}`}
+      {referenceRate && ` · Suggested rate · 1 ${ratePair.base} ≈ ${referenceRate} ${ratePair.quote}`}
+      {!referenceRate && (rateQuery.isPending ? " · Loading suggested rate…" : " · Suggested rate unavailable. Enter a rate manually.")}
+    </Typography>
+    {rateError && <Typography id={formId + "-rate-error"} variant="body-sm" role="alert" className="text-destructive">{rateError}</Typography>}
+  </div>);
 
   return (
     <form onSubmit={handleSubmit} className="pt-2" aria-busy={pending}>
@@ -300,28 +346,7 @@ function TransactionForm(props: TransactionFormProps) {
             if (value === destinationAccountId) setDestinationAccountId(null);
           }} />
           <AccountSelect label="Destination account" placeholder="Choose destination account" accountOptions={accountOptions} disabled={pending || financialLocked} excludedId={sourceAccountId ?? undefined} value={destinationAccount ?? null} fallbackLabel={destinationAccountId === transaction?.destinationAccount?.id ? transaction?.destinationAccount?.name : undefined} onChange={setDestinationAccountId} />
-          {ratePair && pairKey && <div className="flex flex-col gap-2">
-            <Typography as="label" variant="label-md" htmlFor={formId + "-exchange-rate"}>Exchange rate</Typography>
-            <div className="flex items-center gap-2">
-              <Input
-                id={formId + "-exchange-rate"}
-                className="min-w-0 tabular-nums"
-                inputMode="decimal"
-                value={rateValue}
-                onChange={(event) => setRateDraft({ pair: pairKey, value: event.target.value })}
-                aria-required="true"
-                aria-invalid={Boolean(rateError)}
-                aria-describedby={`${formId}-rate-reference${rateError ? ` ${formId}-rate-error` : ""}`}
-              />
-              <Button type="button" variant="outline" disabled={!referenceRate || !rateDraft} onClick={() => setRateDraft(null)}>Reset</Button>
-            </div>
-            <Typography id={formId + "-rate-reference"} variant="body-sm" className="text-muted-foreground">
-              {ratePair.base} → {ratePair.quote}
-              {referenceRate && ` · Suggested rate · 1 ${ratePair.base} ≈ ${referenceRate} ${ratePair.quote}`}
-              {!referenceRate && (rateQuery.isPending ? " · Loading suggested rate…" : " · Suggested rate unavailable. Enter a rate manually.")}
-            </Typography>
-            {rateError && <Typography id={formId + "-rate-error"} variant="body-sm" role="alert" className="text-destructive">{rateError}</Typography>}
-          </div>}
+          {exchangeRateField}
         </>}
         {(transactionType === "income" || transactionType === "expense") && <>
           <AccountSelect key="account" label="Account" placeholder="Choose an account" accountOptions={accountOptions} disabled={pending || financialLocked} value={selectedAccount ?? null} fallbackLabel={accountId === transaction?.account?.id ? transaction?.account?.name : undefined} onChange={(value) => {
@@ -375,6 +400,13 @@ function TransactionForm(props: TransactionFormProps) {
             Amount received · {formatTransactionAmount(receivedAmount, destinationCurrency.code)}
           </Typography>}
         </div>}
+        {isIncomeExpense && exchangeRateField}
+        {convertedAmount !== null && baseCurrency && <Typography variant="body-sm" className="text-muted-foreground">
+          Converted amount · {formatTransactionAmount(convertedAmount, baseCurrency.code)}
+        </Typography>}
+        {missingCurrency && <Typography variant="body-sm" role="status" className="text-muted-foreground">
+          {userPending ? "Loading profile currency…" : "Profile currency is unavailable."}
+        </Typography>}
         {!isBalanceAdjustment && <Typography as="label" variant="label-md" htmlFor={formId + "-date"} className="flex flex-col gap-2">Date
           <DateInput id={formId + "-date"} label="Choose transaction date" value={date} onChange={setDate} maxDate={transaction ? today : undefined} />
           {dateError && <Typography as="span" variant="body-sm" role="alert" className="text-destructive">Choose a valid date up to today (UTC).</Typography>}
@@ -399,7 +431,7 @@ function TransactionForm(props: TransactionFormProps) {
         {saveError && <Typography variant="body-sm" role="alert" className="text-destructive">{saveError}</Typography>}
         <div className="flex flex-wrap justify-end gap-3 pt-2">
           <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
-          <Button type="submit" disabled={pending || (transaction ? !canSaveEdit : !hasSelection || amountTooLarge || Boolean(rateError) || Boolean(ratePair && !exchangeRate))}>
+          <Button type="submit" disabled={pending || (transaction ? !canSaveEdit : !hasSelection || missingCurrency || amountTooLarge || Boolean(rateError) || Boolean(ratePair && !exchangeRate))}>
             {transaction ? (pending ? "Saving…" : "Save changes") : (pending ? "Adding…" : "Add transaction")}
           </Button>
         </div>
