@@ -114,6 +114,17 @@ function refreshAccessToken(sessionVersion: number) {
   return refreshPromise
 }
 
+export async function ensureAccessToken() {
+  const { accessToken, sessionVersion } = useAuthStore.getState()
+  if (accessToken) return
+  if (revokePromise) throw new CanceledError()
+
+  await refreshAccessToken(sessionVersion)
+  if (revokePromise || useAuthStore.getState().sessionVersion !== sessionVersion) {
+    throw new CanceledError()
+  }
+}
+
 export function revokeAuthSession() {
   const { sessionVersion } = useAuthStore.getState()
 
