@@ -255,3 +255,17 @@ export const incomeExpenseResponseSchema = z.object({
   data: z.array(dailyIncomeExpenseSchema),
   timestamp: z.string(),
 })
+
+const categoryBreakdownDataSchema = z.object({
+  currency: z.string(),
+  categories: z.array(z.object({
+    id: z.string(),
+    name: z.string(),
+    amount: analyticsAmountSchema,
+  })),
+});
+export const categoryBreakdownSchema = z.object({
+  success: z.literal(true),
+  data: categoryBreakdownDataSchema,
+  timestamp: z.string(),
+});

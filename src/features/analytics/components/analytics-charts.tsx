@@ -5,6 +5,7 @@ import {
 import { format, parseISO } from "date-fns";
 import { Typography } from "@/components/ui/typography";
 import type { AnalyticsReport, DateRange } from "../report";
+import { CategoryPieChart } from "./category-pie-chart";
 
 const compact = new Intl.NumberFormat("id-ID", { notation: "compact", maximumFractionDigits: 1 });
 const panel = "min-w-0 border-2 border-ink bg-white p-4 sm:p-5";
@@ -24,7 +25,7 @@ export function AnalyticsCharts({ report, range, currency }: {
   const endLabel = format(parseISO(range.end), "d MMM yyyy");
   const periodLabel = range.start === range.end ? endLabel : `${format(parseISO(range.start), "d MMM yyyy")} – ${endLabel}`;
   return (
-    <div className="grid min-w-0 items-start gap-4">
+    <div className="@container grid min-w-0 items-start gap-4">
       <section className={panel} aria-labelledby="income-expense-title">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -59,6 +60,11 @@ export function AnalyticsCharts({ report, range, currency }: {
           </div>
         ) : <EmptyChart>No income or expenses in this period.</EmptyChart>}
       </section>
+
+      <div className="grid min-w-0 grid-cols-1 gap-4 @min-[896px]:grid-cols-2">
+        <CategoryPieChart type="income" range={range} currency={currency} />
+        <CategoryPieChart type="expense" range={range} currency={currency} />
+      </div>
 
       <section className={panel} aria-labelledby="trend-title">
         <Typography id="trend-title" as="h2" variant="heading-sm">Monthly Cash Flow</Typography>
