@@ -15,10 +15,10 @@ export function CurrencyPreferenceField() {
   const currencyError = getFieldState("currencyCode").error;
 
   return (
-    <div className="my-4">
+    <div className="grid grid-cols-1 gap-2">
       <div className="flex items-center justify-between gap-2">
-        <Typography as="label" variant="label-lg" htmlFor="profile-currency" className="my-2 block">Preferred Currency</Typography>
-        <WarningPopover className="size-3" message="Choose your currency carefully. This selection will be permanent." />
+        <Typography as="label" variant="label-md" htmlFor="profile-currency" className="block">Preferred Currency</Typography>
+        <WarningPopover className="size-10" message="Choose your currency carefully. This selection will be permanent." />
       </div>
       <Select value={currencyCode || null} onValueChange={(value) => setValue("currencyCode", value ?? "", { shouldDirty: true, shouldTouch: true, shouldValidate: true })}>
         <SelectTrigger

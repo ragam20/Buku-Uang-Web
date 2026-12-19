@@ -45,12 +45,12 @@ export function RegisterForm() {
   }
 
   return (
-    <Card className="w-full min-w-0">
-      <CardHeader>
+    <Card className="w-full min-w-0 gap-6">
+      <CardHeader className="border-b border-ink/20">
         <Typography as="h1" variant="heading-lg">Create your account</Typography>
         <Typography variant="body-md">Start managing your money with Buku Uang.</Typography>
       </CardHeader>
-      <CardContent>
+      <CardContent className="grid grid-cols-1 gap-4">
         <Form id="register-form" schema={registerRequestSchema} onSubmit={onSubmit}>
           {({ register, errors }) => (
             <>

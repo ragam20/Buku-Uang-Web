@@ -1,16 +1,9 @@
-import { Typography } from "@/components/ui/typography";
 import { Head } from "@/components/seo/head";
-import { SpacerY } from "@/components/space";
 import { ListAccount } from "@/features/account/components/list-account";
 
 export default function AccountPage() {
-  return <div>
+  return <div className="flex min-w-0 flex-col gap-6 @4xl:gap-8">
     <Head title="Account" />
-    <main className="mt-2">
-      <Typography as="h1" variant="heading-lg">Account</Typography>
-      <Typography as="p" variant="body-md">Add your account to track your expense</Typography>
-      <SpacerY />
-      <ListAccount />
-    </main>
+    <ListAccount />
   </div>
 }

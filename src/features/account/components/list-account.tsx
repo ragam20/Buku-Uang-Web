@@ -1,7 +1,7 @@
 import { Typography } from "@/components/ui/typography";
 import { Line } from "@/components/line"
 import { PaginationControls } from "@/components/pagination-controls"
-import { SpacerY } from "@/components/space"
+import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import type { AccountRecord } from "@/types/entity"
@@ -17,7 +17,6 @@ import { useAuthStore } from "@/lib/stores/auth.store";
 import { AddAccount } from "./add-account";
 import { accountErrorMessage } from "@/features/account/api/account-error";
 import { budgetQueryKey } from "@/features/budget/api/list-budgets";
-
 
 const pageSize = 10;
 const sortOptions = [
@@ -91,26 +90,24 @@ export const ListAccount = () => {
     setCurrentPage(1);
   };
 
-  return <div>
-    <AddAccount onCreated={() => { setPage(1); refreshAccounts(); }} />
-    <SpacerY space={4} />
-
-    <div className="py-2 px-4 border-2 bg-white">
+  return <>
+    <PageHeader title="Account" description="Track balances across your accounts." actions={
+      <AddAccount onCreated={() => { setPage(1); refreshAccounts(); }} />
+    } />
+    <div className="data-panel px-4">
       <div>
-        <div className="flex items-center justify-between">
-          <Typography as="h2" variant="heading-sm">List</Typography>
+        <div className="flex flex-col gap-3 py-4 @xl:flex-row @xl:items-center @xl:justify-between">
+          <Typography as="h2" variant="heading-sm">Account list</Typography>
 
-          <div className="flex gap-2">
+          <div className="flex min-w-0 items-center gap-3">
             <SortBy options={sortOptions} value={sortOrder} onChange={changeSort} />
-            <FilterBox active={isFiltered} onApply={applyFilters} onReset={resetFilters} />
+            <FilterBox triggerClassName="w-12 px-0 @xl:w-28" active={isFiltered} onApply={applyFilters} onReset={resetFilters} />
           </div>
         </div>
 
-        <SpacerY />
-
         {query.isPending && <Typography as="p" variant="body-md" role="status">Loading accounts…</Typography>}
         {query.isError && (
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 pb-4">
             <Typography as="p" variant="body-sm" role="alert" className="text-destructive">
               {accountErrorMessage(query.error, "Could not load accounts.")}
             </Typography>
@@ -118,27 +115,19 @@ export const ListAccount = () => {
           </div>
         )}
 
-        {accounts.length > 0 ?
-          <>
-            {accounts.map((account) => (
-              <div key={account.id}>
-                <Line />
-                <Item account={account} onEdit={setEditingAccount} onRemove={setRemovingAccount} />
-              </div>
-            ))
-            }
-          </> :
-          <Typography as="p" variant="label-lg" className="text-center">Empty List</Typography>
-        }
+        {accounts.map((account) => (
+          <div key={account.id}>
+            <Line />
+            <Item account={account} onEdit={setEditingAccount} onRemove={setRemovingAccount} />
+          </div>
+        ))}
         {query.isSuccess && !isPageOutOfRange && accounts.length === 0 && (
-          <Typography as="p" variant="label-lg" className="text-center">
-            {isFiltered ? "No accounts match your filters" : "Empty List"}
+          <Typography as="p" variant="label-lg" className="border-t border-ink/20 py-8 text-center">
+            {isFiltered ? "No accounts match your filters" : "No accounts yet."}
           </Typography>
         )}
       </div>
     </div>
-
-    <SpacerY />
 
     <PaginationControls
       currentPage={currentPage}
@@ -166,7 +155,7 @@ export const ListAccount = () => {
         }}
       />
     )}
-  </div>
+  </>
 }
 
 interface ItemProps {
@@ -180,18 +169,21 @@ const Item = ({ account, onRemove, onEdit }: ItemProps) => {
     maximumFractionDigits: Math.max(account.currency.decimalPlaces, 4),
   }).format(account.balance as Intl.StringNumericLiteral);
 
-  return <div className="my-2 flex items-center justify-between">
-    <div>
-      <Typography as="p" variant="label-lg">{account.name}</Typography>
-      <Typography as="p" variant="label-lg" className="tabular-nums">{account.currency.symbol}{formattedBalance}</Typography>
+  return <div className="flex items-center gap-2 py-3">
+    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+      <div className="min-w-0 flex-1 basis-24 wrap-anywhere">
+        <Typography variant="title-md">{account.name}</Typography>
+        <Typography variant="body-sm" className="text-muted-foreground">{account.currency.name}</Typography>
+      </div>
+      <Typography as="p" variant="numeric-sm" className="ml-auto max-w-full">{account.currency.symbol}{formattedBalance}</Typography>
     </div>
 
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={`Actions for ${account.name}`}
-        render={<Button variant="ghost" className="px-1 py-1" />}
+        render={<Button variant="ghost" size="icon-sm" />}
       >
-        <EllipsisVertical className="size-4" />
+        <EllipsisVertical className="size-5" />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" side="bottom" sideOffset={4}>
@@ -205,7 +197,4 @@ const Item = ({ account, onRemove, onEdit }: ItemProps) => {
     </DropdownMenu>
   </div>
 }
-
-
-
 

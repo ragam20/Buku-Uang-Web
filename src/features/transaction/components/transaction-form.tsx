@@ -120,7 +120,6 @@ function TransactionForm(props: TransactionFormProps) {
   const { data: user, isPending: userPending } = useUser();
   const baseCurrency = supportedCurrencies.find(({ code }) => code === user?.settings[0]?.baseCurrency);
   const isBalanceAdjustment = transactionType === "balance_adjustment";
-  const textFieldLabelVariant = isBalanceAdjustment ? "label-lg" : "label-md";
   const originalAccount = isTransfer ? transaction?.sourceAccount : transaction?.account;
   const amountAccount = isTransfer ? sourceAccount : selectedAccount;
   const currencyCode = amountAccount?.currency.code ?? originalAccount?.currencyCode;
@@ -268,7 +267,7 @@ function TransactionForm(props: TransactionFormProps) {
     <div className="flex items-center gap-2">
       <Input
         id={formId + "-exchange-rate"}
-        className="min-w-0 tabular-nums"
+        className="min-w-0 font-numeric text-right tabular-nums"
         inputMode="decimal"
         value={rateValue}
         onChange={(event) => setRateDraft({ pair: pairKey, value: event.target.value })}
@@ -288,10 +287,10 @@ function TransactionForm(props: TransactionFormProps) {
   </div>);
 
   return (
-    <form onSubmit={handleSubmit} className="pt-2" aria-busy={pending}>
-      <fieldset disabled={pending} className={isBalanceAdjustment ? "min-w-0 space-y-5" : "min-w-0 space-y-4"}>
+    <form onSubmit={handleSubmit} className="min-w-0" aria-busy={pending}>
+      <fieldset disabled={pending} className="flex min-w-0 flex-col gap-4">
         <DialogTitle className={isBalanceAdjustment ? "pr-8" : undefined}>
-          <Typography as="span" variant={isBalanceAdjustment ? "heading-md" : "title-md"}>
+          <Typography as="span" variant="heading-sm">
             {isBalanceAdjustment ? "Edit balance adjustment" : transaction ? "Edit transaction" : "Add new transaction"}
           </Typography>
         </DialogTitle>
@@ -321,10 +320,9 @@ function TransactionForm(props: TransactionFormProps) {
           </Select>
         </Typography>}
         <div className="flex flex-col gap-2">
-          <Typography as="label" variant={textFieldLabelVariant} htmlFor={formId + "-name"}>Transaction name</Typography>
+          <Typography as="label" variant="label-md" htmlFor={formId + "-name"}>Transaction name</Typography>
           <Input
             id={formId + "-name"}
-            className={isBalanceAdjustment ? "text-lg/7" : undefined}
             value={name}
             onChange={(event) => setName(event.target.value)}
             required
@@ -397,12 +395,12 @@ function TransactionForm(props: TransactionFormProps) {
           {accountCurrencyChanged && <Typography variant="body-sm" className="text-muted-foreground">Enter the amount in {currencyCode}.</Typography>}
           {financialLocked && <Typography variant="body-sm" className="text-muted-foreground">A linked account is unavailable. Account and amount fields are locked.</Typography>}
           {receivedAmount !== null && destinationCurrency && <Typography variant="body-sm" className="text-muted-foreground">
-            Amount received · {formatTransactionAmount(receivedAmount, destinationCurrency.code)}
+            Amount received · <Typography variant="numeric-sm">{formatTransactionAmount(receivedAmount, destinationCurrency.code)}</Typography>
           </Typography>}
         </div>}
         {isIncomeExpense && exchangeRateField}
         {convertedAmount !== null && baseCurrency && <Typography variant="body-sm" className="text-muted-foreground">
-          Converted amount · {formatTransactionAmount(convertedAmount, baseCurrency.code)}
+          Converted amount · <Typography variant="numeric-sm">{formatTransactionAmount(convertedAmount, baseCurrency.code)}</Typography>
         </Typography>}
         {missingCurrency && <Typography variant="body-sm" role="status" className="text-muted-foreground">
           {userPending ? "Loading profile currency…" : "Profile currency is unavailable."}
@@ -411,13 +409,12 @@ function TransactionForm(props: TransactionFormProps) {
           <DateInput id={formId + "-date"} label="Choose transaction date" value={date} onChange={setDate} maxDate={transaction ? today : undefined} />
           {dateError && <Typography as="span" variant="body-sm" role="alert" className="text-destructive">Choose a valid date up to today (UTC).</Typography>}
         </Typography>}
-        <Typography as="label" variant={textFieldLabelVariant} htmlFor={formId + "-description"} className="flex flex-col gap-2">
-          <span className={isBalanceAdjustment ? undefined : "contents"}>
-            Description <Typography as="span" variant={isBalanceAdjustment ? "body-md" : "body-sm"}>(optional)</Typography>
+        <Typography as="label" variant="label-md" htmlFor={formId + "-description"} className="flex flex-col gap-2">
+          <span>
+            Description <Typography as="span" variant="body-sm">(optional)</Typography>
           </span>
           <Textarea
             id={formId + "-description"}
-            className={isBalanceAdjustment ? "border-ink text-lg/7 md:text-lg/7" : undefined}
             rows={3}
             maxLength={maxDescriptionLength}
             value={description}
@@ -488,7 +485,7 @@ function AccountSelect({
       <ComboboxTrigger
         id={id}
         type="button"
-        className="flex min-h-[46px] w-full items-center justify-between gap-2 rounded-none border-[1.5px] border-ink bg-transparent py-2 pr-2 pl-2.5 text-left text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-placeholder:text-muted-foreground dark:bg-input/30"
+        className="flex min-h-12 w-full items-center justify-between gap-2 rounded-none border-[1.5px] border-ink bg-transparent py-2 pr-2 pl-3 text-left text-base outline-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink data-placeholder:text-muted-foreground dark:bg-input/30"
       >
         <span className="truncate">{value ? accountLabel(value) : fallbackLabel ?? placeholder}</span>
       </ComboboxTrigger>
@@ -501,7 +498,7 @@ function AccountSelect({
           <ComboboxInput
             ref={searchInput}
             showTrigger={false}
-            className="min-h-[46px] rounded-none [&>[data-slot=input-group-addon]]:hidden"
+            className="min-h-12 rounded-none [&>[data-slot=input-group-addon]]:hidden"
             placeholder="Search accounts"
             aria-label="Search accounts"
             onKeyDown={(event) => { if (event.key === "Enter") event.preventDefault(); }}

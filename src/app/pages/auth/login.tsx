@@ -17,7 +17,7 @@ export default function LoginPage() {
     <Head title="Login" />
     <AppHeader isLanding={false} />
 
-    <main className="mx-auto mt-10 w-full min-w-0 max-w-md flex-1 px-4">
+    <main className="mx-auto mt-6 w-full min-w-0 max-w-lg flex-1 px-4 md:mt-12 md:px-6">
       <LoginForm />
     </main>
 

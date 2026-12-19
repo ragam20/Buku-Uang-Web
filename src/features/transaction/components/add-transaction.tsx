@@ -54,7 +54,7 @@ export function AddTransaction({ accountOptions, activeDate, sessionVersion, onC
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger disabled={pendingForSession && !mutation.isPending} render={<Button className="w-full sm:w-fit" />}><Plus size={18} /> Add Transaction</DialogTrigger>
+      <DialogTrigger disabled={pendingForSession && !mutation.isPending} render={<Button className="w-full @sm:w-auto" />}><Plus className="size-5" /> Add Transaction</DialogTrigger>
       <TransactionDialogContent
         accountOptions={accountOptions}
         activeDate={activeDate}

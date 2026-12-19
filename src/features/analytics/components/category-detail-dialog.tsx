@@ -30,15 +30,17 @@ export function CategoryDetailDialog({ title, type, total, categoryLimit, ranked
   const visible = filtered.slice(start, start + pageSize);
 
   return <>
-    <div className="border-b-2 border-ink py-3 pr-12 pl-4">
-      <DialogTitle><Typography as="span" variant="heading-sm">{title}</Typography></DialogTitle>
-      <Typography variant="body-sm">Total {type}</Typography>
-      <Typography variant="numeric-md">{total}</Typography>
+    <div className="grid grid-cols-1 gap-2 border-b-2 border-ink p-4">
+      <DialogTitle>{title}</DialogTitle>
+      <div className="flex flex-wrap items-center justify-between gap-x-2">
+        <Typography variant="body-sm">Total {type}</Typography>
+        <Typography variant="numeric-md" className="ml-auto">{total}</Typography>
+      </div>
     </div>
     <div className="min-h-0 overflow-y-auto overscroll-contain px-2">
       <div className="grid grid-cols-1 gap-2 px-2 py-4 min-[400px]:grid-cols-[minmax(0,1fr)_7rem]">
         <SearchField label="Search categories" value={search} showSearchButton={false}
-          className="min-h-[46px]" onChange={value => {
+          className="min-h-12" onChange={value => {
             setSearch(value);
             setPage(1);
           }} />
@@ -55,7 +57,7 @@ export function CategoryDetailDialog({ title, type, total, categoryLimit, ranked
           </SelectContent>
         </Select>
       </div>
-      <Table containerProps={{ className: "overflow-visible" }}>
+      <Table containerProps={{ className: "overflow-visible [&_th]:px-2 [&_td]:px-2" }}>
         <TableHeader className="sticky top-0 bg-white">
           <TableRow>
             <TableHead>Category</TableHead>
@@ -67,7 +69,7 @@ export function CategoryDetailDialog({ title, type, total, categoryLimit, ranked
           {visible.map(({ id, name, amount, share }) => (
             <TableRow key={id}>
               <TableCell className="wrap-anywhere whitespace-normal">{name}</TableCell>
-              <TableCell className="text-right tabular-nums">{amount}</TableCell>
+              <TableCell className="text-right whitespace-normal"><Typography variant="numeric-sm">{amount}</Typography></TableCell>
               <TableCell className="text-right tabular-nums">{share}</TableCell>
             </TableRow>
           ))}
@@ -81,7 +83,7 @@ export function CategoryDetailDialog({ title, type, total, categoryLimit, ranked
         </TableBody>
       </Table>
     </div>
-    <div className="grid h-22 content-start gap-1 border-t border-ink/20 px-4 py-2">
+    <div className="grid grid-cols-1 justify-items-center gap-2 border-t border-ink/20 px-4 py-3">
       <Typography variant="body-sm" role="status">
         {filtered.length ? `Showing ${start + 1}–${start + visible.length} of ${filtered.length}` : "0 categories"}
       </Typography>

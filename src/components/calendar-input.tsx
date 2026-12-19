@@ -67,7 +67,7 @@ function CalendarInput({
             <button
               type="button"
               aria-label="Open calendar"
-              className="absolute inset-y-0 right-0 flex w-[46px] cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+              className="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
             >
               <CalendarIcon aria-hidden="true" className="size-4" />
             </button>

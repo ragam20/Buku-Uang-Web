@@ -84,7 +84,7 @@ export function SearchableCategorySelect({ id, type, disabled, value, onValueCha
       <ComboboxTrigger
         id={id}
         type="button"
-        className="flex min-h-[46px] w-full items-center justify-between gap-2 rounded-none border-[1.5px] border-ink bg-transparent py-2 pr-2 pl-2.5 text-left text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-placeholder:text-muted-foreground dark:bg-input/30"
+        className="flex min-h-12 w-full items-center justify-between gap-2 rounded-none border-[1.5px] border-ink bg-transparent py-2 pr-2 pl-3 text-left text-base outline-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink data-placeholder:text-muted-foreground dark:bg-input/30"
       >
         <span className="truncate">{value ? value.label || "Selected category" : "Choose a category"}</span>
       </ComboboxTrigger>
@@ -97,7 +97,7 @@ export function SearchableCategorySelect({ id, type, disabled, value, onValueCha
           <ComboboxInput
             ref={searchInput}
             showTrigger={false}
-            className="min-h-[46px] rounded-none [&>[data-slot=input-group-addon]]:hidden"
+            className="min-h-12 rounded-none [&>[data-slot=input-group-addon]]:hidden"
             placeholder="Search categories"
             aria-label="Search categories"
             onKeyDown={(event) => {

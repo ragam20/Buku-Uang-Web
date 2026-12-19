@@ -48,13 +48,13 @@ export const InitialProfile = ({ user }: { user: User }) => {
     <Head title="Profile" />
     <AppHeader isLanding={false} />
 
-    <main className="mx-auto mt-10 w-full min-w-0 max-w-md flex-1 px-4">
-      <Card>
-        <CardHeader>
-          <CardTitle><Typography as="h1" variant="heading-lg">Let's get Started!</Typography></CardTitle>
-          <Typography as="p" variant="body-lg">Tell us a little about yourself to personalize your financial experience</Typography>
+    <main className="mx-auto mt-6 w-full min-w-0 max-w-lg flex-1 px-4 md:mt-12 md:px-6">
+      <Card className="w-full min-w-0 gap-6">
+        <CardHeader className="border-b border-ink/20">
+          <CardTitle><Typography as="h1" variant="heading-lg">Let's get started</Typography></CardTitle>
+          <Typography as="p" variant="body-md">Tell us a little about yourself to personalize your financial experience.</Typography>
         </CardHeader>
-        <CardContent>
+        <CardContent className="grid grid-cols-1 gap-4">
           <Form
             id="initial-profile-form"
             schema={savedCurrency ? onboardingRequestSchema : newCurrencySchema}
@@ -74,8 +74,8 @@ export const InitialProfile = ({ user }: { user: User }) => {
                   <Input id="onboarding-last-name" autoComplete="family-name" {...register("lastname")} />
                 </FormField>
                 {savedCurrency ? (
-                  <div className="my-4">
-                    <Typography as="p" variant="label-lg">Preferred Currency</Typography>
+                  <div className="min-w-0">
+                    <Typography as="p" variant="label-md">Preferred Currency</Typography>
                     <Typography as="p" variant="body-md">{savedCurrency}</Typography>
                   </div>
                 ) : <CurrencyPreferenceField />}
@@ -88,7 +88,7 @@ export const InitialProfile = ({ user }: { user: User }) => {
         </CardContent>
 
         <CardFooter>
-          <Button type="submit" form="initial-profile-form" disabled={isSubmitting}>
+          <Button type="submit" form="initial-profile-form" className="w-full" disabled={isSubmitting}>
             {isSubmitting ? "Saving…" : "Continue"}
           </Button>
         </CardFooter>

@@ -97,7 +97,7 @@ export function CurrencyInput({
   }
 
   return (
-    <InputGroup ref={trackSelection} className="min-h-[46px] rounded-none">
+    <InputGroup ref={trackSelection} className="min-h-12 rounded-none">
       {currency && (
         <InputGroupAddon className="self-stretch border-r border-ink/20 px-3">
           <InputGroupText aria-hidden="true" className="text-ink">{currency.symbol}</InputGroupText>
@@ -106,7 +106,7 @@ export function CurrencyInput({
       )}
       <InputGroupInput
         {...props}
-        className={`min-w-0 tabular-nums ${props.className ?? ""}`}
+        className={`min-w-0 font-numeric text-right tabular-nums ${props.className ?? ""}`}
         type="text"
         inputMode={allowNegative ? "text" : decimalPlaces ? "decimal" : "numeric"}
         value={displayAmount}

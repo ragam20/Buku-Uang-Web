@@ -27,7 +27,7 @@ export function SortBy<Value extends string>({
   value,
   onChange,
   label = "Sort by",
-  className = "w-full border-2",
+  className = "w-full",
 }: SortByProps<Value>) {
   const triggerId = useId();
   const items = options.map((option) => ({
@@ -36,7 +36,7 @@ export function SortBy<Value extends string>({
   }));
 
   return (
-    <div>
+    <div className="min-w-0 flex-1">
       <label htmlFor={triggerId} className="sr-only">{label}</label>
       <Select
         items={items}
@@ -45,7 +45,7 @@ export function SortBy<Value extends string>({
           if (nextValue !== null) onChange(nextValue as Value);
         }}
       >
-        <SelectTrigger id={triggerId} className={cn("shadow-[3px_3px_0px_var(--ink)]", className)}>
+        <SelectTrigger id={triggerId} className={cn("@xl:min-w-44", className)}>
           <SelectValue placeholder={label} />
         </SelectTrigger>
         <SelectContent>

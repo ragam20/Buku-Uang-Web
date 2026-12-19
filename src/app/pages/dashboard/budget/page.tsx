@@ -1,4 +1,4 @@
-import { Typography } from "@/components/ui/typography";
+import { PageHeader } from "@/components/page-header";
 import { Head } from "@/components/seo/head";
 import { AddBudget } from "@/features/budget/components/add-budget";
 import { BudgetSummary } from "@/features/budget/components/budget-summary";
@@ -11,12 +11,9 @@ export default function BudgetPage() {
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const categories = useExpenseCategoryOptions(sessionVersion);
 
-  return <div className="mt-2 grid min-w-0 gap-6 pb-8">
+  return <div className="flex min-w-0 flex-col gap-6 @4xl:gap-8">
     <Head title="Budgets" />
-    <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <Typography as="h1" variant="heading-lg">Budgets</Typography>
-      <AddBudget key={sessionVersion} sessionVersion={sessionVersion} categories={categories} />
-    </header>
+    <PageHeader title="Budgets" actions={<AddBudget key={sessionVersion} sessionVersion={sessionVersion} categories={categories} />} />
     <BudgetSummary sessionVersion={sessionVersion} timezone={timezone} />
     <ListBudget sessionVersion={sessionVersion} timezone={timezone} categories={categories} />
   </div>;

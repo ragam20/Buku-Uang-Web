@@ -1,10 +1,9 @@
+import { PageHeader } from "@/components/page-header";
 import { Head } from "@/components/seo/head";
-import { Typography } from "@/components/ui/typography";
 
 export default function SettingPage() {
-  return <div>
+  return <div className="flex min-w-0 flex-col gap-6 @4xl:gap-8">
     <Head title="Setting" />
-
-    <Typography variant="body-md">Setting Page</Typography>
+    <PageHeader title="Setting" />
   </div>
 }

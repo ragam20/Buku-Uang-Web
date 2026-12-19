@@ -64,19 +64,19 @@ function PaginationControls({
 
   return (
     <Pagination className={className}>
-      <PaginationContent>
+      <PaginationContent className="@max-sm:gap-0 @max-sm:[&_button]:w-9">
         <PaginationItem>
           <Button
             type="button"
             variant="ghost"
-            size="default"
-            className="pl-1.5!"
+            size="icon-sm"
+            className="@xl:w-auto @xl:px-3"
             aria-label="Go to previous page"
             disabled={page <= 1}
             onClick={() => onPageChange(page - 1)}
           >
             <ChevronLeftIcon data-icon="inline-start" />
-            <span className="hidden sm:block">{previousLabel}</span>
+            <span className="hidden @xl:block">{previousLabel}</span>
           </Button>
         </PaginationItem>
         {pages.map((item) => item === "ellipsis-start" || item === "ellipsis-end" ? (
@@ -88,7 +88,7 @@ function PaginationControls({
             <Button
               type="button"
               variant={item === page ? "outline" : "ghost"}
-              size="icon"
+              size="icon-sm"
               aria-label={`Go to page ${item}`}
               aria-current={item === page ? "page" : undefined}
               data-slot="pagination-link"
@@ -103,13 +103,13 @@ function PaginationControls({
           <Button
             type="button"
             variant="ghost"
-            size="default"
-            className="pr-1.5!"
+            size="icon-sm"
+            className="@xl:w-auto @xl:px-3"
             aria-label="Go to next page"
             disabled={page >= totalPages}
             onClick={() => onPageChange(page + 1)}
           >
-            <span className="hidden sm:block">{nextLabel}</span>
+            <span className="hidden @xl:block">{nextLabel}</span>
             <ChevronRightIcon data-icon="inline-end" />
           </Button>
         </PaginationItem>
