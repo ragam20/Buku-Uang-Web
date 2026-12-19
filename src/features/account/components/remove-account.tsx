@@ -20,7 +20,7 @@ export function RemoveAccount({ account, onClose, onRemoved }: RemoveAccountProp
   return (
     <Dialog open onOpenChange={(open) => { if (!open && !mutation.isPending) onClose(); }}>
       <DialogContent initialFocus={cancelButton}>
-        <DialogTitle><Typography as="span" variant="title-md">Remove account?</Typography></DialogTitle>
+        <DialogTitle>Remove account?</DialogTitle>
         <DialogDescription className="wrap-break-word">Remove {account.name} from your accounts.</DialogDescription>
         {mutation.isError && (
           <Typography as="p" variant="body-sm" role="alert" className="text-destructive">

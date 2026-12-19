@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { SpacerY } from "@/components/space";
+import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Typography } from "@/components/ui/typography";
@@ -173,7 +173,7 @@ export function TransactionDaybook({ sessionVersion }: { sessionVersion: number 
   };
 
   return <>
-    <div className="mt-4">
+    <PageHeader title="Transaction" description="Track money coming in and going out." actions={
       <AddTransaction
         key={sessionVersion}
         sessionVersion={sessionVersion}
@@ -181,40 +181,37 @@ export function TransactionDaybook({ sessionVersion }: { sessionVersion: number 
         activeDate={activeDate > localToday ? localToday : activeDate}
         onCreated={handleCreated}
       />
-    </div>
-
-    <SpacerY space={4} />
-
-    <section aria-label="Active date" className="flex items-center justify-between border-2 border-ink bg-white px-4 py-2">
+    } />
+    <section aria-label="Active date" className="flex items-center justify-between gap-2">
       <Button variant="outline" size="icon-sm" aria-label="Previous day" onClick={() => shiftDate(-1)}><ChevronLeft /></Button>
-      <Typography as="label" variant="label-lg" className="flex items-center gap-3">
-        <span className="hidden sm:inline">Active date</span>
-        <span className="sm:hidden">Date</span>
-        <DateInput label="Choose active date" value={activeDate} onChange={(date) => { if (date) changeActiveDate(date); }} maxDate={lastDate} className="w-auto" />
-        <Typography as="span" variant="body-sm" className="hidden md:inline">{formatActiveDate(activeDate)}</Typography>
-      </Typography>
+      <DateInput
+        label="Choose active date"
+        value={activeDate}
+        longLabel={formatActiveDate(activeDate)}
+        onChange={(date) => { if (date) changeActiveDate(date); }}
+        maxDate={lastDate}
+        className="w-auto flex-row-reverse justify-center border-0 bg-transparent font-semibold hover:underline hover:underline-offset-4 @md:text-xl"
+      />
       <Button variant="outline" size="icon-sm" aria-label="Next day" disabled={activeDate >= lastDate} onClick={() => shiftDate(1)}><ChevronRight /></Button>
     </section>
 
-    <SpacerY space={4} />
     {summaryQuery.isPending && (
       <Typography as="p" variant="body-md" role="status">Loading daily summary…</Typography>
     )}
     {summaryQuery.isError && (
-      <div className="space-y-2">
+      <div className="data-panel flex flex-wrap items-center justify-between gap-4 p-4">
         <Typography as="p" variant="body-md" role="alert">Could not load the daily summary.</Typography>
         <Button variant="outline" onClick={() => void summaryQuery.refetch()} disabled={summaryQuery.isFetching}>Try again</Button>
       </div>
     )}
     {summaryQuery.isSuccess && <DailySummary summary={summaryQuery.data} />}
-    <SpacerY space={4} />
-    <section className="border-2 border-ink bg-white px-4 py-2" aria-labelledby="transaction-list-heading">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+    <section className="data-panel flex flex-col gap-4 p-4 @xl:px-6" aria-labelledby="transaction-list-heading">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Typography as="h2" variant="heading-sm" id="transaction-list-heading" ref={listHeading} tabIndex={-1}>Transaction list</Typography>
         <FilterBox
           active={isFiltered}
           searchLabel="Search transaction or account name"
-          triggerClassName="w-12 shrink-0 px-0 sm:w-28"
+          triggerClassName="w-12 shrink-0 px-0 @xl:w-28"
           onApply={(search) => applyFilters({ search: search.trim() || undefined, type: draftType === "all" ? undefined : draftType })}
           onReset={() => {
             setDraftType("all");
@@ -238,7 +235,7 @@ export function TransactionDaybook({ sessionVersion }: { sessionVersion: number 
         <Typography as="p" variant="body-md" role="status">Loading transactions…</Typography>
       )}
       {listQuery.isError && (
-        <div className="space-y-2">
+        <div className="data-panel flex flex-wrap items-center justify-between gap-4 p-4">
           <Typography as="p" variant="body-md" role="alert">Could not load transactions.</Typography>
           <Button variant="outline" onClick={() => void listQuery.refetch()} disabled={listQuery.isFetching}>Try again</Button>
         </div>

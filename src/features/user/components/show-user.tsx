@@ -22,14 +22,14 @@ export const ShowUser = () => {
   const fullName = [profile.firstName, profile.lastName].filter(Boolean).join(" ");
 
   return (
-    <div className="w-full border-2 bg-card text-card-foreground shadow-[6px_6px_0px_var(--ink)]">
-      <div className="flex flex-col gap-6 border-b-2 bg-secondary/15 p-5 sm:flex-row sm:items-center sm:p-8">
-        <div className="flex min-w-0 flex-1 items-center gap-4 sm:gap-5">
+    <div className="w-full border-2 bg-card text-card-foreground shadow-card">
+      <div className="flex flex-col gap-6 border-b-2 bg-secondary/15 p-4 @xl:flex-row @xl:items-center @xl:p-6">
+        <div className="flex min-w-0 flex-1 items-center gap-4 @xl:gap-5">
           <ProfilePhotoEditor user={profile} />
           <div className="min-w-0">
-            <Typography as="h2" variant="heading-lg" className="[overflow-wrap:anywhere]">{fullName}</Typography>
+            <Typography as="h2" variant="heading-sm" className="wrap-anywhere">{fullName}</Typography>
             {profile.username && (
-              <Typography as="p" variant="body-lg" className="mt-1 [overflow-wrap:anywhere]">@{profile.username}</Typography>
+              <Typography as="p" variant="body-md" className="mt-1 wrap-anywhere">@{profile.username}</Typography>
             )}
           </div>
         </div>
@@ -38,42 +38,42 @@ export const ShowUser = () => {
             ref={editButtonRef}
             type="button"
             variant="outline"
-            className="w-full shrink-0 sm:w-auto"
+            className="w-full shrink-0 @xl:w-auto"
             onClick={() => setIsEditing(true)}
           >
-            <Pencil className="size-4" aria-hidden="true" />
+            <Pencil className="size-5" aria-hidden="true" />
             Edit profile
           </Button>
         )}
       </div>
-      <div className="p-5 sm:p-8">
+      <div className="p-4 @xl:p-6">
         {isEditing ? (
           <EditProfile profile={profile} onClose={() => setIsEditing(false)} />
         ) : (
-          <dl className="grid gap-6 sm:grid-cols-2 sm:gap-8">
+          <dl className="grid gap-6 @xl:grid-cols-2 @xl:gap-8">
             <div>
               <Typography as="dt" variant="label-lg">First name</Typography>
-              <Typography as="dd" variant="body-lg" className="mt-1 [overflow-wrap:anywhere]">{profile.firstName}</Typography>
+              <Typography as="dd" variant="body-md" className="mt-1 wrap-anywhere">{profile.firstName}</Typography>
             </div>
             <div>
               <Typography as="dt" variant="label-lg">Last name</Typography>
-              <Typography as="dd" variant="body-lg" className="mt-1 [overflow-wrap:anywhere]">{profile.lastName || "Not provided"}</Typography>
+              <Typography as="dd" variant="body-md" className="mt-1 wrap-anywhere">{profile.lastName || "Not provided"}</Typography>
             </div>
           </dl>
         )}
-        <dl className="mt-6 space-y-6 border-t pt-6 sm:mt-8 sm:space-y-8 sm:pt-8">
+        <dl className="mt-6 space-y-6 border-t pt-6 @xl:mt-8 @xl:space-y-8 @xl:pt-8">
           {!isEditing && (
             <div>
               <Typography as="dt" variant="label-lg">Username</Typography>
-              <Typography as="dd" variant="body-lg" className="mt-1 [overflow-wrap:anywhere]">{profile.username || "Not provided"}</Typography>
+              <Typography as="dd" variant="body-md" className="mt-1 wrap-anywhere">{profile.username || "Not provided"}</Typography>
             </div>
           )}
           <div>
             <Typography as="dt" variant="label-lg">Email</Typography>
-            <Typography as="dd" variant="body-lg" className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <Typography as="span" variant="body-lg" className="min-w-0 [overflow-wrap:anywhere]">{profile.email || "Not provided"}</Typography>
+            <Typography as="dd" variant="body-md" className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <Typography as="span" variant="body-md" className="min-w-0 wrap-anywhere">{profile.email || "Not provided"}</Typography>
               {profile.email && (
-                <Typography as="span" variant="label-lg" className={`inline-flex items-center gap-1.5 ${profile.emailVerifiedAt ? "text-success" : "text-foreground"}`}>
+                <Typography as="span" variant="label-lg" className={`inline-flex items-center gap-2 ${profile.emailVerifiedAt ? "text-success" : "text-foreground"}`}>
                   {profile.emailVerifiedAt ? (
                     <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
                   ) : (

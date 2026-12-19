@@ -26,9 +26,9 @@ export function BudgetMetrics({ budget, compact = false }: { budget: ListedBudge
   const warningId = `budget-calculation-${budget.id}`;
   const negative = budget.remainingAmount.startsWith("-");
   const positive = !negative && /[1-9]/.test(budget.remainingAmount);
-  const amountClass = compact ? "text-base/6 wrap-anywhere" : "text-xl/7 wrap-anywhere lg:text-2xl/8";
-  const remaining = <Typography as="dd" variant={compact ? "numeric-md" : "numeric-lg"}
-    className={`${compact ? "text-xl/7 @xl:text-base/6" : "text-3xl/10 sm:text-4xl/11"} wrap-anywhere ${negative ? "text-destructive" : ""}`}>
+  const amountVariant = compact ? "numeric-sm" : "numeric-md";
+  const remaining = <Typography as="dd" variant={compact ? "numeric-sm" : "numeric-lg"}
+    className={negative ? "text-destructive" : undefined}>
     {money.format(budget.remainingAmount)}
   </Typography>;
 
@@ -38,7 +38,7 @@ export function BudgetMetrics({ budget, compact = false }: { budget: ListedBudge
       value={Math.max(0, Math.min(100, Number(budget.usagePercentage)))}
       aria-valuetext={`${usage} used`}
       aria-describedby={budget.calculationComplete ? undefined : warningId}
-      className={`${progressColor} ${compact ? "flex-1 [&_[data-slot=progress-track]]:h-2.5" : "[&_[data-slot=progress-track]]:h-5"} [&_[data-slot=progress-indicator]]:motion-reduce:transition-none`}
+      className={`${progressColor} ${compact ? "flex-1 [&_[data-slot=progress-track]]:h-3" : "[&_[data-slot=progress-track]]:h-4"} [&_[data-slot=progress-indicator]]:motion-reduce:transition-none`}
     >
       <ProgressLabel className="sr-only">Budget used for {budget.name}</ProgressLabel>
     </Progress>
@@ -46,31 +46,31 @@ export function BudgetMetrics({ budget, compact = false }: { budget: ListedBudge
 
   return <>
     {!compact && <>
-      <dl>
-        <dt className="text-lg font-semibold">Remaining</dt>
+      <dl className="flex flex-wrap items-center justify-between gap-2">
+        <dt className="text-xl font-semibold">Remaining</dt>
         {remaining}
       </dl>
       {progress}
     </>}
     <dl className={compact
-      ? "grid grid-cols-2 gap-x-4 gap-y-2 text-sm @xl:grid-cols-3 @3xl:text-right @3xl:[&_dt]:sr-only"
-      : "grid gap-4 border-t border-ink/20 pt-4 sm:grid-cols-2 xl:grid-cols-3"}>
+      ? "grid grid-cols-1 gap-x-4 gap-y-2 text-sm @xl:grid-cols-3 @xl:text-right @3xl:[&_dt]:sr-only @max-xl:*:grid @max-xl:*:grid-cols-[auto_1fr] @max-xl:*:items-baseline @max-xl:*:gap-2"
+      : "grid grid-cols-1 gap-4 border-t border-ink/20 pt-4 @2xl:grid-cols-2 @2xl:text-right @5xl:grid-cols-3"}>
       <div className="min-w-0">
         <dt>Spent</dt>
-        <Typography as="dd" variant="numeric-md" className={amountClass}>{money.format(budget.spentAmount)}</Typography>
+        <Typography as="dd" variant={amountVariant}>{money.format(budget.spentAmount)}</Typography>
       </div>
-      <div className={compact ? "min-w-0 text-right" : "min-w-0"}>
+      <div className="min-w-0">
         <dt>Budget limit</dt>
-        <Typography as="dd" variant="numeric-md" className={amountClass}>{money.format(budget.amount)}</Typography>
+        <Typography as="dd" variant={amountVariant}>{money.format(budget.amount)}</Typography>
       </div>
-      {compact && <div className="order-first col-span-2 min-w-0 border-t border-ink/15 pt-2 @xl:order-last @xl:col-span-1 @xl:border-0 @xl:pt-0 @xl:text-right">
+      {compact && <div className="min-w-0 border-t border-ink/20 pt-2 font-semibold @xl:border-0 @xl:pt-0">
         <dt>Remaining</dt>
         {remaining}
       </div>}
       {!compact && budget.status === "active" && positive && budget.dailyRemainingAllowance !== null && (
         <div className="min-w-0">
           <dt>Daily remaining allowance</dt>
-          <Typography as="dd" variant="numeric-md" className={amountClass}>
+          <Typography as="dd" variant={amountVariant}>
             {money.format(budget.dailyRemainingAllowance)}
           </Typography>
         </div>

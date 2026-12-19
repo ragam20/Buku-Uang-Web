@@ -12,9 +12,10 @@ type DateInputProps = {
   onChange: (value: string) => void;
   className?: string;
   maxDate?: string;
+  longLabel?: string;
 };
 
-export function DateInput({ id, label, value, onChange, className, maxDate }: DateInputProps) {
+export function DateInput({ id, label, value, onChange, className, maxDate, longLabel }: DateInputProps) {
   const [open, setOpen] = useState(false);
   const lastDate = maxDate ? new Date(`${maxDate}T00:00:00`) : new Date();
   const selected = value ? new Date(`${value}T00:00:00`) : undefined;
@@ -27,9 +28,10 @@ export function DateInput({ id, label, value, onChange, className, maxDate }: Da
         type="button"
         aria-label={label}
         aria-description={displayDate}
-        className={cn("flex min-h-[46px] w-full cursor-pointer items-center justify-between gap-2 whitespace-nowrap border-[1.5px] border-ink bg-white px-2 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink", className)}
+        className={cn("flex min-h-12 w-full cursor-pointer items-center justify-between gap-2 whitespace-nowrap border-[1.5px] border-ink bg-card px-3 py-2 text-base focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink", className)}
       >
-        <span>{displayDate ?? "Choose date"}</span>
+        <span className={longLabel ? "@md:hidden" : undefined}>{displayDate ?? "Choose date"}</span>
+        {longLabel && <span className="hidden @md:inline">{longLabel}</span>}
         <CalendarIcon aria-hidden="true" className="size-4 shrink-0" />
       </PopoverTrigger>
       <PopoverContent side="bottom" sideOffset={4} aria-label="Calendar" className="max-h-(--available-height) max-w-(--available-width) w-auto overflow-auto overscroll-contain p-2">

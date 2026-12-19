@@ -1,11 +1,10 @@
 import { useRef, useState, type RefObject } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { EllipsisVertical } from "lucide-react";
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, EllipsisVertical, ReceiptText, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { PaginationControls } from "@/components/pagination-controls";
-import { SpacerY } from "@/components/space";
 import { Typography } from "@/components/ui/typography";
 import { isSupportedCurrencyCode } from "@/config/currencies";
 import { useAuthStore } from "@/lib/stores/auth.store";
@@ -15,6 +14,13 @@ import { deleteTransaction } from "../api/delete-transaction";
 import { formatTransactionAmount } from "../format-transaction-amount";
 import { EditTransaction } from "./edit-transaction";
 import type { TransactionAccountOptions } from "./transaction-form";
+
+const transactionIcons = {
+  income: ArrowDownLeft,
+  expense: ArrowUpRight,
+  transfer: ArrowLeftRight,
+  balance_adjustment: SlidersHorizontal,
+};
 
 const pageSize = 5;
 const transactionDateFormatter = new Intl.DateTimeFormat("en-GB", {
@@ -95,16 +101,16 @@ export function ListTransaction({ transactions, accountOptions, sessionVersion, 
 
   return (
     <>
-      {transactions.length ? <ul className="divide-y-2 divide-ink border-y-2 border-ink">
+      {transactions.length ? <ul className="divide-y divide-ink/20 border-t border-ink/20">
         {paginatedTransactions.map((transaction) => (
           <TransactionRow key={transaction.id} transaction={transaction} onEdit={openEdit} onDelete={openDelete} />
         ))}
-      </ul> : <div className="border-y-2 border-ink py-10 text-center">
+      </ul> : <div className="grid justify-items-center gap-3 border-t border-ink/20 py-8 text-center">
+        <ReceiptText className="size-8 text-muted-foreground" aria-hidden="true" />
         <Typography as="p" variant="label-lg">
           {isFiltered ? "No transactions match your filters" : "No transactions added for this date"}
         </Typography>
       </div>}
-      {totalPages > 1 && <SpacerY space={4} />}
       <PaginationControls currentPage={currentPage} totalPages={totalPages} onPageChange={(nextPage) => {
         onPageChange();
         setPage(nextPage);
@@ -126,7 +132,7 @@ export function ListTransaction({ transactions, accountOptions, sessionVersion, 
           showCloseButton={!deletion.isPending}
           aria-busy={deletion.isPending}
         >
-          <DialogTitle><Typography as="span" variant="title-md">Delete transaction?</Typography></DialogTitle>
+          <DialogTitle>Delete transaction?</DialogTitle>
           <DialogDescription className="wrap-break-word">
             Permanently delete <strong>{deleteTarget?.name}</strong>? This reverses its effect on any linked accounts that are still active.
           </DialogDescription>
@@ -166,6 +172,7 @@ function TransactionRow({ transaction, onEdit, onDelete }: {
   const amount = isSupportedCurrencyCode(currencyCode)
     ? formatTransactionAmount(transaction.amount, currencyCode)
     : [transaction.amount, currencyCode].filter(Boolean).join(" ");
+  const TypeIcon = transactionIcons[transaction.type];
   const amountColor = transaction.type === "income" ? "text-success"
     : transaction.type === "expense" ? "text-destructive" : "text-ink";
   const amountPrefix = transaction.type === "income" ? "+" : transaction.type === "expense" ? "−" : isTransfer ? "↔\u00a0" : "";
@@ -208,17 +215,20 @@ function TransactionRow({ transaction, onEdit, onDelete }: {
     <li className="flex items-center gap-2">
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger
-          className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 py-4 text-left focus-visible:outline-2"
+          className="group flex min-w-0 flex-1 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 py-4 text-left focus-visible:outline-2"
           onClick={() => { openedFromMenu.current = false; }}
         >
-          <span className="min-w-0">
-            <Typography as="span" variant="title-md" className="block truncate">{transaction.name}</Typography>
-            <Typography as="span" variant="body-sm" className="block text-muted-foreground">{details}</Typography>
+          <span className={`hidden size-10 shrink-0 items-center justify-center border border-ink bg-background @lg:flex ${amountColor}`}>
+            <TypeIcon aria-hidden="true" className="size-5" />
+          </span>
+          <span className="min-w-0 flex-1 basis-24">
+            <Typography as="span" variant="title-md" className="block wrap-anywhere group-hover:underline group-hover:underline-offset-4">{transaction.name}</Typography>
+            <Typography as="span" variant="body-sm" className="block wrap-anywhere text-muted-foreground">{details}</Typography>
             {transaction.description && <Typography as="span" variant="body-sm" className="block wrap-break-word text-muted-foreground">
               {transaction.description}
             </Typography>}
           </span>
-          <Typography as="span" variant="label-lg" className={`shrink-0 tabular-nums ${amountColor}`}>
+          <Typography as="span" variant="numeric-sm" className={`ml-auto max-w-full ${amountColor}`}>
             {amountPrefix}{amount}
           </Typography>
         </DialogTrigger>
@@ -252,7 +262,7 @@ function TransactionRow({ transaction, onEdit, onDelete }: {
           return menuButton.current;
         }}>
           <DialogTitle className="min-w-0 wrap-anywhere pr-8">
-            <Typography as="span" variant={isBalanceAdjustment ? "heading-md" : "heading-sm"}>{transaction.name}</Typography>
+            <Typography as="span" variant="heading-sm">{transaction.name}</Typography>
           </DialogTitle>
           <div className="grid min-w-0 gap-1 border-2 border-ink bg-background p-4">
             <Typography as="p" variant={isBalanceAdjustment ? "title-sm" : "label-lg"} className={isBalanceAdjustment ? "text-ink" : "capitalize"}>{typeLabel}</Typography>
@@ -272,7 +282,7 @@ function TransactionRow({ transaction, onEdit, onDelete }: {
             {detailFields.map(([label, value]) => (
               <div key={label} className={detailRowClassName}>
                 <Typography as="dt" variant="label-lg" className={detailLabelClassName}>{label}</Typography>
-                <Typography as="dd" variant={detailValueVariant} className={`wrap-anywhere tabular-nums ${detailValueAlignment}`}>{value ?? "—"}</Typography>
+                <Typography as="dd" variant={label === "Amount received" || label === "Exchange rate" ? "numeric-sm" : detailValueVariant} className={`wrap-anywhere ${detailValueAlignment}`}>{value ?? "—"}</Typography>
               </div>
             ))}
             <div className="grid gap-1 pt-3">

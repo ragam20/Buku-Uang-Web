@@ -1,5 +1,4 @@
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
-import bklogo from "@/assets/book-header.svg"
 import { Form, FormField, PasswordFormField } from "@/components/form"
 import * as z from "zod"
 import { Input } from "@/components/ui/input"
@@ -51,21 +50,17 @@ export const LoginForm = () => {
     }
   }
 
-  return <Card className="w-full min-w-0">
-    <CardHeader>
-      <div className="flex items-center">
-        <img src={bklogo} alt="app-logo" className="size-8" />
-        <Typography as="span" variant="title-md">Buku Uang</Typography>
-      </div>
-      <Typography as="h1" variant="heading-lg">Welcome Back</Typography>
-      <Typography variant="body-md">Take control of your finances, track every expense, and make smarter decisions with your money.</Typography>
+  return <Card className="w-full min-w-0 gap-6">
+    <CardHeader className="border-b border-ink/20">
+      <Typography as="h1" variant="heading-lg">Welcome back</Typography>
+      <Typography variant="body-md">Log in to your Buku Uang account.</Typography>
     </CardHeader>
 
-    <CardContent>
+    <CardContent className="grid grid-cols-1 gap-4">
       <Form id="login-form" schema={loginFormSchema} onSubmit={(request) => submit("password", () => login(request))} defaultValues={{ identifier: "", password: "" }}>
         {({ register, errors }) => (
           <>
-            <FormField label="Email or Username" error={errors.identifier}>
+            <FormField label="Email or username" error={errors.identifier}>
               <Input id="login-identifier" autoComplete="username" placeholder="example@mail.com or username" type="text" {...register("identifier")} />
             </FormField>
 

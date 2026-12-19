@@ -20,7 +20,7 @@ const chartConfig = {
   },
 };
 
-const panel = "min-w-0 space-y-3 border-2 border-ink bg-white p-4";
+const panel = "data-panel @container/pie space-y-4 p-4 @xl:p-6";
 const percent = new Intl.NumberFormat("id-ID", { style: "percent", maximumFractionDigits: 1 });
 const categoryLimit = 7;
 const dialogWidth = "min(448px, 90vw)";
@@ -125,7 +125,7 @@ export function CategoryPieChart({ type, range, currency }: {
             View details
           </DialogTrigger>
           <DialogContent
-            className="grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden p-0"
+            className="grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden p-0 sm:p-0"
             style={{
               width: dialogWidth, minWidth: dialogWidth, maxWidth: dialogWidth,
               height: dialogHeight, minHeight: dialogHeight, maxHeight: dialogHeight,
@@ -141,17 +141,17 @@ export function CategoryPieChart({ type, range, currency }: {
           </DialogContent>
         </Dialog>}
       </div>
-      {total > 0 ? <div className="grid grid-cols-[min(42%,136px)_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[clamp(160px,40%,200px)_minmax(0,1fr)] sm:gap-4">
-        <div className="aspect-square w-full">
+      {total > 0 ? <div className="grid grid-cols-1 items-center gap-4 @sm/pie:grid-cols-[42%_minmax(0,1fr)]">
+        <div className="mx-auto aspect-square w-full max-w-50">
           <PieChart title={title} responsive width={200} height={200} className="max-h-full max-w-full">
             <Pie data={slices} dataKey="amount" nameKey="name" innerRadius={0} outerRadius="100%" startAngle={90}
               label={categoryLabel} labelLine={false}
               endAngle={-270} stroke="var(--card)" strokeWidth={2} isAnimationActive={false} />
-            <Tooltip formatter={value => `${money.format(Number(value))} (${share(Number(value))})`}
+            <Tooltip isAnimationActive={false} formatter={value => `${money.format(Number(value))} (${share(Number(value))})`}
               itemStyle={{ color: "var(--ink)" }} />
           </PieChart>
         </div>
-        <dl className="grid min-w-0 gap-1 text-sm">
+        <dl className="grid min-w-0 gap-2 text-sm">
           {slices.map(({ id, name, amount, fill }) => (
             <div key={id} className="flex min-w-0 items-center justify-between gap-2">
               <dt className="flex min-w-0 items-center gap-2 wrap-anywhere">

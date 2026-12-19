@@ -1,8 +1,8 @@
 import { Typography } from "@/components/ui/typography";
+import { Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { CurrencyInput } from "@/components/currency-input";
-import { SpacerY } from "@/components/space"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -64,14 +64,14 @@ export const AddAccount = ({ onCreated }: { onCreated: () => void }) => {
   const error = validationError || (mutation.isError && accountErrorMessage(mutation.error, "Could not create the account. Try again."));
 
   return <Dialog open={open} onOpenChange={handleOpenChange}>
-    <DialogTrigger render={<Button className="w-full sm:w-fit" />}>Create Account</DialogTrigger>
+    <DialogTrigger render={<Button className="w-full @sm:w-auto" />}><Plus aria-hidden="true" /> Create Account</DialogTrigger>
 
     <DialogContent>
       <form onSubmit={handleSubmit}>
-        <div className="pt-2">
-          <DialogTitle><Typography as="span" variant="title-md">Add new account</Typography></DialogTitle>
+        <div className="grid grid-cols-1 gap-4">
+          <DialogTitle>Add new account</DialogTitle>
 
-          <div className="mt-4">
+          <div className="grid grid-cols-1 gap-4">
             <div className="flex flex-col gap-2">
               <Typography as="label" variant="label-md" htmlFor="account-name">Name</Typography>
               <Input
@@ -83,8 +83,6 @@ export const AddAccount = ({ onCreated }: { onCreated: () => void }) => {
                 required
               />
             </div>
-
-            <SpacerY />
 
             <div className="flex flex-col gap-2">
               <Typography as="label" variant="label-md" htmlFor="account-currency">Currency</Typography>
@@ -109,8 +107,6 @@ export const AddAccount = ({ onCreated }: { onCreated: () => void }) => {
               </Select>
             </div>
 
-            <SpacerY />
-
             <div className="flex flex-col gap-2">
               <Typography as="label" variant="label-md" htmlFor="account-balance">Opening balance</Typography>
               <CurrencyInput
@@ -124,9 +120,7 @@ export const AddAccount = ({ onCreated }: { onCreated: () => void }) => {
             </div>
           </div>
 
-          <SpacerY />
-
-          {error && <Typography as="p" variant="body-sm" role="alert" className="mb-2 text-destructive">{error}</Typography>}
+          {error && <Typography as="p" variant="body-sm" role="alert" className="text-destructive">{error}</Typography>}
           <div className="w-full flex items-center justify-end">
             <Button type="submit" disabled={!currencyCode || mutation.isPending}>{mutation.isPending ? "Adding…" : "Add"}</Button>
           </div>

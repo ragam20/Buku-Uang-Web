@@ -1,8 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource/syne/700.css";
-@import "@fontsource/syne/800.css";
+@import "@fontsource-variable/geist/index.css";
 @import "@fontsource/darker-grotesque/400.css";
 @import "@fontsource/darker-grotesque/500.css";
 @import "@fontsource/darker-grotesque/600.css";
@@ -27,6 +26,10 @@
 }
 
 @theme inline {
+    --font-numeric: "Geist Variable", "Space Mono", monospace;
+    --shadow-control: 3px 3px 0 var(--ink);
+    --shadow-pressed: 1px 1px 0 var(--ink);
+    --shadow-card: 6px 6px 0 var(--ink);
     --font-display:  "Darker Grotesque", "Arial Narrow", sans-serif;
     --font-heading: "Darker Grotesque", "Arial Narrow", sans-serif;
     --font-body: "Darker Grotesque", "Arial Narrow", sans-serif;
@@ -106,7 +109,7 @@
     --secondary-foreground: oklch(0.205 0 0);
     
     --muted: oklch(0.4944 0.0154 82.38);
-    --muted-foreground: oklch(0.556 0 0);
+    --muted-foreground: var(--muted);
 
     --accent:oklch(0.9105 0.1541 117.74);
     --accent-foreground: oklch(0.205 0 0);
@@ -195,4 +198,46 @@
   html {
     @apply font-sans;
   }
+}
+
+@layer base {
+  :where(a, button, [tabindex]):focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  [role="alert"] {
+    @apply text-destructive wrap-anywhere;
+  }
+
+  p[role="status"]:not([data-slot="dialog-content"] *) {
+    @apply py-4 text-center text-muted-foreground;
+  }
+}
+
+@utility data-panel {
+  @apply min-w-0 border-2 border-ink bg-card;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.recharts-default-tooltip {
+  max-width: min(18rem, 75vw);
+  overflow-wrap: anywhere;
+  white-space: normal !important;
+  border: 2px solid var(--ink) !important;
+  box-shadow: 3px 3px var(--ink);
+}
+
+.recharts-tooltip-item {
+  font-family: "Geist Variable", "Space Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }

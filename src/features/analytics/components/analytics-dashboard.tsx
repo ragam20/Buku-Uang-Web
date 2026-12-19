@@ -33,9 +33,9 @@ export function AnalyticsDashboard() {
   };
 
   return <>
-    <section className="border-2 border-ink bg-white px-4 py-3" aria-label="Date filter">
-      <div role="group" aria-label="Period" className="flex flex-wrap gap-2">
-        {periods.map(option => <Button key={option} type="button" size="sm"
+    <section className="data-panel p-4" aria-label="Date filter">
+      <div role="group" aria-label="Period" className="grid grid-cols-2 gap-3 @2xl:flex @2xl:flex-wrap">
+        {periods.map(option => <Button key={option} type="button" size="sm" className="last:col-span-2"
           variant={option === period ? "default" : "outline"} aria-pressed={option === period}
           onClick={() => selectPeriod(option)}>{option}</Button>)}
       </div>
@@ -44,10 +44,10 @@ export function AnalyticsDashboard() {
           event.preventDefault();
           if (!invalidRange) setRange(draft);
         }}>
-          <label className="grid gap-1 text-sm font-semibold">From
+          <label className="grid min-w-0 flex-1 gap-2 basis-44 text-sm font-semibold">From
             <DateInput label="Choose start date" value={draft.start} onChange={start => setDraft({ ...draft, start })} />
           </label>
-          <label className="grid gap-1 text-sm font-semibold">To
+          <label className="grid min-w-0 flex-1 gap-2 basis-44 text-sm font-semibold">To
             <DateInput label="Choose end date" value={draft.end} onChange={end => setDraft({ ...draft, end })} />
           </label>
           <Button type="submit" size="sm" disabled={invalidRange}>Apply range</Button>

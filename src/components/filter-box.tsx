@@ -1,9 +1,7 @@
 import { useState, type ReactNode } from "react"
-import { Check } from "lucide-react"
-import { CiFilter } from "react-icons/ci"
+import { Check, Funnel } from "lucide-react"
 import { SearchField } from "./search-field"
 import { Button } from "./ui/button"
-import { Typography } from "./ui/typography"
 import {
   Dialog,
   DialogContent,
@@ -45,14 +43,14 @@ export const FilterBox = ({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button variant="outline" aria-label={active ? "Filter, filters active" : "Filter"} className={triggerClassName} />}>
-        <CiFilter aria-hidden="true" className="size-5 shrink-0" />
-        <span className="sr-only sm:not-sr-only">Filter</span>
-        {active && <Check aria-hidden="true" className="size-3.5 shrink-0 text-success" />}
+        <Funnel aria-hidden="true" className="size-5 shrink-0" />
+        <span className="sr-only @xl:not-sr-only">Filter</span>
+        {active && <Check aria-hidden="true" className="size-4 shrink-0 text-success" />}
       </DialogTrigger>
       <DialogContent>
-        <div className="pt-2">
-          <DialogTitle><Typography as="span" variant="title-md">Filters</Typography></DialogTitle>
-          <div className="mt-4 flex flex-col gap-4">
+        <div className="grid grid-cols-1 gap-4">
+          <DialogTitle>Filters</DialogTitle>
+          <div className="flex flex-col gap-4">
             <SearchField
               label={searchLabel}
               value={query}
@@ -62,7 +60,7 @@ export const FilterBox = ({
             />
             {children}
           </div>
-          <div className="mt-4 flex w-full items-center justify-end gap-2">
+          <div className="flex w-full items-center justify-end gap-2">
             <Button type="button" variant="outline" onClick={handleReset}>
               Reset
             </Button>
