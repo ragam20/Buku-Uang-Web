@@ -49,13 +49,13 @@ export const EditProfile = ({ profile, onClose }: EditProfileProps) => {
         lastName: profile.lastName ?? "",
       }}
       onSubmit={handleSubmit}
-      className="space-y-6"
+      className="grid grid-cols-1 gap-6"
     >
       {({ register, errors }) => (
         <>
-          <div className="grid gap-6 sm:grid-cols-2 sm:gap-8">
+          <div className="grid gap-4 @xl:grid-cols-2">
             <div className="min-w-0">
-              <Typography as="label" variant="label-lg" htmlFor="profile-first-name" className="mb-1 block">First name</Typography>
+              <Typography as="label" variant="label-md" htmlFor="profile-first-name" className="mb-2 block">First name</Typography>
               <Input
                 id="profile-first-name"
                 autoFocus
@@ -71,7 +71,7 @@ export const EditProfile = ({ profile, onClose }: EditProfileProps) => {
               )}
             </div>
             <div className="min-w-0">
-              <Typography as="label" variant="label-lg" htmlFor="profile-last-name" className="mb-1 block">Last name</Typography>
+              <Typography as="label" variant="label-md" htmlFor="profile-last-name" className="mb-2 block">Last name</Typography>
               <Input
                 id="profile-last-name"
                 autoComplete="family-name"
@@ -91,7 +91,7 @@ export const EditProfile = ({ profile, onClose }: EditProfileProps) => {
               {(error instanceof ApiErrorResponse && error.message) || "Could not save your profile. Try again."}
             </Typography>
           )}
-          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end sm:gap-4">
+          <div className="flex flex-col-reverse gap-3 @xl:flex-row @xl:justify-end @xl:gap-4">
             <Button type="button" variant="outline" disabled={isPending} onClick={onClose}>Cancel</Button>
             <Button type="submit" form="edit-profile-form" disabled={isPending}>{isPending ? "Saving…" : "Save changes"}</Button>
           </div>

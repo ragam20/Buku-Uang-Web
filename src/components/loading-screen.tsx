@@ -17,10 +17,10 @@ export function LoadingScreen({ message, onComplete }: LoadingScreenProps) {
   }, []);
 
   return <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background px-4 text-center">
-    <svg aria-hidden="true" viewBox="14 16 208 208" className="size-28" stroke="#191919" strokeWidth="6" strokeLinejoin="round">
-      <path d="M29 24h154c13 0 24 11 24 24v169H59c-17 0-30-13-30-30V24Z" fill="#DD614C" />
-      <path d="M59 52v126c0-13 10-23 23-23h125" fill="#F7F3EB" />
-      <path d="M59 178h148v39H59c-17 0-30-13-30-30v-1" fill="#F7F3EB" />
+    <svg aria-hidden="true" viewBox="14 16 208 208" className="size-28" stroke="var(--ink)" strokeWidth="6" strokeLinejoin="round">
+      <path d="M29 24h154c13 0 24 11 24 24v169H59c-17 0-30-13-30-30V24Z" fill="var(--primary)" />
+      <path d="M59 52v126c0-13 10-23 23-23h125" fill="var(--background)" />
+      <path d="M59 178h148v39H59c-17 0-30-13-30-30v-1" fill="var(--background)" />
       <g className="daybook-lines" fill="none">
         <path pathLength="1" d="M83 70h88" />
         <path pathLength="1" d="M83 98h70" />

@@ -1,6 +1,5 @@
 import { useRef } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { SpacerY } from "@/components/space";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Typography } from "@/components/ui/typography";
@@ -34,15 +33,14 @@ export function DeleteCategory({ category, onClose, onDeleted }: DeleteCategoryP
   return (
     <Dialog open onOpenChange={(open) => !open && !submitting.current && onClose()}>
       <DialogContent initialFocus={cancelButton}>
-        <div className="pt-2">
-          <DialogTitle><Typography as="span" variant="title-md">Delete {isFolder ? "folder" : "category"}?</Typography></DialogTitle>
-          <DialogDescription className="mt-4 wrap-break-word">
+        <div className="grid grid-cols-1 gap-4">
+          <DialogTitle>Delete {isFolder ? "folder" : "category"}?</DialogTitle>
+          <DialogDescription className="wrap-anywhere">
             Delete <Typography as="strong" variant="label-lg">{category.name}</Typography>
             {isFolder && " and its child categories"}?
           </DialogDescription>
-          <SpacerY />
           {mutation.isError && (
-            <Typography as="p" variant="body-sm" role="alert" className="mb-2 text-destructive">
+            <Typography as="p" variant="body-sm" role="alert" className="text-destructive">
               {categoryErrorMessage(mutation.error, "Could not delete the item. Try again.")}
             </Typography>
           )}

@@ -2,7 +2,6 @@ import { Typography } from "@/components/ui/typography";
 import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { CurrencyInput } from "@/components/currency-input";
-import { SpacerY } from "@/components/space"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -73,16 +72,14 @@ export const EditAccount = ({ account, onClose, onSaved }: EditAccountProps) => 
   return (
     <Dialog open onOpenChange={(open) => !open && !mutation.isPending && onClose()}>
       <DialogContent>
-        <form className="pt-2" onSubmit={handleSubmit}>
-          <DialogTitle><Typography as="span" variant="title-md">Edit account</Typography></DialogTitle>
+        <form className="grid grid-cols-1 gap-4" onSubmit={handleSubmit}>
+          <DialogTitle>Edit account</DialogTitle>
 
-          <div className="mt-4">
+          <div className="grid grid-cols-1 gap-4">
             <div className="flex flex-col gap-2">
               <Typography as="label" variant="label-md" htmlFor={nameInputId}>Name</Typography>
               <Input id={nameInputId} value={name} onChange={(event) => setName(event.target.value)} disabled={mutation.isPending} required />
             </div>
-
-            <SpacerY />
 
             <div className="flex flex-col gap-2">
               <Typography as="label" variant="label-md" htmlFor={balanceInputId}>Current balance ({account.currency.code})</Typography>
@@ -99,9 +96,7 @@ export const EditAccount = ({ account, onClose, onSaved }: EditAccountProps) => 
             </div>
           </div>
 
-          <SpacerY />
-
-          {error && <Typography as="p" variant="body-sm" role="alert" className="mb-2 text-destructive">{error}</Typography>}
+          {error && <Typography as="p" variant="body-sm" role="alert" className="text-destructive">{error}</Typography>}
           <div className="w-full flex items-center justify-end">
             <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? "Saving…" : "Save"}</Button>
           </div>

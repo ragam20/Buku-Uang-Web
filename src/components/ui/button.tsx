@@ -3,29 +3,30 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
+const press = "motion-safe:hover:translate-x-0.5 motion-safe:hover:translate-y-0.5 hover:shadow-pressed motion-safe:active:translate-x-[3px] motion-safe:active:translate-y-[3px] active:shadow-none"
+
 const buttonVariants = cva(
-  "inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-none border-2 border-solid border-[var(--ink)] bg-white px-[18px] py-[9px] text-center text-[1.05rem] font-bold leading-[1.1] text-ink shadow-[3px_3px_0px_var(--ink)] transition-[background-color,box-shadow,transform] duration-[140ms] ease-[ease] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[1px_1px_0_var(--ink)] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#191919] focus-visible:outline-offset-[4px] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-[3px_3px_0_#191919] motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-none border-2 border-ink text-center text-base/5 font-bold shadow-control transition-[background-color,box-shadow,translate] focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-4 disabled:pointer-events-none disabled:opacity-60 [&_svg:not([class*='size-'])]:size-5",
   {
     variants: {
       variant: {
-        default: "bg-primary text-ink hover:bg-primary-hover",
-        outline: "bg-white text-ink hover:bg-[#efe9de]",
-        secondary: "bg-secondary text-ink hover:bg-secondary",
+        default: [press, "bg-primary text-ink hover:bg-primary-hover"],
+        outline: [press, "bg-card text-ink hover:bg-ink/5"],
+        secondary: [press, "bg-secondary text-ink hover:bg-secondary"],
         ghost:
-          "border-transparent bg-transparent text-ink shadow-none hover:bg-[#efe9de] hover:shadow-none",
-        destructive: "bg-destructive text-[#fff] hover:bg-[#a82d24]",
+          "border-transparent bg-transparent text-ink shadow-none hover:bg-ink/5 hover:shadow-none",
+        destructive: [press, "bg-destructive text-white hover:bg-destructive/90"],
         link: "border-transparent bg-transparent text-primary underline underline-offset-4 shadow-none hover:bg-transparent hover:text-primary-hover hover:shadow-none",
       },
       size: {
-        default: "",
-        xs: "min-h-8 px-3 py-1 text-[0.88rem]",
-        sm: "min-h-10 px-4 py-2 text-[0.98rem]",
-        lg: "min-h-12 px-6 py-3 text-[1.2rem]",
-        icon: "size-[46px] min-h-0 p-0",
-        "icon-xs":
-          "size-6 min-h-0 rounded-none p-0 [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-7 min-h-0 rounded-none p-0",
-        "icon-lg": "size-9 min-h-0 rounded-none p-0",
+        default: "h-12 px-4",
+        xs: "h-10 px-3",
+        sm: "h-10 px-4",
+        lg: "h-12 px-6",
+        icon: "size-12 p-0",
+        "icon-xs": "size-10 p-0",
+        "icon-sm": "size-10 p-0",
+        "icon-lg": "size-12 p-0",
       },
     },
     defaultVariants: {

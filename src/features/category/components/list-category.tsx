@@ -1,13 +1,12 @@
 import { Typography } from "@/components/ui/typography";
 import { useId, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { EllipsisVertical, FolderPlus } from "lucide-react"
-import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
+import { ChevronDown, ChevronUp, EllipsisVertical, Folder, FolderPlus, Plus } from "lucide-react";
 import { FilterBox } from "@/components/filter-box";
 import { Line } from "@/components/line";
 import { PaginationControls } from "@/components/pagination-controls";
 import { SortBy } from "@/components/sort-by";
-import { SpacerY } from "@/components/space";
+import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -101,25 +100,27 @@ export const ListCategory = ({ sessionVersion }: { sessionVersion: number }) => 
     });
   };
 
-  return <div>
-    <div className="mb-4 flex flex-wrap justify-start gap-2">
-      <Button type="button" className="w-full sm:w-auto" onClick={() => setAddCategory({ parentId: null })}>
-        Add category
-      </Button>
-      <Button type="button" className="w-full sm:w-auto" onClick={() => setIsCreateFolderOpen(true)}>
-        <FolderPlus aria-hidden="true" className="size-4" />
-        Create folder
-      </Button>
-    </div>
-    <div className="py-2 px-4 border-2 bg-white">
+  return <>
+    <PageHeader title="Category" description="Organize income and expenses into folders." actions={
+      <>
+        <Button type="button" className="w-full @sm:w-auto" onClick={() => setAddCategory({ parentId: null })}>
+          <Plus aria-hidden="true" /> Add category
+        </Button>
+        <Button type="button" variant="outline" className="w-full @sm:w-auto" onClick={() => setIsCreateFolderOpen(true)}>
+          <FolderPlus aria-hidden="true" className="size-5" />
+          Create folder
+        </Button>
+      </>
+    } />
+    <div className="data-panel px-4">
       <div>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <Typography as="h2" variant="heading-sm">List</Typography>
-          <div className="flex min-w-0 items-center gap-2 sm:justify-end">
-            <div className="min-w-0 flex-1 sm:flex-initial">
-              <SortBy options={sortOptions} value={sortBy} onChange={changeSort} className="w-full sm:w-52" />
+        <div className="flex flex-col gap-3 py-4 @xl:flex-row @xl:items-center @xl:justify-between">
+          <Typography as="h2" variant="heading-sm">Category list</Typography>
+          <div className="flex min-w-0 items-center gap-3 @xl:justify-end">
+            <div className="min-w-0 flex-1 @xl:flex-initial">
+              <SortBy options={sortOptions} value={sortBy} onChange={changeSort} className="w-full @xl:w-52" />
             </div>
-            <FilterBox active={isFiltered} onApply={applyFilters} onReset={resetFilters} triggerClassName="w-12 shrink-0 px-0 sm:w-28">
+            <FilterBox active={isFiltered} onApply={applyFilters} onReset={resetFilters} triggerClassName="w-12 shrink-0 px-0 @xl:w-28">
               <div className="flex flex-col gap-2">
                 <Typography as="label" variant="label-md" htmlFor={typeId}>Category type</Typography>
                 <Select items={typeOptions} value={draftType} onValueChange={(value) => {
@@ -150,13 +151,11 @@ export const ListCategory = ({ sessionVersion }: { sessionVersion: number }) => 
           </div>
         </div>
 
-        <SpacerY />
-
         {(query.isPending || isPageOutOfRange) && (
           <Typography as="p" variant="body-md" role="status">Loading categories…</Typography>
         )}
         {query.isError && (
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 pb-4">
             <Typography as="p" variant="body-sm" role="alert" className="text-destructive">
               {categoryErrorMessage(query.error, "Could not load categories.")}
             </Typography>
@@ -170,20 +169,23 @@ export const ListCategory = ({ sessionVersion }: { sessionVersion: number }) => 
 
           return <div key={parentId}>
             <Line />
-            <div className="my-2 flex items-center justify-between gap-2">
+            <div className="flex py-3 items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
+                {children.length === 0 && <span className="grid size-10 shrink-0 place-items-center">
+                  <Folder aria-hidden="true" className="size-5" />
+                </span>}
                 {children.length > 0 && <button
                   type="button"
                   aria-label={`${isExpanded ? "Collapse" : "Expand"} ${category.name}`}
                   aria-expanded={isExpanded}
                   onClick={() => toggleParent(parentId)}
-                  className="flex size-8 shrink-0 items-center justify-center rounded-none text-ink hover:bg-[#efe9de] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
+                  className="flex size-10 shrink-0 cursor-pointer items-center justify-center border border-ink text-ink hover:bg-background aria-expanded:bg-secondary/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
                 >
                   {isExpanded
-                    ? <IoIosArrowUp aria-hidden="true" className="size-5" />
-                    : <IoIosArrowDown aria-hidden="true" className="size-5" />}
+                    ? <ChevronUp aria-hidden="true" className="size-5" />
+                    : <ChevronDown aria-hidden="true" className="size-5" />}
                 </button>}
-                <Typography as="p" variant="label-lg" className="truncate">{category.name}</Typography>
+                <Typography as="p" variant="title-md" className="wrap-anywhere">{category.name}</Typography>
               </div>
               <CategoryActions
                 category={category}
@@ -194,12 +196,12 @@ export const ListCategory = ({ sessionVersion }: { sessionVersion: number }) => 
               />
             </div>
 
-            {isExpanded && children.length > 0 && <div className="ml-4">
+            {isExpanded && children.length > 0 && <div className="ml-5 border-l-2 border-ink/20 pl-6">
               {children.map((child, index) => <div key={child.id}>
                 {index > 0 && <Line />}
-                <div className="flex items-center justify-between gap-2 py-2">
-                  <div className="min-w-0 pl-2">
-                    <Typography as="p" variant="label-lg" className="block truncate">{child.name}</Typography>
+                <div className="flex items-center justify-between gap-2 py-3">
+                  <div className="min-w-0">
+                    <Typography as="p" variant="label-lg" className="block wrap-anywhere">{child.name}</Typography>
                     <Typography as="p" variant="body-sm" className="capitalize text-ink/70">{child.type}</Typography>
                   </div>
                   <CategoryActions
@@ -213,14 +215,12 @@ export const ListCategory = ({ sessionVersion }: { sessionVersion: number }) => 
           </div>;
         })}
         {query.isSuccess && !isPageOutOfRange && folders.length === 0 && (
-          <Typography as="p" variant="label-lg" className="text-center">
-            {isFiltered ? "No categories match your filters." : "Empty List"}
+          <Typography as="p" variant="label-lg" className="border-t border-ink/20 py-8 text-center">
+            {isFiltered ? "No categories match your filters." : "No categories yet."}
           </Typography>
         )}
       </div>
     </div>
-
-    <SpacerY />
 
     <PaginationControls
       currentPage={currentPage}
@@ -254,7 +254,7 @@ export const ListCategory = ({ sessionVersion }: { sessionVersion: number }) => 
         void queryClient.cancelQueries({ queryKey: budgetKey }).then(() => queryClient.invalidateQueries({ queryKey: budgetKey }));
       }}
     />}
-  </div>;
+  </>;
 };
 
 type CategoryActionsProps = {
@@ -271,7 +271,7 @@ const CategoryActions = ({ category, isFolder = false, onAdd, onEdit, onDelete }
       aria-label={`Actions for ${category.name}`}
       render={<Button variant="ghost" size="icon-sm" />}
     >
-      <EllipsisVertical className="size-4" />
+      <EllipsisVertical className="size-5" />
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" side="bottom" sideOffset={4}>
       {isFolder && <DropdownMenuItem onClick={onAdd}>Add category</DropdownMenuItem>}

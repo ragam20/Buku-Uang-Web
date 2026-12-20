@@ -108,7 +108,7 @@ function DeleteBudget({ budget, sessionVersion, search }: { budget: ListedBudget
       </DropdownMenuContent>
     </DropdownMenu>
     <DialogContent initialFocus={cancelButton} finalFocus={menuButton} showCloseButton={!deletion.isPending} aria-busy={deletion.isPending}>
-      <DialogTitle><Typography as="span" variant="heading-sm">Delete budget?</Typography></DialogTitle>
+      <DialogTitle>Delete budget?</DialogTitle>
       <DialogDescription className="text-base wrap-anywhere text-ink">
         This will permanently delete <strong>{budget.name}</strong>. You can’t undo this action.
       </DialogDescription>
@@ -144,7 +144,7 @@ export function DetailBudget() {
   const budget = notFound ? undefined : query.data;
   const title = notFound ? "Budget not found" : budget?.name ?? "Budget details";
 
-  return <div className="mt-2 grid min-w-0 gap-6 pb-8">
+  return <div className="grid min-w-0 grid-cols-1 gap-6 @4xl:gap-8">
     <Head title={title} />
     <Breadcrumb>
       <BreadcrumbList>
@@ -162,7 +162,7 @@ export function DetailBudget() {
         <span className="sr-only">Loading budget details…</span>
         <Skeleton className="h-16 w-2/3 rounded-none bg-ink/10" />
         <Skeleton className="h-64 rounded-none bg-ink/10" />
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-6 @3xl:grid-cols-2">
           <Skeleton className="h-40 rounded-none bg-ink/10" />
           <Skeleton className="h-40 rounded-none bg-ink/10" />
         </div>
@@ -202,8 +202,8 @@ export function DetailBudget() {
           </CardContent>
         </Card>
 
-        <div className="grid min-w-0 gap-6 lg:grid-cols-2">
-          <section className="min-w-0 border-2 border-ink bg-card p-4 sm:p-6">
+        <div className="grid min-w-0 gap-6 @3xl:grid-cols-2">
+          <section className="data-panel p-4 @xl:p-6">
             <Typography as="h2" variant="heading-sm" className="mb-4">Budget period</Typography>
             <dl className="grid grid-cols-2 gap-4">
               <div>
@@ -216,7 +216,7 @@ export function DetailBudget() {
               </div>
             </dl>
           </section>
-          <section className="min-w-0 border-2 border-ink bg-card p-4 sm:p-6">
+          <section className="data-panel p-4 @xl:p-6">
             <Typography as="h2" variant="heading-sm" className="mb-4">Expense categories</Typography>
             <BudgetCategories budget={budget} sessionVersion={sessionVersion} />
           </section>

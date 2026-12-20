@@ -132,7 +132,7 @@ export function ListBudget({ sessionVersion, timezone, categories }: {
         </Select>
         <Button type="button" variant="outline" className="px-2 aria-expanded:bg-accent" aria-expanded={showFilters}
           aria-controls="budget-filters" onClick={() => setShowFilters(!showFilters)}>
-          <SlidersHorizontal aria-hidden="true" className="size-4" />
+          <SlidersHorizontal aria-hidden="true" className="size-5" />
           Filters{filterCount > 0 && ` (${filterCount})`}
         </Button>
         <Button type="button" variant="ghost" className="col-span-2 px-2 disabled:hidden @2xl:col-span-1 @2xl:disabled:inline-flex" disabled={params.size === 0} onClick={() => setParams({})}>
@@ -187,7 +187,7 @@ export function ListBudget({ sessionVersion, timezone, categories }: {
         </div>
         <div className="grid gap-4 @3xl:col-span-2">
           <Skeleton className="h-6 rounded-none bg-ink/10" />
-          <Skeleton className="h-2.5 rounded-none bg-ink/10" />
+          <Skeleton className="h-3 rounded-none bg-ink/10" />
         </div>
       </div>)}
     </div>}

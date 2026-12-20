@@ -1,7 +1,6 @@
 import { useRef, useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Typography } from "@/components/ui/typography";
-import { SpacerY } from "@/components/space";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -45,17 +44,15 @@ export const CreateFolder = ({ onClose, onCreated }: CreateFolderProps) => {
 
   return <Dialog open onOpenChange={(open) => !open && !submitting.current && onClose()}>
     <DialogContent>
-      <form className="pt-2" onSubmit={handleSubmit}>
-        <DialogTitle><Typography as="span" variant="title-md">Create folder</Typography></DialogTitle>
+      <form className="grid grid-cols-1 gap-4" onSubmit={handleSubmit}>
+        <DialogTitle>Create folder</DialogTitle>
 
-        <div className="mt-4 flex flex-col gap-2">
+        <div className="flex flex-col gap-2">
           <Typography as="label" variant="label-md" htmlFor="folder-name">Name</Typography>
           <Input id="folder-name" placeholder="example: Essentials" value={name} onChange={(event) => setName(event.target.value)} disabled={mutation.isPending} required />
         </div>
 
-        <SpacerY />
-
-        {error && <Typography as="p" variant="body-sm" role="alert" className="mb-2 text-destructive">{error}</Typography>}
+        {error && <Typography as="p" variant="body-sm" role="alert" className="text-destructive">{error}</Typography>}
         <div className="flex w-full items-center justify-end">
           <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? "Creating…" : "Create folder"}</Button>
         </div>

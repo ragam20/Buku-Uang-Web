@@ -1,10 +1,9 @@
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Lock } from "lucide-react";
 import googleIcon from "@/assets/google.svg";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { useUser } from "@/hooks/use-user";
-import { CiLock } from "react-icons/ci";
 
 export function ProfileSecurity() {
   const { data: profile } = useUser();
@@ -12,9 +11,9 @@ export function ProfileSecurity() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Typography as="h2" variant="heading-lg">Security</Typography>
+      <Typography as="h2" variant="heading-sm">Security</Typography>
       <Card>
-        <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-start">
+        <CardContent className="flex flex-col gap-3 @xl:flex-row @xl:items-start">
           <div className="flex flex-col gap-2">
             <Button type="button" variant="outline" disabled={profile.email !== null} >
               <img src={googleIcon} alt="" className="flex items-center justify-center size-5" />
@@ -28,7 +27,7 @@ export function ProfileSecurity() {
 
           </div>
           <Button type="button" variant="outline">
-            <CiLock />
+            <Lock />
             Set password
           </Button>
         </CardContent>

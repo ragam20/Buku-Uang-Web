@@ -52,7 +52,7 @@ export function Form<Schema extends ZodType<FieldValues, FieldValues>>({
 
   return (
     <FormProvider {...methods}>
-      <form id={id} className={className} onSubmit={methods.handleSubmit(onSubmit)}>
+      <form id={id} className={className ?? "grid grid-cols-1 gap-4"} onSubmit={methods.handleSubmit(onSubmit)}>
         {children({
           register: methods.register,
           errors: methods.formState.errors,
@@ -85,8 +85,8 @@ function withFieldError(children: ReactNode, error?: FieldError) {
 export function FormField({ label, error, children }: FormFieldProps) {
   const fieldId = isValidElement<{ id?: string }>(children) ? children.props.id : undefined
   return (
-    <div className="my-4">
-      <Typography as="label" variant="label-lg" htmlFor={fieldId} className="my-2 block">{label}</Typography>
+    <div className="grid min-w-0 gap-2">
+      <Typography as="label" variant="label-md" htmlFor={fieldId} className="block">{label}</Typography>
       {withFieldError(children, error)}
       {error?.message && <Typography variant="body-sm" className="mt-1 text-destructive">{error.message}</Typography>}
     </div>
@@ -107,20 +107,19 @@ export function PasswordFormField({
 }: PasswordFormFieldProps) {
   const fieldId = isValidElement<{ id?: string }>(children) ? children.props.id : undefined
   return (
-    <div className="my-4">
+    <div className="grid min-w-0 gap-2">
       <div className="flex w-full items-center justify-between">
-        <Typography as="label" variant="label-lg" htmlFor={fieldId} className="my-2 block">{label}</Typography>
+        <Typography as="label" variant="label-md" htmlFor={fieldId} className="block">{label}</Typography>
         <Button
           type="button"
           variant="ghost"
-          size="sm"
-          className="hover:bg-transparent hover:translate-x-0 hover:translate-y-0"
+          size="icon-sm"
+          className="-my-2 -mr-2"
           aria-label={showPassword ? "Hide password" : "Show password"}
           aria-pressed={showPassword}
           onClick={() => setShowPassword(!showPassword)}
         >
           {showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
-          <span>Show</span>
         </Button>
       </div>
       {withFieldError(children, error)}

@@ -1,3 +1,4 @@
+import { ArrowDownLeft, ArrowUpRight, Equal } from "lucide-react";
 import { Typography } from "@/components/ui/typography";
 import { supportedCurrencies } from "@/config/currencies";
 import type { TransactionSummary } from "@/types/response";
@@ -5,34 +6,41 @@ import { formatTransactionAmount } from "../format-transaction-amount";
 
 export function DailySummary({ summary }: { summary: TransactionSummary }) {
   const currency = supportedCurrencies.find(({ code }) => code === summary.currency);
+  const formatAmount = (amount: TransactionSummary["income"]) =>
+    currency ? formatTransactionAmount(amount, currency.code) : "";
+  const totals = [
+    { label: "Income", amount: formatAmount(summary.income), icon: ArrowDownLeft, color: "text-success" },
+    { label: "Expenses", amount: formatAmount(summary.expense), icon: ArrowUpRight, color: "text-destructive" },
+    { label: "Net total", amount: formatAmount(summary.netTotal), icon: Equal, color: "text-ink" },
+  ];
+  const amountSize = totals.some(({ amount }) => amount.length > 18)
+    ? "@max-md:text-xl/7 @md:@max-4xl:text-[1.75rem]/9"
+    : "@max-4xl:text-[1.75rem]/9";
 
   return (
-    <section aria-labelledby="transaction-summary-heading" className="border-2 border-ink bg-white px-4 py-2">
-      <Typography as="h2" variant="heading-sm" id="transaction-summary-heading">Daily summary</Typography>
+    <section aria-labelledby="transaction-summary-heading" className="data-panel">
+      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3 @xl:px-6">
+        <Typography as="h2" variant="heading-sm" id="transaction-summary-heading">Daily summary</Typography>
+        {currency && <Typography variant="body-sm" className="text-muted-foreground">
+          {currency.name} ({currency.code})
+        </Typography>}
+      </header>
       {currency ? (
-        <div className="mt-3">
-          <Typography as="h3" variant="label-md" id="transaction-summary-currency" className="mb-2">
-            {currency.name} ({currency.code})
-          </Typography>
-          <dl aria-labelledby="transaction-summary-currency" className="grid divide-y-2 divide-ink sm:grid-cols-3 sm:divide-x-2 sm:divide-y-0">
-            <div className="py-3 sm:py-1 sm:pr-4">
-              <Typography as="dt" variant="label-md" className="text-ink/65">Income</Typography>
-              <Typography as="dd" variant="numeric-md" className="wrap-break-word text-success">{formatTransactionAmount(summary.income, summary.currency)}</Typography>
+        <dl className="flex flex-col gap-px border-t border-ink bg-ink/25 @4xl:flex-row @4xl:flex-wrap">
+          {totals.map(({ label, amount, icon: Icon, color }) => (
+            <div key={label} className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 bg-card px-4 py-3 last:bg-accent @xl:px-6 @4xl:grow @4xl:flex-col @4xl:items-end @4xl:py-5">
+              <Typography as="dt" variant="label-lg" className="flex items-center gap-1 font-semibold">
+                <Icon aria-hidden="true" className={`size-4 ${color}`} />
+                {label}
+              </Typography>
+              <Typography as="dd" variant="numeric-lg" className={`ml-auto max-w-full ${amountSize} ${color}`}>
+                {amount}
+              </Typography>
             </div>
-            <div className="py-3 sm:px-4 sm:py-1">
-              <Typography as="dt" variant="label-md" className="text-ink/65">Expenses</Typography>
-              <Typography as="dd" variant="numeric-md" className="wrap-break-word text-destructive">{formatTransactionAmount(summary.expense, summary.currency)}</Typography>
-            </div>
-            <div className="py-3 sm:pl-4 sm:py-1">
-              <Typography as="dt" variant="label-md" className="text-ink/65">Net total</Typography>
-              <Typography as="dd" variant="numeric-md" className="wrap-break-word">{formatTransactionAmount(summary.netTotal, summary.currency)}</Typography>
-            </div>
-          </dl>
-        </div>
+          ))}
+        </dl>
       ) : (
-        <Typography as="p" variant="body-sm" role="status" className="mt-2 text-muted-foreground">
-          Profile currency is unavailable.
-        </Typography>
+        <Typography variant="body-sm" role="status">Profile currency is unavailable.</Typography>
       )}
     </section>
   );

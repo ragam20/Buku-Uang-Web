@@ -123,7 +123,7 @@ export function ProfilePhotoEditor({ user }: ProfilePhotoEditorProps) {
         <DialogTrigger
           type="button"
           aria-label="Change profile photo"
-          className="group relative block size-20 shrink-0 cursor-pointer overflow-hidden rounded-full border-0 bg-transparent p-0 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring sm:size-24"
+          className="group relative block size-16 shrink-0 cursor-pointer overflow-hidden rounded-full border-0 bg-transparent p-0 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring @xl:size-20"
         >
           <UserAvatar user={user} className="size-full" />
           <span
@@ -134,13 +134,13 @@ export function ProfilePhotoEditor({ user }: ProfilePhotoEditorProps) {
           </span>
         </DialogTrigger>
         <DialogContent showCloseButton={!isSaving}>
-          <DialogTitle className="pr-6"><Typography as="span" variant="title-md">Change profile photo</Typography></DialogTitle>
+          <DialogTitle>Change profile photo</DialogTitle>
           <DialogDescription className="text-foreground"><Typography as="span" variant="body-sm">Choose a photo and preview how it will appear on your profile.</Typography></DialogDescription>
           <div className="flex justify-center py-2" aria-label="Photo preview">
             <UserAvatar user={{ ...user, imgUrl: selection === undefined ? user.imgUrl : selection?.url ?? null }} className="size-28" />
           </div>
           <div className="min-w-0 space-y-2">
-            <Typography as="label" variant="label-lg" htmlFor={inputId} className="block">Choose photo</Typography>
+            <Typography as="label" variant="label-md" htmlFor={inputId} className="block">Choose photo</Typography>
             <Typography as="input" variant="body-md"
               ref={inputRef}
               id={inputId}

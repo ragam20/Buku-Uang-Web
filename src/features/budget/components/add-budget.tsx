@@ -144,10 +144,10 @@ export function AddBudget({ sessionVersion, categories }: {
 
   return <>
     <Dialog open={open} onOpenChange={changeOpen}>
-      <DialogTrigger render={<Button className="w-full sm:w-auto" />}>
+      <DialogTrigger render={<Button className="w-full @sm:w-auto" />}>
         <Plus aria-hidden="true" data-icon="inline-start" /> Create budget
       </DialogTrigger>
-      <DialogContent className="max-w-2xl grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden p-0 text-base" showCloseButton={!isSubmitting}>
+      <DialogContent className="max-w-2xl grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:p-0 text-base" showCloseButton={!isSubmitting}>
         <DialogTitle className="border-b-2 border-ink py-4 pr-12 pl-4 sm:pl-6">
           <Typography as="span" variant="heading-sm">Create budget</Typography>
         </DialogTitle>
@@ -224,7 +224,7 @@ export function AddBudget({ sessionVersion, categories }: {
                     {...fieldAttributes("amount")}
                     currency={selectedCurrency && { ...selectedCurrency, decimalPlaces: 4 }}
                     ref={field.ref} onBlur={field.onBlur} value={field.value} onValueChange={field.onChange}
-                    className="font-[family-name:Geist_Variable,var(--font-mono)] text-lg font-semibold" placeholder="0" disabled={isSubmitting} required
+                    className="font-semibold" placeholder="0" disabled={isSubmitting} required
                   />
                 )} />
               </BudgetField>
@@ -265,7 +265,7 @@ export function AddBudget({ sessionVersion, categories }: {
       </DialogContent>
     </Dialog>
     <div role="status" className="fixed right-4 bottom-4 z-40">
-      {createdId && <p className="border-2 border-ink bg-card px-4 py-3 font-semibold text-success shadow-[3px_3px_0px_var(--ink)]">Budget created.</p>}
+      {createdId && <p className="border-2 border-ink bg-card px-4 py-3 font-semibold text-success shadow-control">Budget created.</p>}
     </div>
   </>;
 }

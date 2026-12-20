@@ -1,4 +1,3 @@
-import { cn } from "cn";
 import { Sidebar, SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "../components/ui/sidebar";
 import { AppTitle } from "./apptitle";
 import { NavLink, useNavigate } from "react-router";
@@ -10,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
-import { LogOut, UserRound } from "lucide-react";
+import { ChevronsUpDown, LogOut, UserRound } from "lucide-react";
 import { useUser } from "@/hooks/use-user";
 import { revokeAuthSession } from "@/lib/axios";
 import { paths } from "@/config/path";
@@ -35,24 +34,24 @@ export const AppSidebar = ({ sidebarMenu }: AppSidebarProps) => {
     networkMode: "always",
     onSuccess: () => navigate(paths.auth.login.path, { replace: true, state: { loggedOut: true } }),
   });
-  const activeButtonStyle = "focus-visible:ring-0 cursor-pointer inline-flex h-10 gap-2 rounded-none border-2 border-solid text-primary! shadow-[3px_3px_0px_var(--ink)]";
-  const baseButtonStyle = "focus-visible:outline-2 focus-visible:ring-[var(--ink)] focus-visible:outline-offset-2 focus-visible:ring-2 rounded-none cursor-pointer h-10 hover:border hover:border-solid hover:rounded-none group-data-[collapsible=icon]:p-0.5!";
+
   return (
-    <Sidebar collapsible="icon" className="p-4 group-data-[collapsible=icon]:p-2">
-      <SidebarHeader className="items-stretch group-data-[collapsible=icon]:p-0">
+    <Sidebar collapsible="icon" className="p-4 group-data-[collapsible=icon]:px-1">
+      <SidebarHeader className="items-stretch group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:p-0">
         <AppTitle titleClassName="group-data-[collapsible=icon]:hidden" icClassName="size-8 shrink-0 object-contain" />
-        <div className="h-0.5 my-2 w-full bg-border" />
+        <div className="my-1 h-px w-full bg-border" />
         {profile && (
           <>
             <DropdownMenu>
               <DropdownMenuTrigger
                 aria-label={`Open user menu for ${profile.firstName}`}
-                className="flex line-clamp-1 self-start items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex min-h-12 min-w-0 cursor-pointer items-center gap-3 hover:underline hover:underline-offset-4 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <UserAvatar user={profile} size="default" />
-                <Typography as="span" variant="label-lg" className="group-data-[collapsible=icon]:hidden">
+                <Typography as="span" variant="label-lg" className="truncate font-semibold group-data-[collapsible=icon]:hidden">
                   {truncateText(profile.firstName)}
                 </Typography>
+                <ChevronsUpDown className="ml-auto size-4 shrink-0 group-data-[collapsible=icon]:hidden" aria-hidden="true" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" side="bottom" className="w-40">
                 <DropdownMenuItem onClick={() => navigate(paths.app.profile.path)}>
@@ -74,33 +73,27 @@ export const AppSidebar = ({ sidebarMenu }: AppSidebarProps) => {
                 Could not log out. Try again.
               </Typography>
             )}
-            <div className="h-0.5 mt-2 w-full bg-border" />
+            <div className="mt-1 h-px w-full bg-border" />
           </>
         )}
       </SidebarHeader>
 
-      <SidebarContent>
-
-        <SidebarMenu className="flex flex-col gap-2 px-2 mt-4 group-data-[collapsible=icon]:px-0">
+      <SidebarContent className="group-data-[collapsible=icon]:overflow-y-auto">
+        <SidebarMenu className="flex flex-col gap-3 p-2 group-data-[collapsible=icon]:px-1">
           {sidebarMenu.map((item) => (
             <SidebarMenuItem key={item.title} className="w-full text-center cursor-pointer">
-              <NavLink
-                to={item.path ?? ""}
-                end={item.end}
+              <SidebarMenuButton
+                render={<NavLink to={item.path ?? ""} end={item.end} />}
+                tooltip={item.title}
+                className="h-12 gap-3 border-2 border-transparent hover:bg-ink/5 focus-visible:ring-2 focus-visible:ring-ink aria-[current=page]:border-ink aria-[current=page]:bg-primary aria-[current=page]:text-ink aria-[current=page]:shadow-control group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
               >
-                {({ isActive }) => (
-                  <SidebarMenuButton tooltip={item.title} className={isActive ? cn(baseButtonStyle, activeButtonStyle) : baseButtonStyle}>
-                    <img src={item.icon} alt="" className="size-7 shrink-0 object-contain" />
-                    <Typography as="span" variant="title-md" className="group-data-[collapsible=icon]:sr-only">{item.title}</Typography>
-                  </SidebarMenuButton>
-                )}
-              </NavLink>
-
+                <img src={item.icon} alt="" className="size-6 shrink-0 object-contain" />
+                <Typography as="span" variant="title-md" className="group-data-[collapsible=icon]:sr-only">{item.title}</Typography>
+              </SidebarMenuButton>
             </SidebarMenuItem>
-          ))
-          }
-        </SidebarMenu >
-      </SidebarContent >
-    </Sidebar >
+          ))}
+        </SidebarMenu>
+      </SidebarContent>
+    </Sidebar>
   );
 };

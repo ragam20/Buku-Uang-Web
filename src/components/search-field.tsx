@@ -9,7 +9,7 @@ const SearchButton = ({ className, ...props }: React.ComponentProps<typeof Butto
     variant="outline"
     size="xs"
     className={cn(
-      "min-h-8 rounded-none border-2 border-ink bg-white px-3 py-1 text-ink shadow-[3px_3px_0px_var(--ink)] transition-none hover:translate-x-0 hover:translate-y-0 hover:bg-white hover:shadow-[3px_3px_0px_var(--ink)]",
+      "min-h-8 rounded-none border-2 border-ink bg-white px-3 py-1 text-ink shadow-control transition-none hover:translate-x-0 hover:translate-y-0 hover:bg-white hover:shadow-control",
       className,
     )}
   />
@@ -46,7 +46,7 @@ export const SearchField = ({
   };
 
   return <form onSubmit={handleSubmit}>
-    <InputGroup className={cn("rounded-none border-2 bg-white", className)}>
+    <InputGroup className={cn("rounded-none bg-card", className)}>
       <InputGroupInput
         value={query}
         onChange={handleChange}

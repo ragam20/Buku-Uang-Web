@@ -1,10 +1,9 @@
 import * as React from "react"
 import { cn } from "cn"
-import "@fontsource-variable/geist/index.css"
 
-const headingLg = "text-[2rem]/10 font-bold tracking-[-0.015em]"
+const headingLg = "text-[1.75rem]/9 md:text-[2rem]/10 font-bold tracking-[-0.015em]"
 const bodyMd = "text-base/6 font-normal tracking-normal"
-const numericFont = "font-[family-name:Geist_Variable,var(--font-mono)] tabular-nums"
+const numericFont = "font-numeric tabular-nums wrap-anywhere text-right"
 
 const typographyVariants = {
   "display-lg": ["h1", "text-7xl/20 font-bold tracking-[-0.03em]"],
@@ -19,17 +18,18 @@ const typographyVariants = {
   "title-sm": ["h3", "text-lg/[1.625rem] font-semibold tracking-normal"],
   "body-lg": ["p", "text-lg/7 font-normal tracking-normal"],
   "body-md": ["p", bodyMd],
-  "body-sm": ["p", "text-sm/5 font-normal tracking-normal"],
+  "body-sm": ["p", "text-sm/5 font-medium tracking-normal"],
   "label-lg": ["label", "text-base/6 font-medium tracking-normal"],
-  "label-md": ["label", "text-sm/5 font-medium tracking-normal"],
+  "label-md": ["label", "text-sm/5 font-semibold tracking-normal"],
   "label-sm": ["label", "text-xs/4 font-medium tracking-[0.01em]"],
   caption: ["span", "text-xs/4 font-normal tracking-normal"],
   overline: ["span", "text-[0.6875rem]/4 font-semibold tracking-[0.08em] uppercase"],
-  "numeric-lg": ["span", `text-4xl/11 font-bold tracking-[-0.02em] ${numericFont}`],
+  "numeric-lg": ["span", `text-[1.75rem]/9 md:text-4xl/11 font-bold tracking-[-0.02em] ${numericFont}`],
   "numeric-md": ["span", `text-[1.75rem]/9 font-semibold tracking-[-0.01em] ${numericFont}`],
+  "numeric-sm": ["span", `text-base/6 font-semibold ${numericFont}`],
   "hero-heading": [
     "h1",
-    `${headingLg} md:text-5xl/14 md:tracking-[-0.02em] lg:text-[3.5rem]/16 lg:tracking-[-0.025em] xl:text-7xl/20 xl:tracking-[-0.03em]`,
+    "text-[2.5rem]/11 font-bold tracking-tight md:text-6xl/16 lg:text-7xl/18",
   ],
   "hero-body": ["p", `${bodyMd} md:text-lg/7`],
 } as const
@@ -59,7 +59,7 @@ function Typography({
 
   return React.createElement(as ?? defaultElement, {
     "data-slot": "typography",
-    className: cn("font-body", variantClassName, className),
+    className: cn(variant.startsWith("numeric-") ? undefined : "font-body", variantClassName, className),
     ...props,
   })
 }
