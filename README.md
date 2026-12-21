@@ -36,8 +36,8 @@ These screenshots use sample data. Click any image to view it at full size.
 | :---: | :---: | :---: |
 | [![Monthly budgets and spending limits](docs/img/budget.webp)](docs/img/budget.webp) | [![Food and drink budget with remaining daily allowance](docs/img/budget-detail.webp)](docs/img/budget-detail.webp) | [![Balance changes by date, account, and transaction type](docs/img/ledger.webp)](docs/img/ledger.webp) |
 
-### Analytics & Preferences
+### Analytics & Profile
 
-| Analytics | Profile | Setting |
-| :---: | :---: | :---: |
-| [![Daily income and expenses with category breakdowns](docs/img/analytics.webp)](docs/img/analytics.webp) | [![Profile details and security options](docs/img/profile.webp)](docs/img/profile.webp) | [![Setting page with dashboard navigation](docs/img/setting.webp)](docs/img/setting.webp) |
+| Analytics | Profile |
+| :---: | :---: |
+| [![Daily income and expenses with category breakdowns](docs/img/analytics.webp)](docs/img/analytics.webp) | [![Profile details and security options](docs/img/profile.webp)](docs/img/profile.webp) |
